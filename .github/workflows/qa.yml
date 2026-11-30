@@ -1,0 +1,55 @@
+name: QA
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-check:
+    name: 数据 · 构建 · SEO
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 数据断言（品牌 / 套餐 / 客户端 / 推广入口）
+        run: npm run validate:data
+
+      - name: 类型检查
+        run: npm run check
+
+      - name: 构建（Astro + Pagefind 索引）
+        run: npm run build
+
+      - name: 站内链接校验
+        run: npm run validate:links
+
+      - name: SEO 基础审计
+        run: npm run audit:seo
+
+      - name: 产物断言（标识 / llms.txt / 结构化数据 / 工具数据外置）
+        run: |
+          npm run qa:assets
+          npm run qa:batch-a
+
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          retention-days: 7

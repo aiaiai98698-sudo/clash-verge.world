@@ -12,9 +12,9 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Search](https://img.shields.io/badge/search-Pagefind-2C3440)](https://pagefind.app)
 [![Pages](https://img.shields.io/badge/pages-218-2563EB)](#内容结构)
-[![Static](https://img.shields.io/badge/deploy-Apache%20static-0F172A)](#部署)
+[![QA](https://github.com/aiaiai98698-sudo/clash-verge.world/actions/workflows/qa.yml/badge.svg)](https://github.com/aiaiai98698-sudo/clash-verge.world/actions/workflows/qa.yml)
 
-[站点](https://clash-verge.world) · [编辑政策](docs/QA_REPORT.md) · [数据审计](docs/DATA_AUDIT.md) · [部署说明](docs/DEPLOYMENT.md)
+[站点](https://clash-verge.world) · [QA 报告](docs/QA_REPORT.md) · [数据审计](docs/DATA_AUDIT.md) · [部署说明](docs/DEPLOYMENT.md)
 
 </div>
 
