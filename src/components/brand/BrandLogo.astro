@@ -1,0 +1,67 @@
+---
+interface Props {
+  name: string;
+  accent: string;
+  size?: number;
+  /** 圆形还是方形 */
+  shape?: 'square' | 'round';
+  tier?: 'primary' | 'featured' | 'library' | 'historical';
+}
+
+const { name, accent, size = 40, shape = 'square', tier = 'library' } = Astro.props;
+
+/** 从品牌名提取识别字符：中文取前 2 字，英文取前 2 个字母 */
+function monogram(input: string): string {
+  const cn = input.match(/[\u4e00-\u9fa5]/g);
+  if (cn && cn.length >= 2) return `${cn[0]}${cn[1]}`;
+  if (cn && cn.length === 1) return cn[0];
+  const latin = input.replace(/[^A-Za-z0-9]/g, '');
+  return latin.slice(0, 2).toUpperCase();
+}
+
+const mark = monogram(name);
+const id = `bl-${name.replace(/[^A-Za-z0-9\u4e00-\u9fa5]/g, '')}-${Math.round(size)}`;
+const fontSize = mark.length > 1 ? size * 0.34 : size * 0.46;
+---
+
+<span class="brandlogo" style={`--acc:${accent};--sz:${size}px`} aria-hidden="true">
+  <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} fill="none">
+    <defs>
+      <linearGradient id={id} x1="0" y1="0" x2={size} y2={size} gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color={accent} stop-opacity="0.14" />
+        <stop offset="1" stop-color={accent} stop-opacity="0.03" />
+      </linearGradient>
+    </defs>
+    <rect
+      x="0.75"
+      y="0.75"
+      width={size - 1.5}
+      height={size - 1.5}
+      rx={shape === 'round' ? size / 2 : Math.max(4, size * 0.18)}
+      fill={`url(#${id})`}
+      stroke={accent}
+      stroke-opacity="0.32"
+      stroke-width="1.2"
+    />
+    <text
+      x="50%"
+      y="52%"
+      dominant-baseline="middle"
+      text-anchor="middle"
+      fill={accent}
+      font-size={fontSize}
+      font-weight="700"
+      font-family="system-ui, -apple-system, 'Segoe UI', sans-serif"
+      letter-spacing="0.02em"
+    >{mark}</text>
+    {tier === 'primary' && <circle cx={size - 6} cy="6" r="2.4" fill={accent} />}
+  </svg>
+</span>
+
+<style>
+  .brandlogo {
+    display: inline-flex;
+    flex: none;
+    line-height: 0;
+  }
+</style>

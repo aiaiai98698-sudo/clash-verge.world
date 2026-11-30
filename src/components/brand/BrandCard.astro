@@ -1,0 +1,326 @@
+---
+import type { Brand } from '@data/brands/types';
+import { brandHref, toPricingPlan } from '@data/brands';
+import BrandLogo from './BrandLogo.astro';
+import StatusBadge from './StatusBadge.astro';
+import AffiliateCTA from '@components/layout/AffiliateCTA.astro';
+import { fmtGB, fmtCny, CYCLE_LABEL } from '@lib/format';
+
+interface Props {
+  brand: Brand;
+  /** compact: 首页/推荐列表；full: 品牌库 */
+  variant?: 'compact' | 'full';
+  showCta?: boolean;
+  rank?: number;
+}
+
+const { brand, variant = 'compact', showCta = true, rank } = Astro.props;
+
+const compatLabel = {
+  'third_party_subscription': '第三方订阅',
+  'proprietary_client': '专属客户端',
+  'dual': '自研 + 第三方订阅',
+  'pending': '客户端形式待核实',
+  'conflict': '订阅政策存在冲突',
+} as const;
+
+const plans = brand.plans.map((p) => toPricingPlan(brand, p)).filter((p) => p.status !== 'historical');
+const cheapest = plans
+  .filter((p) => p.monthlyEquivalent !== null)
+  .sort((a, b) => (a.monthlyEquivalent ?? 999) - (b.monthlyEquivalent ?? 999))[0];
+const topPlans = plans.slice(0, 2);
+---
+
+<article class:list={['bcard', `bcard--${variant}`]} data-tier={brand.tier}>
+  <div class="bcard__head">
+    <BrandLogo name={brand.name} accent={brand.accent} size={variant === 'full' ? 44 : 38} tier={brand.tier} />
+    <div class="bcard__id">
+      <h3 class="bcard__name">
+        <a href={brandHref(brand.slug)}>{brand.name}</a>
+        {rank && <span class="bcard__rank mono">#{String(rank).padStart(2, '0')}</span>}
+      </h3>
+      <p class="bcard__meta">
+        {brand.foundedYear ? `${brand.foundedYear} 年资料记载` : '运营年份未记载'}
+        <span class="bcard__sep">/</span>
+        {brand.status === 'historical' ? '历史档案' : '当前品牌'}
+      </p>
+    </div>
+    {
+      brand.tier === 'primary' && (
+        <span class="bcard__tier bcard__tier--primary">本站第一主推</span>
+      )
+    }
+    {
+      brand.tier === 'featured' && <span class="bcard__tier">重点推荐</span>
+    }
+    {
+      brand.tier === 'historical' && <span class="bcard__tier bcard__tier--old">历史档案</span>
+    }
+  </div>
+
+  <p class="bcard__tagline">{brand.tagline}</p>
+
+  <div class="bcard__tags tag-row">
+    <span class="tag">{compatLabel[brand.clientAccess]}</span>
+    {brand.compat.clash === 'recorded' || brand.compat.clash === 'confirmed' ? (
+      <span class="tag tag--ok">可导入 Clash</span>
+    ) : brand.compat.clash === 'proprietary_only' ? (
+      <span class="tag tag--bad">不支持第三方客户端</span>
+    ) : (
+      <span class="tag tag--warn">Clash 兼容待核实</span>
+    )}
+    {brand.lineTypes.slice(0, 1).map((l) => <span class="tag">{l}</span>)}
+    {brand.protocols.filter((p) => p !== '未标注').slice(0, 2).map((p) => <span class="tag">{p}</span>)}
+  </div>
+
+  {
+    topPlans.length > 0 && (
+      <dl class="bcard__plans">
+        {topPlans.map((plan) => (
+          <div>
+            <dt>{plan.name}</dt>
+            <dd>
+              {plan.price !== null ? `${fmtCny(plan.price)} / ${CYCLE_LABEL[plan.cycle]}` : '价格待核实'}
+              <span class="bcard__flow">
+                {plan.dataGB !== null
+                  ? `${fmtGB(plan.dataGB)}${plan.dataPeriod === 'package_total' ? ' 总量' : '/月'}`
+                  : '流量待核实'}
+              </span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    )
+  }
+
+  {
+    variant === 'full' && (
+      <div class="bcard__data">
+        <StatusBadge status={brand.dataStatus} />
+        {brand.benchmark && <span class="bcard__bmark mono">测速资料 {brand.benchmark.rows.length} 地区</span>}
+        {brand.pending.length > 0 && <span class="bcard__pend mono">{brand.pending.length} 项待核实</span>}
+      </div>
+    )
+  }
+
+  <div class="bcard__foot">
+    <a class="bcard__more" href={brandHref(brand.slug)}>查看品牌档案 →</a>
+    {cheapest && (
+      <span class="bcard__from mono">
+        最低月均 <strong>{cheapest.monthlyEquivalent!.toFixed(2)}</strong> 元
+      </span>
+    )}
+  </div>
+
+  {showCta && variant === 'full' && (
+    <AffiliateCTA brand={brand} variant="compact" label="查看入口" showNote={false} />
+  )}
+</article>
+
+<style>
+  .bcard {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    padding: 0.85rem 0.95rem 0.9rem;
+    position: relative;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    height: 100%;
+  }
+
+  .bcard:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-2);
+  }
+
+  .bcard--primary,
+  .bcard:where([data-tier='primary']) {
+    border-top: 2px solid var(--accent);
+  }
+
+  .bcard__head {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+  }
+
+  .bcard__id {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .bcard__name {
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.3;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .bcard__name a {
+    color: var(--ink);
+  }
+
+  .bcard__name a:hover {
+    color: var(--accent-deep);
+    text-decoration: none;
+  }
+
+  .bcard__rank {
+    font-size: 0.62rem;
+    color: var(--muted-soft);
+    font-weight: 500;
+  }
+
+  .bcard__meta {
+    font-size: 0.66rem;
+    color: var(--muted);
+    margin-top: 0.1rem;
+    font-family: var(--font-mono);
+    letter-spacing: 0.01em;
+  }
+
+  .bcard__sep {
+    color: var(--line-strong);
+    margin-inline: 0.2rem;
+  }
+
+  .bcard__tier {
+    flex: none;
+    font-size: 0.58rem;
+    font-weight: 600;
+    padding: 0.05rem 0.3rem;
+    border-radius: 2px;
+    background: var(--surface-alt);
+    color: var(--muted);
+    border: 1px solid var(--line);
+    line-height: 1.6;
+  }
+
+  .bcard__tier--primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .bcard__tier--old {
+    background: #f1f5f9;
+    color: #64748b;
+  }
+
+  .bcard__tagline {
+    font-size: 0.78rem;
+    line-height: 1.65;
+    color: var(--ink-soft);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .tag--ok {
+    color: #047857;
+    background: var(--ok-tint);
+    border-color: #bfe9d7;
+  }
+
+  .tag--bad {
+    color: #b91c1c;
+    background: var(--bad-tint);
+    border-color: #f5c8c8;
+  }
+
+  .tag--warn {
+    color: #a35208;
+    background: var(--warn-tint);
+    border-color: #f3ddb8;
+  }
+
+  .bcard__plans {
+    border-top: 1px solid var(--line-faint);
+    padding-top: 0.45rem;
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .bcard__plans div {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.6rem;
+    font-size: 0.7rem;
+    align-items: baseline;
+  }
+
+  .bcard__plans dt {
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .bcard__plans dd {
+    margin: 0;
+    color: var(--ink);
+    font-weight: 600;
+    text-align: right;
+    white-space: nowrap;
+    font-size: 0.72rem;
+  }
+
+  .bcard__flow {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .bcard__data {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    align-items: center;
+    padding-top: 0.1rem;
+  }
+
+  .bcard__bmark,
+  .bcard__pend {
+    font-size: 0.62rem;
+    color: var(--muted);
+  }
+
+  .bcard__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--line-faint);
+  }
+
+  .bcard__more {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--accent-deep);
+    text-decoration: none;
+  }
+
+  .bcard__more:hover {
+    text-decoration: underline;
+  }
+
+  .bcard__from {
+    font-size: 0.62rem;
+    color: var(--muted);
+  }
+
+  .bcard__from strong {
+    color: var(--ink);
+    font-size: 0.72rem;
+  }
+</style>

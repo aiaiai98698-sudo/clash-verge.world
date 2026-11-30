@@ -1,0 +1,1090 @@
+{
+  "/guides/android-clash-client/": {
+    "title": "安卓 Clash 客户端怎么选",
+    "type": "tutorial",
+    "outbound": [
+      "/guides/ios-proxy-client-selection/",
+      "/guides/subscription-format-basics/",
+      "/clients/android/"
+    ]
+  },
+  "/guides/annual-vs-monthly-plan/": {
+    "title": "机场年付还是月付",
+    "type": "tutorial",
+    "outbound": [
+      "/diagnostics/airport-risk/",
+      "/pricing/yearly/",
+      "/pricing/unit-cost/",
+      "/guides/estimate-monthly-traffic/",
+      "/pricing/monthly/",
+      "/tools/billing-compare/"
+    ]
+  },
+  "/guides/check-compatibility-before-buying/": {
+    "title": "购买机场前如何确认客户端兼容性",
+    "type": "tutorial",
+    "outbound": [
+      "/clients/compare/",
+      "/guides/subscription-format-basics/",
+      "/tools/compatibility/",
+      "/subscription/airport-selection/",
+      "/guides/proprietary-vs-third-party/"
+    ]
+  },
+  "/guides/clash-for-windows-history/": {
+    "title": "Clash for Windows 停止维护后怎么迁移",
+    "type": "tutorial",
+    "outbound": [
+      "/guides/clash-verge-rev-install/",
+      "/guides/mihomo-party-status/",
+      "/guides/clash-verge-rev-subscription/"
+    ]
+  },
+  "/guides/clash-rule-policy-group/": {
+    "title": "Clash 规则与策略组基础",
+    "type": "tutorial",
+    "outbound": [
+      "/guides/clash-vs-mihomo-config/",
+      "/knowledge/proxy-group-types/",
+      "/clients/compare/",
+      "/diagnostics/"
+    ]
+  },
+  "/guides/clash-verge-rev-install/": {
+    "title": "Clash Verge Rev 下载安装完整教程",
+    "type": "tutorial",
+    "outbound": [
+      "/guides/clash-verge-rev-tun/",
+      "/guides/clash-verge-rev-subscription/",
+      "/guides/macos-client-install/",
+      "/clients/windows/"
+    ]
+  },
+  "/guides/clash-verge-rev-subscription/": {
+    "title": "Clash Verge Rev 订阅导入与更新方法",
+    "type": "tutorial",
+    "outbound": [
+      "/guides/clash-verge-rev-install/",
+      "/guides/clash-verge-rev-tun/",
+      "/subscription/formats/"
+    ]
+  },
+  "/guides/clash-verge-rev-tun/": {
+    "title": "Clash Verge Rev TUN 模式什么时候需要开",
+    "type": "tutorial",
+    "outbound": [
+      "/diagnostics/tun-not-working/",
+      "/guides/clash-verge-rev-subscription/",
+      "/knowledge/tun-mode-explained/",
+      "/clients/windows/"
+    ]
+  },
+  "/guides/clash-vs-mihomo-config/": {
+    "title": "Clash 配置与 Mihomo 配置的区别",
+    "type": "tutorial",
+    "outbound": [
+      "/clients/compare/",
+      "/knowledge/what-is-clash/",
+      "/guides/subscription-format-basics/",
+      "/guides/clash-rule-policy-group/",
+      "/guides/clash-verge-rev-install/"
+    ]
+  },
+  "/guides/estimate-monthly-traffic/": {
+    "title": "机场月流量怎么估算",
+    "type": "tutorial",
+    "outbound": [
+      "/tools/traffic/",
+      "/pricing/unit-cost/",
+      "/guides/annual-vs-monthly-plan/",
+      "/pricing/monthly/",
+      "/guides/multi-device-subscription/"
+    ]
+  },
+  "/guides/free-subscription-risks/": {
+    "title": "免费 Clash 订阅的风险有哪些",
+    "type": "tutorial",
+    "outbound": [
+      "/subscription/security/",
+      "/diagnostics/airport-risk/",
+      "/subscription/free-risks/",
+      "/guides/manage-subscription-credentials/",
+      "/diagnostics/"
+    ]
+  },
+  "/guides/ios-proxy-client-selection/": {
+    "title": "iOS 代理客户端怎么选",
+    "type": "tutorial",
+    "outbound": [
+      "/guides/shadowrocket-subscription/",
+      "/guides/android-clash-client/",
+      "/clients/ios/"
+    ]
+  },
+  "/guides/linux-client-install/": {
+    "title": "Linux 客户端安装方式对比",
+    "type": "tutorial",
+    "outbound": [
+      "/guides/macos-client-install/",
+      "/guides/openwrt-transparent-proxy/",
+      "/clients/linux/"
+    ]
+  },
+  "/guides/macos-client-install/": {
+    "title": "macOS 客户端安装与架构选择",
+    "type": "tutorial",
+    "outbound": [
+      "/guides/clash-verge-rev-install/",
+      "/guides/linux-client-install/",
+      "/clients/macos/"
+    ]
+  },
+  "/guides/manage-subscription-credentials/": {
+    "title": "订阅凭据的安全管理",
+    "type": "tutorial",
+    "outbound": [
+      "/knowledge/subscription-conversion-risks/",
+      "/guides/free-subscription-risks/",
+      "/subscription/security/",
+      "/subscription/management/"
+    ]
+  },
+  "/guides/mihomo-party-status/": {
+    "title": "Mihomo Party 维护状态与迁移思路",
+    "type": "tutorial",
+    "outbound": [
+      "/guides/clash-for-windows-history/",
+      "/guides/clash-verge-rev-install/",
+      "/clients/windows/"
+    ]
+  },
+  "/guides/multi-device-subscription/": {
+    "title": "多设备订阅怎么管理",
+    "type": "tutorial",
+    "outbound": [
+      "/guides/manage-subscription-credentials/",
+      "/guides/openwrt-transparent-proxy/",
+      "/subscription/management/",
+      "/guides/proprietary-vs-third-party/",
+      "/guides/annual-vs-monthly-plan/"
+    ]
+  },
+  "/guides/openwrt-transparent-proxy/": {
+    "title": "OpenWrt 透明代理配置要点",
+    "type": "tutorial",
+    "outbound": [
+      "/guides/linux-client-install/",
+      "/clients/openwrt/",
+      "/guides/clash-verge-rev-tun/"
+    ]
+  },
+  "/guides/proprietary-vs-third-party/": {
+    "title": "专属客户端与第三方订阅的区别",
+    "type": "tutorial",
+    "outbound": [
+      "/clients/compare/",
+      "/guides/check-compatibility-before-buying/",
+      "/knowledge/what-is-clash-subscription/",
+      "/guides/multi-device-subscription/"
+    ]
+  },
+  "/guides/shadowrocket-subscription/": {
+    "title": "Shadowrocket 导入 Clash 订阅教程",
+    "type": "tutorial",
+    "outbound": [
+      "/guides/subscription-link-failure/",
+      "/guides/ios-proxy-client-selection/",
+      "/guides/subscription-format-basics/",
+      "/subscription/security/"
+    ]
+  },
+  "/guides/subscription-format-basics/": {
+    "title": "Clash 订阅链接是什么格式",
+    "type": "tutorial",
+    "outbound": [
+      "/tools/format-check/",
+      "/knowledge/subscription-conversion-risks/",
+      "/subscription/formats/",
+      "/guides/subscription-link-failure/",
+      "/knowledge/subscription-formats-compare/"
+    ]
+  },
+  "/guides/subscription-link-failure/": {
+    "title": "订阅链接失效的原因与处理",
+    "type": "tutorial",
+    "outbound": [
+      "/tools/format-check/",
+      "/guides/clash-verge-rev-subscription/",
+      "/diagnostics/",
+      "/guides/subscription-format-basics/",
+      "/subscription/management/"
+    ]
+  },
+  "/knowledge/bandwidth-and-latency/": {
+    "title": "机场带宽延迟：两个指标分别意味着什么",
+    "type": "knowledge",
+    "outbound": [
+      "/lab/metrics/",
+      "/lab/methodology/",
+      "/diagnostics/slow-speed/"
+    ]
+  },
+  "/knowledge/dns-in-proxy/": {
+    "title": "代理 DNS 是怎么解析的",
+    "type": "knowledge",
+    "outbound": [
+      "/knowledge/tun-mode-explained/",
+      "/knowledge/proxy-group-types/",
+      "/diagnostics/dns-resolution-failed/"
+    ]
+  },
+  "/knowledge/hysteria2-protocol/": {
+    "title": "Hysteria 2 协议是什么：用 QUIC 对抗丢包",
+    "type": "knowledge",
+    "outbound": [
+      "/knowledge/vless-protocol/",
+      "/knowledge/trojan-protocol/",
+      "/knowledge/bandwidth-and-latency/"
+    ]
+  },
+  "/knowledge/iepl-ipld-difference/": {
+    "title": "IEPL 与 IPLC 专线的区别",
+    "type": "knowledge",
+    "outbound": [
+      "/knowledge/bandwidth-and-latency/",
+      "/lab/metrics/",
+      "/knowledge/subscription-and-airport/",
+      "/brands/compare/iepl-vs-bgp-selection/"
+    ]
+  },
+  "/knowledge/node-region-selection/": {
+    "title": "机场节点地区怎么选",
+    "type": "knowledge",
+    "outbound": [
+      "/lab/regions/",
+      "/knowledge/proxy-group-types/",
+      "/recommend/ai/"
+    ]
+  },
+  "/knowledge/proxy-group-types/": {
+    "title": "Clash 策略组有哪些类型",
+    "type": "knowledge",
+    "outbound": [
+      "/knowledge/what-is-clash/",
+      "/knowledge/node-region-selection/",
+      "/guides/clash-rule-policy-group/"
+    ]
+  },
+  "/knowledge/subscription-and-airport/": {
+    "title": "Clash 订阅与机场是什么关系",
+    "type": "knowledge",
+    "outbound": [
+      "/knowledge/what-is-clash-subscription/",
+      "/guides/proprietary-vs-third-party/",
+      "/subscription/third-party/"
+    ]
+  },
+  "/knowledge/subscription-conversion-risks/": {
+    "title": "订阅转换的风险",
+    "type": "knowledge",
+    "outbound": [
+      "/knowledge/subscription-formats-compare/",
+      "/guides/manage-subscription-credentials/",
+      "/subscription/security/"
+    ]
+  },
+  "/knowledge/subscription-formats-compare/": {
+    "title": "Clash 订阅格式：YAML、Base64 与节点链接的区别",
+    "type": "knowledge",
+    "outbound": [
+      "/knowledge/subscription-conversion-risks/",
+      "/knowledge/what-is-clash-subscription/",
+      "/subscription/formats/"
+    ]
+  },
+  "/knowledge/trojan-protocol/": {
+    "title": "Trojan 协议是什么：把代理藏进 TLS 流量",
+    "type": "knowledge",
+    "outbound": [
+      "/knowledge/vless-protocol/",
+      "/knowledge/hysteria2-protocol/",
+      "/lab/routes/"
+    ]
+  },
+  "/knowledge/tun-mode-explained/": {
+    "title": "TUN 模式是什么、怎么工作",
+    "type": "knowledge",
+    "outbound": [
+      "/knowledge/dns-in-proxy/",
+      "/knowledge/proxy-group-types/",
+      "/diagnostics/tun-not-working/"
+    ]
+  },
+  "/knowledge/vless-protocol/": {
+    "title": "VLESS 协议是什么：轻量外壳与传输层组合",
+    "type": "knowledge",
+    "outbound": [
+      "/knowledge/trojan-protocol/",
+      "/knowledge/hysteria2-protocol/",
+      "/knowledge/node-region-selection/"
+    ]
+  },
+  "/knowledge/what-is-clash-subscription/": {
+    "title": "Clash 订阅是什么：一条 URL 如何变成完整配置",
+    "type": "knowledge",
+    "outbound": [
+      "/knowledge/subscription-formats-compare/",
+      "/knowledge/subscription-conversion-risks/",
+      "/tools/format-check/"
+    ]
+  },
+  "/knowledge/what-is-clash/": {
+    "title": "Clash 是什么：从规则代理到订阅生态",
+    "type": "knowledge",
+    "outbound": [
+      "/knowledge/what-is-clash-subscription/",
+      "/knowledge/proxy-group-types/",
+      "/subscription/formats/"
+    ]
+  },
+  "/diagnostics/airport-risk-signals/": {
+    "title": "机场跑路征兆怎么识别：可观察的信号与判断边界",
+    "type": "diagnostic",
+    "outbound": [
+      "/diagnostics/airport-risk/",
+      "/diagnostics/service-status/",
+      "/diagnostics/refund-and-support/"
+    ]
+  },
+  "/diagnostics/client-cannot-start/": {
+    "title": "Clash 客户端打不开怎么排查：闪退、端口占用与权限问题",
+    "type": "diagnostic",
+    "outbound": [
+      "/clients/windows/",
+      "/clients/compare/",
+      "/diagnostics/config-parse-error/"
+    ]
+  },
+  "/diagnostics/config-parse-error/": {
+    "title": "Clash 配置解析失败怎么处理：YAML 语法与字段错误的定位方法",
+    "type": "diagnostic",
+    "outbound": [
+      "/tools/format-check/",
+      "/diagnostics/subscription-fetch-failed/",
+      "/guides/subscription-format-basics/"
+    ]
+  },
+  "/diagnostics/dns-resolution-failed/": {
+    "title": "代理 DNS 解析失败怎么办：能连通却打不开网页的排查路径",
+    "type": "diagnostic",
+    "outbound": [
+      "/knowledge/dns-in-proxy/",
+      "/diagnostics/tun-not-working/",
+      "/knowledge/tun-mode-explained/"
+    ]
+  },
+  "/diagnostics/node-timeout/": {
+    "title": "Clash 节点超时怎么一步步定位：先看范围，再做对照",
+    "type": "diagnostic",
+    "outbound": [
+      "/knowledge/node-region-selection/",
+      "/lab/methodology/",
+      "/diagnostics/subscription-expired/"
+    ]
+  },
+  "/diagnostics/refund-and-support/": {
+    "title": "机场退款与售后沟通怎么做：留证据、走渠道、控预期",
+    "type": "diagnostic",
+    "outbound": [
+      "/diagnostics/consumer-rights/",
+      "/diagnostics/airport-risk-signals/",
+      "/pricing/"
+    ]
+  },
+  "/diagnostics/slow-speed/": {
+    "title": "机场速度慢怎么判断原因：延迟正常时先查带宽与本地瓶颈",
+    "type": "diagnostic",
+    "outbound": [
+      "/knowledge/bandwidth-and-latency/",
+      "/lab/methodology/",
+      "/lab/benchmarks/"
+    ]
+  },
+  "/diagnostics/subscription-expired/": {
+    "title": "机场订阅到期与流量耗尽怎么确认：先分清三种提示",
+    "type": "diagnostic",
+    "outbound": [
+      "/guides/multi-device-subscription/",
+      "/pricing/monthly/",
+      "/diagnostics/subscription-fetch-failed/"
+    ]
+  },
+  "/diagnostics/subscription-fetch-failed/": {
+    "title": "Clash 订阅拉取失败怎么排查：从地址到客户端的完整顺序",
+    "type": "diagnostic",
+    "outbound": [
+      "/diagnostics/config-parse-error/",
+      "/guides/subscription-link-failure/",
+      "/guides/clash-verge-rev-subscription/"
+    ]
+  },
+  "/diagnostics/tun-not-working/": {
+    "title": "Clash TUN 不生效怎么检查：虚拟网卡、权限与分流规则",
+    "type": "diagnostic",
+    "outbound": [
+      "/guides/clash-verge-rev-tun/",
+      "/knowledge/tun-mode-explained/",
+      "/diagnostics/dns-resolution-failed/"
+    ]
+  },
+  "/brands/compare/budget-5-6-yuan-group/": {
+    "title": "5.6 元折算档横评：五个规格几乎相同的品牌怎么区分",
+    "type": "comparison",
+    "outbound": [
+      "/guides/annual-vs-monthly-plan/",
+      "/brands/library/",
+      "/brands/dalao/",
+      "/recommend/budget/",
+      "/tools/compatibility/"
+    ]
+  },
+  "/brands/compare/clash-ready-vs-proprietary/": {
+    "title": "Clash 兼容机场与专属客户端机场对比：选型先看退出成本",
+    "type": "comparison",
+    "outbound": [
+      "/clients/compare/",
+      "/tools/compatibility/",
+      "/brands/guangsuyun/",
+      "/brands/yinxingren/",
+      "/lab/benchmarks/"
+    ]
+  },
+  "/brands/compare/guangsuyun-vs-feimao/": {
+    "title": "光速云与飞猫云对比：第三方订阅还是专属客户端",
+    "type": "comparison",
+    "outbound": [
+      "/tools/compatibility/",
+      "/subscription/formats/",
+      "/brands/guangsuyun/",
+      "/brands/feimao/",
+      "/recommend/clash/"
+    ]
+  },
+  "/brands/compare/guangsuyun-vs-muguang/": {
+    "title": "光速云与暮光加速对比：兼容性、套餐与线路",
+    "type": "comparison",
+    "outbound": [
+      "/tools/compatibility/",
+      "/brands/guangsuyun/",
+      "/brands/muguang/",
+      "/pricing/guangsuyun-plans/"
+    ]
+  },
+  "/brands/compare/guangsuyun-vs-xiaoming/": {
+    "title": "光速云与小明 Cloud 对比：价格结构与兼容性差异",
+    "type": "comparison",
+    "outbound": [
+      "/tools/compatibility/",
+      "/lab/methodology/",
+      "/subscription/security/",
+      "/brands/guangsuyun/",
+      "/brands/xiaoming/",
+      "/pricing/unit-cost/"
+    ]
+  },
+  "/brands/compare/iepl-vs-bgp-selection/": {
+    "title": "IEPL 与 BGP 线路怎么选：从资料口径到实际取舍",
+    "type": "comparison",
+    "outbound": [
+      "/knowledge/iepl-ipld-difference/",
+      "/lab/methodology/",
+      "/brands/guangsuyun/",
+      "/brands/muguang/",
+      "/brands/compare/guangsuyun-vs-muguang/"
+    ]
+  },
+  "/brands/compare/monthly-vs-yearly-airport/": {
+    "title": "月付机场与年付机场对比：折算、锁定与流量语义",
+    "type": "comparison",
+    "outbound": [
+      "/pricing/monthly/",
+      "/pricing/yearly/",
+      "/brands/guangsuyun/",
+      "/brands/muguang/",
+      "/pricing/unit-cost/"
+    ]
+  },
+  "/brands/compare/muguang-vs-feimao/": {
+    "title": "暮光加速与飞猫云对比：信息完整度与套餐结构",
+    "type": "comparison",
+    "outbound": [
+      "/tools/compatibility/",
+      "/tools/onetime-decision/",
+      "/brands/muguang/",
+      "/brands/feimao/",
+      "/recommend/clash/"
+    ]
+  },
+  "/brands/compare/onetime-packs-compared/": {
+    "title": "一次性流量包横评：六家的总价、总量与单位成本",
+    "type": "comparison",
+    "outbound": [
+      "/subscription/third-party/",
+      "/guides/estimate-monthly-traffic/",
+      "/brands/guangsuyun/",
+      "/tools/onetime-decision/",
+      "/pricing/onetime/"
+    ]
+  },
+  "/brands/dalao/review/": {
+    "title": "大佬云评测：5.6 元折算价的口径陷阱与五家雷同规格",
+    "type": "review",
+    "outbound": [
+      "/brands/dalao/",
+      "/brands/library/",
+      "/guides/annual-vs-monthly-plan/",
+      "/brands/feimao/review/",
+      "/brands/guangsuyun/review/",
+      "/brands/muguang/review/",
+      "/brands/compare/budget-5-6-yuan-group/",
+      "/brands/compare/clash-ready-vs-proprietary/"
+    ]
+  },
+  "/brands/feimao/review/": {
+    "title": "飞猫云深度评测，84 元年付与专属客户端的取舍",
+    "type": "review",
+    "outbound": [
+      "/pricing/",
+      "/pricing/yearly/",
+      "/brands/compare/muguang-vs-feimao/",
+      "/guides/proprietary-vs-third-party/",
+      "/brands/compare/guangsuyun-vs-feimao/",
+      "/recommend/clash/",
+      "/guides/check-compatibility-before-buying/",
+      "/lab/benchmarks/",
+      "/brands/feimao/",
+      "/brands/compare/clash-ready-vs-proprietary/",
+      "/brands/guangsuyun/review/",
+      "/brands/muguang/review/",
+      "/brands/weifeng/review/",
+      "/brands/compare/onetime-packs-compared/"
+    ]
+  },
+  "/brands/guangsuyun/review/": {
+    "title": "光速云深度评测：七档套餐、IEPL 线路上限与真实资料边界",
+    "type": "review",
+    "outbound": [
+      "/brands/guangsuyun/",
+      "/pricing/guangsuyun-plans/",
+      "/brands/guangsuyun/clash/",
+      "/brands/compare/guangsuyun-vs-xiaoming/",
+      "/lab/reports/guangsuyun/",
+      "/pricing/monthly/",
+      "/guides/check-compatibility-before-buying/",
+      "/brands/muguang/review/",
+      "/brands/weifeng/review/",
+      "/brands/weitu/review/",
+      "/brands/compare/guangsuyun-vs-muguang/",
+      "/brands/compare/guangsuyun-vs-feimao/",
+      "/brands/compare/onetime-packs-compared/"
+    ]
+  },
+  "/brands/muguang/review/": {
+    "title": "暮光加速深度评测：BGP 智能调度、九档套餐与未确认的客户端形式",
+    "type": "review",
+    "outbound": [
+      "/recommend/clash/",
+      "/brands/compare/guangsuyun-vs-muguang/",
+      "/brands/compare/muguang-vs-feimao/",
+      "/guides/check-compatibility-before-buying/",
+      "/brands/muguang/",
+      "/pricing/onetime/",
+      "/brands/weifeng/review/",
+      "/brands/weitu/review/",
+      "/brands/wuyou/review/",
+      "/brands/compare/onetime-packs-compared/"
+    ]
+  },
+  "/brands/weifeng/review/": {
+    "title": "微风网络评测：27 元 200GB 的单价结构与 7 元旧摘要冲突",
+    "type": "review",
+    "outbound": [
+      "/brands/weifeng/",
+      "/knowledge/iepl-ipld-difference/",
+      "/guides/check-compatibility-before-buying/",
+      "/brands/weitu/review/",
+      "/brands/wuyou/review/",
+      "/brands/xiaoming/review/",
+      "/brands/compare/onetime-packs-compared/",
+      "/brands/compare/clash-ready-vs-proprietary/"
+    ]
+  },
+  "/brands/weitu/review/": {
+    "title": "唯兔云评测：十档套餐里哪几档才是常规在售",
+    "type": "review",
+    "outbound": [
+      "/lab/methodology/",
+      "/knowledge/trojan-protocol/",
+      "/knowledge/iepl-ipld-difference/",
+      "/brands/weitu/",
+      "/recommend/clash/",
+      "/brands/wuyou/review/",
+      "/brands/xiaoming/review/",
+      "/brands/xingdaomeng/review/",
+      "/brands/compare/onetime-packs-compared/",
+      "/brands/compare/iepl-vs-bgp-selection/"
+    ]
+  },
+  "/brands/wuyou/review/": {
+    "title": "无忧链接评测：19 元档与第三方订阅的资料冲突",
+    "type": "review",
+    "outbound": [
+      "/knowledge/subscription-conversion-risks/",
+      "/guides/estimate-monthly-traffic/",
+      "/diagnostics/airport-risk/",
+      "/brands/wuyou/",
+      "/subscription/third-party/",
+      "/brands/xiaoming/review/",
+      "/brands/xingdaomeng/review/",
+      "/brands/yinxingren/review/",
+      "/brands/compare/onetime-packs-compared/",
+      "/brands/compare/clash-ready-vs-proprietary/"
+    ]
+  },
+  "/brands/xiaoming/review/": {
+    "title": "小明 Cloud 深度评测：5 元 600GB 的流量口径与低价风险",
+    "type": "review",
+    "outbound": [
+      "/brands/xiaoming/",
+      "/pricing/",
+      "/guides/annual-vs-monthly-plan/",
+      "/guides/check-compatibility-before-buying/",
+      "/subscription/third-party/",
+      "/diagnostics/airport-risk/",
+      "/brands/compare/guangsuyun-vs-xiaoming/",
+      "/pricing/unit-cost/",
+      "/brands/xingdaomeng/review/",
+      "/brands/yinxingren/review/",
+      "/brands/dalao/review/",
+      "/brands/compare/monthly-vs-yearly-airport/",
+      "/brands/compare/onetime-packs-compared/"
+    ]
+  },
+  "/brands/xingdaomeng/review/": {
+    "title": "星岛梦评测：2020 年运营、1 倍流量与三档永久流量包",
+    "type": "review",
+    "outbound": [
+      "/brands/xingdaomeng/",
+      "/knowledge/iepl-ipld-difference/",
+      "/guides/check-compatibility-before-buying/",
+      "/brands/yinxingren/review/",
+      "/brands/dalao/review/",
+      "/brands/feimao/review/",
+      "/brands/compare/onetime-packs-compared/",
+      "/brands/compare/budget-5-6-yuan-group/"
+    ]
+  },
+  "/brands/yinxingren/review/": {
+    "title": "隐形人评测：企业级 IPLC 与专属客户端的 Clash 断层",
+    "type": "review",
+    "outbound": [
+      "/guides/proprietary-vs-third-party/",
+      "/lab/methodology/",
+      "/pricing/coupons/",
+      "/brands/yinxingren/",
+      "/guides/check-compatibility-before-buying/",
+      "/brands/dalao/review/",
+      "/brands/feimao/review/",
+      "/brands/guangsuyun/review/",
+      "/brands/compare/clash-ready-vs-proprietary/",
+      "/brands/compare/onetime-packs-compared/"
+    ]
+  },
+  "/diagnostics/airport-risk/": {
+    "title": "机场跑路信号怎么判断：哪些是事实，哪些是猜测",
+    "type": "topic",
+    "outbound": [
+      "/diagnostics/service-status/",
+      "/guides/manage-subscription-credentials/",
+      "/diagnostics/consumer-rights/",
+      "/diagnostics/airport-risk-signals/",
+      "/pricing/"
+    ]
+  },
+  "/diagnostics/consumer-rights/": {
+    "title": "机场退款与消费者权益：能主张什么，怎么留证",
+    "type": "topic",
+    "outbound": [
+      "/guides/manage-subscription-credentials/",
+      "/diagnostics/airport-risk/",
+      "/diagnostics/refund-and-support/",
+      "/pricing/"
+    ]
+  },
+  "/diagnostics/service-status/": {
+    "title": "机场服务异常怎么判断：是自己的网络还是机场的问题",
+    "type": "topic",
+    "outbound": [
+      "/diagnostics/subscription-fetch-failed/",
+      "/diagnostics/dns-resolution-failed/",
+      "/diagnostics/airport-risk/",
+      "/diagnostics/node-timeout/",
+      "/diagnostics/slow-speed/",
+      "/diagnostics/client-cannot-start/"
+    ]
+  },
+  "/lab/ai-availability/": {
+    "title": "AI 可用性资料矩阵：资料口径与平台现实",
+    "type": "topic",
+    "outbound": [
+      "/recommend/ai/",
+      "/lab/regions/",
+      "/lab/sources/"
+    ]
+  },
+  "/lab/benchmarks/": {
+    "title": "机场测速报告：这些数值能说明什么、不能说明什么",
+    "type": "topic",
+    "outbound": [
+      "/lab/metrics/",
+      "/lab/methodology/",
+      "/diagnostics/slow-speed/",
+      "/lab/ai-availability/",
+      "/lab/streaming/"
+    ]
+  },
+  "/lab/methodology/": {
+    "title": "测试方法：本站如何标注数据与证据强度",
+    "type": "topic",
+    "outbound": [
+      "/lab/sources/",
+      "/lab/benchmarks/",
+      "/lab/metrics/"
+    ]
+  },
+  "/lab/metrics/": {
+    "title": "网络性能指标：延迟、带宽、丢包与抖动",
+    "type": "topic",
+    "outbound": [
+      "/knowledge/bandwidth-and-latency/",
+      "/lab/benchmarks/",
+      "/diagnostics/slow-speed/"
+    ]
+  },
+  "/lab/regions/": {
+    "title": "节点地区知识：香港、日本、新加坡、美国的实际差异",
+    "type": "topic",
+    "outbound": [
+      "/knowledge/node-region-selection/",
+      "/knowledge/proxy-group-types/",
+      "/recommend/ai/"
+    ]
+  },
+  "/lab/routes/": {
+    "title": "线路与协议百科：IEPL、IPLC、BGP 与 VLESS",
+    "type": "topic",
+    "outbound": [
+      "/knowledge/iepl-ipld-difference/",
+      "/knowledge/vless-protocol/",
+      "/lab/methodology/"
+    ]
+  },
+  "/lab/sources/": {
+    "title": "数据来源与证据：每条数据的出处与限制",
+    "type": "topic",
+    "outbound": [
+      "/lab/methodology/",
+      "/lab/benchmarks/",
+      "/lab/metrics/"
+    ]
+  },
+  "/lab/streaming/": {
+    "title": "流媒体可用性资料：解锁状态怎么读",
+    "type": "topic",
+    "outbound": [
+      "/lab/regions/",
+      "/knowledge/node-region-selection/",
+      "/lab/sources/"
+    ]
+  },
+  "/pricing/coupons/": {
+    "title": "机场优惠码与折扣条件：哪些条款真的适用",
+    "type": "topic",
+    "outbound": [
+      "/pricing/yearly/",
+      "/brands/deals/",
+      "/pricing/history/",
+      "/pricing/monthly/",
+      "/pricing/onetime/"
+    ]
+  },
+  "/pricing/history/": {
+    "title": "机场价格历史与资料差异：新旧版本怎么处理",
+    "type": "topic",
+    "outbound": [
+      "/brands/library/",
+      "/pricing/coupons/",
+      "/pricing/",
+      "/pricing/monthly/",
+      "/pricing/yearly/"
+    ]
+  },
+  "/pricing/large/": {
+    "title": "大流量机场套餐：700GB 以上的档位怎么比",
+    "type": "topic",
+    "outbound": [
+      "/pricing/small/",
+      "/lab/benchmarks/",
+      "/tools/traffic/",
+      "/pricing/yearly/",
+      "/pricing/unit-cost/"
+    ]
+  },
+  "/pricing/monthly/": {
+    "title": "月付套餐价格排行榜：口径、排序与读法",
+    "type": "topic",
+    "outbound": [
+      "/pricing/yearly/",
+      "/pricing/history/",
+      "/tools/budget/",
+      "/pricing/unit-cost/",
+      "/pricing/",
+      "/brands/compare/monthly-vs-yearly-airport/"
+    ]
+  },
+  "/pricing/onetime/": {
+    "title": "一次性流量套餐排行榜：按每 GB 成本排序",
+    "type": "topic",
+    "outbound": [
+      "/tools/traffic/",
+      "/tools/onetime-decision/",
+      "/pricing/unit-cost/",
+      "/pricing/small/",
+      "/pricing/large/",
+      "/brands/compare/onetime-packs-compared/"
+    ]
+  },
+  "/pricing/small/": {
+    "title": "小流量机场套餐：100GB 以内的备用方案",
+    "type": "topic",
+    "outbound": [
+      "/pricing/onetime/",
+      "/pricing/unit-cost/",
+      "/tools/plan-finder/",
+      "/pricing/large/",
+      "/tools/budget/"
+    ]
+  },
+  "/pricing/unit-cost/": {
+    "title": "单位流量成本比较：三种口径与常见误算",
+    "type": "topic",
+    "outbound": [
+      "/tools/billing-compare/",
+      "/pricing/monthly/",
+      "/pricing/onetime/",
+      "/pricing/yearly/",
+      "/pricing/coupons/"
+    ]
+  },
+  "/pricing/yearly/": {
+    "title": "年付套餐价格排行榜：月均折算与锁定成本",
+    "type": "topic",
+    "outbound": [
+      "/pricing/onetime/",
+      "/pricing/coupons/",
+      "/brands/deals/",
+      "/pricing/monthly/",
+      "/pricing/unit-cost/"
+    ]
+  },
+  "/recommend/ai/": {
+    "title": "AI 办公机场：AI 工具可用性不能只看宣传",
+    "type": "topic",
+    "outbound": [
+      "/knowledge/node-region-selection/",
+      "/recommend/multi-device/",
+      "/lab/",
+      "/recommend/clash/"
+    ]
+  },
+  "/recommend/budget/": {
+    "title": "低预算机场：年付折算 10 元以下的真实代价",
+    "type": "topic",
+    "outbound": [
+      "/guides/annual-vs-monthly-plan/",
+      "/guides/free-subscription-risks/",
+      "/diagnostics/airport-risk-signals/",
+      "/tools/budget/",
+      "/pricing/",
+      "/brands/compare/budget-5-6-yuan-group/"
+    ]
+  },
+  "/recommend/clash/": {
+    "title": "Clash 机场推荐：能导入第三方订阅的品牌怎么挑",
+    "type": "topic",
+    "outbound": [
+      "/recommend/multi-device/",
+      "/guides/check-compatibility-before-buying/",
+      "/guides/proprietary-vs-third-party/",
+      "/guides/subscription-format-basics/",
+      "/tools/compatibility/",
+      "/recommend/value/",
+      "/recommend/budget/",
+      "/recommend/comprehensive/",
+      "/recommend/proprietary/",
+      "/recommend/unlimited/"
+    ]
+  },
+  "/recommend/comprehensive/": {
+    "title": "综合机场推荐：套餐结构完整的品牌有哪些特征",
+    "type": "topic",
+    "outbound": [
+      "/guides/check-compatibility-before-buying/",
+      "/brands/",
+      "/recommend/clash/",
+      "/pricing/",
+      "/tools/plan-finder/"
+    ]
+  },
+  "/recommend/monthly/": {
+    "title": "月付机场：不锁定长期的选择逻辑",
+    "type": "topic",
+    "outbound": [
+      "/guides/annual-vs-monthly-plan/",
+      "/recommend/yearly/",
+      "/tools/billing-compare/",
+      "/pricing/"
+    ]
+  },
+  "/recommend/multi-device/": {
+    "title": "多设备机场：设备限制条款怎么读",
+    "type": "topic",
+    "outbound": [
+      "/clients/openclash/",
+      "/guides/multi-device-subscription/",
+      "/guides/manage-subscription-credentials/",
+      "/recommend/clash/",
+      "/clients/"
+    ]
+  },
+  "/recommend/proprietary/": {
+    "title": "专属客户端机场：零配置的代价",
+    "type": "topic",
+    "outbound": [
+      "/diagnostics/refund-and-support/",
+      "/clients/openclash/",
+      "/guides/proprietary-vs-third-party/",
+      "/guides/check-compatibility-before-buying/",
+      "/recommend/clash/"
+    ]
+  },
+  "/recommend/unlimited/": {
+    "title": "不限时机场：一次性流量包适合谁",
+    "type": "topic",
+    "outbound": [
+      "/diagnostics/refund-and-support/",
+      "/tools/onetime-decision/",
+      "/diagnostics/airport-risk-signals/",
+      "/recommend/yearly/",
+      "/pricing/"
+    ]
+  },
+  "/recommend/value/": {
+    "title": "性价比机场：单位流量成本怎么算才不失真",
+    "type": "topic",
+    "outbound": [
+      "/guides/estimate-monthly-traffic/",
+      "/guides/check-compatibility-before-buying/",
+      "/guides/annual-vs-monthly-plan/",
+      "/tools/budget/",
+      "/pricing/"
+    ]
+  },
+  "/recommend/yearly/": {
+    "title": "年付机场：折算价、锁定风险与适用条件",
+    "type": "topic",
+    "outbound": [
+      "/guides/annual-vs-monthly-plan/",
+      "/diagnostics/refund-and-support/",
+      "/guides/estimate-monthly-traffic/",
+      "/recommend/monthly/",
+      "/tools/billing-compare/"
+    ]
+  },
+  "/subscription/airport-selection/": {
+    "title": "Clash 机场怎么选：六个判断维度与判断顺序",
+    "type": "topic",
+    "outbound": [
+      "/lab/methodology/",
+      "/diagnostics/airport-risk/",
+      "/subscription/recommend/",
+      "/subscription/third-party/",
+      "/guides/check-compatibility-before-buying/"
+    ]
+  },
+  "/subscription/formats/": {
+    "title": "Clash 订阅格式：YAML、Base64 与节点链接到底差在哪",
+    "type": "topic",
+    "outbound": [
+      "/knowledge/subscription-conversion-risks/",
+      "/clients/compare/",
+      "/subscription/recommend/",
+      "/subscription/management/",
+      "/guides/subscription-format-basics/"
+    ]
+  },
+  "/subscription/free-risks/": {
+    "title": "免费 Clash 订阅的风险与适用边界",
+    "type": "topic",
+    "outbound": [
+      "/subscription/recommend/",
+      "/subscription/security/",
+      "/diagnostics/airport-risk/",
+      "/guides/free-subscription-risks/"
+    ]
+  },
+  "/subscription/management/": {
+    "title": "订阅管理：更新、轮换、多设备与失效处理",
+    "type": "topic",
+    "outbound": [
+      "/guides/multi-device-subscription/",
+      "/guides/subscription-link-failure/",
+      "/subscription/security/",
+      "/subscription/recommend/",
+      "/diagnostics/subscription-expired/"
+    ]
+  },
+  "/subscription/recommend/": {
+    "title": "Clash 订阅推荐：先看客户端能不能用，再谈价格",
+    "type": "topic",
+    "outbound": [
+      "/clients/compare/",
+      "/subscription/third-party/",
+      "/subscription/airport-selection/",
+      "/subscription/formats/",
+      "/guides/check-compatibility-before-buying/"
+    ]
+  },
+  "/subscription/security/": {
+    "title": "订阅安全：链接泄露会发生什么、怎么防",
+    "type": "topic",
+    "outbound": [
+      "/subscription/management/",
+      "/guides/manage-subscription-credentials/",
+      "/subscription/free-risks/",
+      "/knowledge/subscription-conversion-risks/",
+      "/guides/free-subscription-risks/"
+    ]
+  },
+  "/subscription/third-party/": {
+    "title": "第三方订阅机场：哪些机场能导入 Clash",
+    "type": "topic",
+    "outbound": [
+      "/guides/proprietary-vs-third-party/",
+      "/brands/library/",
+      "/subscription/airport-selection/",
+      "/subscription/formats/",
+      "/clients/compare/"
+    ]
+  }
+}

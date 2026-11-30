@@ -1,0 +1,147 @@
+---
+import { getCollection } from 'astro:content';
+import SectionHub from '@components/layout/SectionHub.astro';
+import BrandLogo from '@components/brand/BrandLogo.astro';
+import {
+  BRAND_STATS,
+  CLASH_READY_BRANDS,
+  DUAL_ACCESS_BRANDS,
+  PRIMARY_BRAND,
+  PROPRIETARY_ONLY_BRANDS,
+  brandHref,
+} from '@data/brands';
+import { webpageSchema, breadcrumbSchema, itemListSchema } from '@lib/seo';
+
+const slugOf = (id: string) => id.split('/').pop() ?? id;
+
+const topics = (await getCollection('topics', ({ data }) => data.section === 'recommend' && !data.draft))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((t) => ({
+    slug: slugOf(t.id),
+    title: t.data.title,
+    description: t.data.description,
+    keyword: t.data.keyword,
+    priority: t.data.priority,
+    href: `/recommend/${slugOf(t.id)}/`,
+  }));
+
+const crumbs = [{ label: '首页', href: '/' }, { label: '机场推荐' }];
+
+const needs = [
+  { t: '我要在 Clash 里用', d: '必须确认品牌提供第三方订阅', h: '/recommend/clash/', n: `${CLASH_READY_BRANDS.length} 个品牌` },
+  { t: '我不想配客户端', d: '专属客户端登录即用，代价是不能迁移', h: '/recommend/proprietary/', n: `${PROPRIETARY_ONLY_BRANDS.length} 个品牌` },
+  { t: '我想两种都能用', d: '自研客户端与第三方订阅双支持', h: '/recommend/comprehensive/', n: `${DUAL_ACCESS_BRANDS.length} 个品牌` },
+  { t: '我只想按月付', d: '不锁定长期，随时停', h: '/recommend/monthly/', n: '月付档位' },
+  { t: '我想摊薄成本', d: '年付折算价与锁定风险一起看', h: '/recommend/yearly/', n: '年付档位' },
+  { t: '我用量不固定', d: '一次性流量包不按月清零', h: '/recommend/unlimited/', n: '一次性档位' },
+  { t: '我预算很紧', d: '月均门槛优先，注意折算价口径', h: '/recommend/budget/', n: '低预算档' },
+  { t: '我主要用 AI 工具', d: '资料涉及 AI 场景，但不承诺稳定可用', h: '/recommend/ai/', n: 'AI 场景' },
+];
+
+const schema = [
+  webpageSchema({
+    path: '/recommend/',
+    name: '机场推荐：按使用条件而不是排行榜推荐',
+    description: '按客户端兼容性、预算、流量与付费周期组织机场推荐，所有品牌标注数据状态与推广关系，不虚构实测排名。',
+    type: 'CollectionPage',
+    dateModified: '2026-11-30',
+  }),
+  breadcrumbSchema(crumbs),
+  itemListSchema({
+    path: '/recommend/',
+    name: '机场推荐专题索引',
+    description: '按真实需求场景组织的十个推荐专题。',
+    items: topics.map((t) => ({ name: t.title, url: t.href, description: t.description })),
+  }),
+];
+---
+
+<SectionHub
+  title="机场推荐：按使用条件筛选，不按榜单排名"
+  description="按客户端兼容性、预算、流量档位与付费周期筛选机场。所有品牌标注资料状态与推广关系，缺字段写待核实，不编造实测排名。"
+  path="/recommend/"
+  crumbs={crumbs}
+  eyebrow="Section / Recommendation"
+  h1="机场推荐"
+  lede="这个栏目不做「第一名」。它做的是把条件摊开：你的客户端能不能用、每月用多少、愿不愿意锁一年、需不需要一次性流量。条件对上了，答案通常只有一个。"
+  meta={[
+    { label: '推荐专题', value: `${topics.length} 个` },
+    { label: '可导入 Clash', value: `${CLASH_READY_BRANDS.length} 个品牌` },
+    { label: '双支持', value: `${DUAL_ACCESS_BRANDS.length} 个品牌` },
+  ]}
+  intro={[
+    '机场推荐的常见写法是按价格排一张表，再给每个品牌配一句评价。问题是这张表里混着三种完全不同的计费口径：每月重置流量、年付折算价、一次性总量。把它们放进同一个排序里，得到的顺序没有意义。',
+    '本站的做法是先把条件分成两组。第一组是硬条件，不符合就直接排除：能不能导入你的客户端、有没有你需要的协议支持。第二组是软条件，用来排序：月均成本、流量档位、付费周期。硬条件不满足时，软条件再优也没用。',
+    '另外要说明商业关系：光速云是本站第一商业主推品牌，相关入口为推广链接。它的资料完整度确实最高，但本站不会因此把它的待核实项藏起来，也不会把它写成「实测第一」。',
+  ]}
+  topics={topics}
+  topicHeading="推荐专题"
+  note="所有推荐页面的价格均为资料记载价，资料本身标注现行价格待核实。购买前请在服务商页面复核。"
+  schema={schema}
+>
+  <section class="section section--line">
+    <div class="wrap wrap--wide">
+      <div class="sec-head">
+        <div>
+          <span class="sec-head__index">Needs</span>
+          <h2>按你的实际条件进入</h2>
+          <p>先想清楚最硬的那个条件，再点进去。八个入口对应八种最典型的决策场景。</p>
+        </div>
+      </div>
+      <div class="need-grid">
+        {
+          needs.map((n) => (
+            <a class="need" href={n.h}>
+              <span class="need__n">{n.n}</span>
+              <span class="need__t">{n.t}</span>
+              <span class="need__d">{n.d}</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--line">
+    <div class="wrap wrap--wide">
+      <div class="sec-head">
+        <div>
+          <span class="sec-head__index">Primary</span>
+          <h2>本站第一商业主推</h2>
+          <p>推广关系必须明示：光速云是本站第一主推品牌，入口为联盟链接。</p>
+        </div>
+      </div>
+      <div class="prim">
+        <div>
+          <div class="prim__id">
+            <BrandLogo name={PRIMARY_BRAND.name} accent={PRIMARY_BRAND.accent} size={48} tier="primary" />
+            <div>
+              <span class="eyebrow eyebrow--warn">第一商业主推</span>
+              <h3>{PRIMARY_BRAND.name}</h3>
+            </div>
+          </div>
+          <p class="prim__tag">{PRIMARY_BRAND.tagline}</p>
+          <ul class="prim__facts">
+            <li>资料记载 2020 年开始运营，本批品牌中运营最久的一档</li>
+            <li>自研客户端与 Clash / Shadowrocket 第三方订阅双支持</li>
+            <li>七档套餐覆盖月付、年付与一次性三种付费节奏</li>
+            <li>流光版、量子版、无界版缺线路与折扣条款，页面已标注</li>
+          </ul>
+          <div class="cluster">
+            <a class="btn btn--sm" href={brandHref('guangsuyun')}>品牌档案</a>
+            <a class="btn btn--ghost btn--sm" href="/brands/guangsuyun/review/">深度评测</a>
+            <a class="btn btn--ghost btn--sm" href="/pricing/guangsuyun-plans/">套餐拆解</a>
+          </div>
+        </div>
+        <div class="prim__side">
+          <p class="prim__discl">
+            商业推广披露：通过本站的推广链接注册，可能为本站带来佣金。
+            这不影响页面中的套餐口径、限制说明与待核实项。本站不是光速云官方网站。
+          </p>
+          <a class="link-arrow" href="/disclosure/">完整披露</a>
+          <p class="micro">品牌档案共 {BRAND_STATS.total} 个，含 18 个无商业合作的品牌库档案。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</SectionHub>

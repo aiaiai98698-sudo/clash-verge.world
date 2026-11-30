@@ -1,0 +1,25 @@
+# QA 产物与临时文件
+shots/
+build.log
+qa-run.log
+
+# 依赖与构建产物
+node_modules/
+dist/
+.astro/
+.cache/
+.npm-cache/
+
+# 本地环境
+.env
+.env.*
+!.env.example
+
+# 系统文件
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# 编辑器中转文件
+*.log
+*.tmp

@@ -1,0 +1,254 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHead from '@components/layout/PageHead.astro';
+import SectionHead from '@components/layout/SectionHead.astro';
+import StatusBadge from '@components/brand/StatusBadge.astro';
+import { BRANDS, brandHref, brandsInDisplayOrder } from '@data/brands';
+import { webpageSchema, breadcrumbSchema } from '@lib/seo';
+
+const crumbs = [{ label: '首页', href: '/' }, { label: '品牌实验室', href: '/brands/' }, { label: '优惠活动资料' }];
+
+const withCoupon = brandsInDisplayOrder().filter((b) => b.coupon?.code);
+const withDiscounts = brandsInDisplayOrder().filter((b) => b.discounts.length > 0);
+const noCouponInfo = BRANDS.filter((b) => !b.coupon?.code);
+
+const schema = [
+  webpageSchema({
+    path: '/brands/deals/',
+    name: '机场优惠活动资料：优惠码与折扣条件原文',
+    description: '按资料原文整理机场品牌的优惠码、折扣条款与适用范围，标注有效性待核实状态，不承诺折扣。',
+    type: 'CollectionPage',
+    dateModified: '2026-11-30',
+  }),
+  breadcrumbSchema(crumbs),
+];
+---
+
+<BaseLayout
+  title="机场优惠活动资料：优惠码与折扣条件"
+  description="按资料原文整理机场优惠码、多年付折扣与适用范围。所有优惠码有效性均未核实，本站不承诺折扣幅度与叠加规则。"
+  path="/brands/deals/"
+  schema={schema}
+  showDataNote={true}
+>
+  <PageHead
+    crumbs={crumbs}
+    eyebrow="Section / Deals"
+    title="优惠活动资料"
+    lede="这里收录资料中出现的优惠码与折扣条款原文，目的是让读者在下单前知道「资料说过什么」。本站不代发优惠、不承诺折扣、也不确认优惠码当前是否还能用。"
+    meta={[
+      { label: '记录了优惠码', value: `${withCoupon.length} 个品牌` },
+      { label: '有折扣条款', value: `${withDiscounts.length} 个品牌` },
+      { label: '资料收录', value: '2026-11-30' },
+    ]}
+  />
+
+  <section class="section--tight">
+    <div class="wrap wrap--wide">
+      <div class="callout callout--warn">
+        <span class="callout__label">使用前须知</span>
+        <p>
+          优惠码的有效期、折扣幅度、适用套餐与叠加规则，资料中多数标注为「待核实」。
+          本页只做原文转录，不验证、不代下单。结算页的实际扣款金额是唯一可信结果。
+          任何「限时」「最后一天」的说法都不来自本站。
+        </p>
+      </div>
+
+      <div class="table-scroll" style="margin-top:1.2rem">
+        <table class="data">
+          <caption>资料记录的优惠码 · 按商业展示顺序排列</caption>
+          <thead>
+            <tr>
+              <th scope="col">品牌</th>
+              <th scope="col">优惠码</th>
+              <th scope="col">资料说明</th>
+              <th scope="col">状态</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              withCoupon.map((b) => (
+                <tr>
+                  <th scope="row" class="dl__brand">
+                    <a href={brandHref(b.slug)}>{b.name}</a>
+                  </th>
+                  <td><code class="dl__code">{b.coupon!.code}</code></td>
+                  <td class="dl__note">{b.coupon!.note}</td>
+                  <td><StatusBadge status="pending" label="有效性待核实" /></td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="dsec">多年付折扣条款</h2>
+      <p class="dl__intro">
+        以下是资料中明确写出的折扣条款。条款只适用于原文列出的范围，资料没写的套餐不推定适用。
+      </p>
+      <div class="disc">
+        {
+          withDiscounts.map((b) => (
+            <div class="disc__item">
+              <p class="disc__brand">
+                <a href={brandHref(b.slug)}>{b.name}</a>
+              </p>
+              <ul>
+                {b.discounts.map((d) => (
+                  <li>
+                    <span class="disc__scope">{d.scope}</span>
+                    <span class="disc__rule">{d.rule}</span>
+                    <StatusBadge status={d.status} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+
+      <h2 class="dsec">没有优惠码资料的品牌</h2>
+      <p class="dl__intro">
+        {noCouponInfo.length} 个品牌的资料中没有出现优惠码。这既不代表它们没有活动，也不代表活动已经结束，
+        只代表现有资料没有提供。本站不会为了填满表格而编造优惠码。
+      </p>
+      <ul class="tag-row">
+        {noCouponInfo.map((b) => (
+          <li>
+            <a class="tag" href={brandHref(b.slug)}>{b.name}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--line">
+    <div class="wrap wrap--wide">
+      <SectionHead index="03 / Cautions" title="优惠相关的四个常见误区" />
+      <ol class="spec-list">
+        <li>
+          <div>
+            <strong>把折算价当成折扣价</strong>
+            「年付约 5.6 元/月」是把年付总额折算到月的表达，不是优惠码效果。要判断折扣，得看同套餐的月付价与年付总额。
+          </div>
+        </li>
+        <li>
+          <div>
+            <strong>以为优惠码能叠加多年付折扣</strong>
+            哪些套餐有多年付折扣、能否再叠加优惠码，资料没有说明。光速云的多年付折扣只标注在极速版与定制版，轻量版与 147 元一次性套餐原文标注「不打折」。
+          </div>
+        </li>
+        <li>
+          <div>
+            <strong>忽略年付的锁定成本</strong>
+            折扣通常以年付或更长的计费周期为条件。省下的钱要和服务中断、方案变更的风险一起看。
+          </div>
+        </li>
+        <li>
+          <div>
+            <strong>把优惠码当成服务保证</strong>
+            价格优惠与服务质量没有关系。选订阅时先看客户端兼容与套餐口径，折扣放在最后。
+          </div>
+        </li>
+      </ol>
+      <div class="cluster" style="margin-top:1.2rem">
+        <a class="btn btn--sm" href="/pricing/coupons/">优惠码与折扣条件（价格中心视角）</a>
+        <a class="btn btn--ghost btn--sm" href="/tools/billing-compare/">年付月付成本比较</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .dl__brand a {
+    color: var(--ink);
+    font-weight: 650;
+    white-space: nowrap;
+  }
+
+  .dl__code {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: var(--surface-alt);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xs);
+    padding: 0.06rem 0.36rem;
+    color: var(--ink);
+  }
+
+  .dl__note {
+    font-size: 0.74rem;
+    color: var(--muted);
+    line-height: 1.65;
+    max-width: 52ch;
+  }
+
+  .dsec {
+    font-size: 1.1rem;
+    margin-block: 1.8rem 0.6rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 2px solid var(--ink);
+    display: inline-block;
+  }
+
+  .dl__intro {
+    font-size: 0.8rem;
+    line-height: 1.8;
+    color: var(--muted);
+    margin-bottom: 0.8rem;
+    max-width: 74ch;
+  }
+
+  .disc {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 0.8rem;
+  }
+
+  .disc__item {
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    padding: 0.7rem 0.8rem;
+  }
+
+  .disc__brand {
+    font-weight: 650;
+    font-size: 0.84rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--line-faint);
+    margin-bottom: 0.4rem;
+  }
+
+  .disc__brand a {
+    color: var(--ink);
+  }
+
+  .disc__item li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.74rem;
+    padding: 0.2rem 0;
+  }
+
+  .disc__scope {
+    color: var(--muted);
+  }
+
+  .disc__rule {
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+
+  .tag-row a.tag {
+    color: var(--ink-soft);
+  }
+
+  .tag-row a.tag:hover {
+    border-color: var(--accent);
+    color: var(--accent-deep);
+  }
+</style>

@@ -1,0 +1,369 @@
+---
+import ToolLayout from '@layouts/ToolLayout.astro';
+import { BRAND_STATS } from '@data/brands';
+import { webpageSchema, breadcrumbSchema } from '@lib/seo';
+
+const path = '/tools/plan-finder/';
+const schema = [
+  webpageSchema({ path, name: '机场套餐选择器', description: '按预算、月流量、设备与客户端要求筛选套餐，给出匹配理由与资料限制。', dateModified: '2026-11-30' }),
+  breadcrumbSchema([{ label: '首页', href: '/' }, { label: '实用工具', href: '/tools/' }, { label: '套餐选择器' }]),
+];
+---
+
+<ToolLayout
+  title="机场套餐选择器：按预算与用量筛套餐"
+  description="输入月预算、月流量、设备数量与客户端要求，从 32 个品牌的套餐记录里筛出匹配项，并说明匹配理由与资料限制。"
+  path={path}
+  h1="机场套餐选择器"
+  lede="这个工具不排名，只匹配。它按你给的四个条件过滤套餐，然后告诉你每一条为什么被选中、以及哪些条件没能被数据验证。"
+  keyword="套餐选择器"
+  how={[
+    '填写月预算上限（折算月均，不是年付总额）。',
+    '填写你估计的月流量。不确定就用流量计算器先估。',
+    '选择设备需求与客户端要求：需要导入 Clash 的，只保留资料记载支持第三方订阅的品牌。',
+    '结果里每一条都标注了匹配理由和未验证的条件。',
+  ]}
+  basis={[
+    `数据来自本站 ${BRAND_STATS.plansRecorded} 条套餐记录，价格为 2026-11-30 收录的资料记载价。`,
+    '只纳入价格与流量均有明确原文的套餐；资料只给折算价、没有应付总额的套餐单独标注。',
+    '工具不读取测速数值做推荐，因为那些数值缺少测试条件。',
+    'AI 与流媒体可用性无法由套餐参数推断，因此不参与筛选。',
+  ]}
+  schema={schema}
+>
+  <section class="section--tight">
+    <div class="wrap wrap--wide">
+      <div class="tool-grid">
+        <form class="tpanel" id="pf-form" onsubmit="return false">
+          <div class="field">
+            <label class="field__label" for="pf-budget">月预算上限（元）</label>
+            <input type="number" id="pf-budget" min="5" max="800" step="1" value="50" inputmode="numeric" />
+            <span class="field__hint">按折算月均计算。年付套餐会自动换算。</span>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="pf-traffic">月流量需求（GB）</label>
+            <input type="number" id="pf-traffic" min="10" max="5000" step="10" value="150" inputmode="numeric" />
+            <span class="field__hint">不确定时先用 <a href="/tools/traffic/">流量计算器</a>。</span>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="pf-devices">设备需求</label>
+            <select id="pf-devices">
+              <option value="">不限制</option>
+              <option value="any">够用即可</option>
+              <option value="unlimited">必须不限设备</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="pf-client">客户端要求</label>
+            <select id="pf-client">
+              <option value="">不限</option>
+              <option value="clash">必须能导入 Clash</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="pf-cycle">付费周期偏好</label>
+            <select id="pf-cycle">
+              <option value="">不限</option>
+              <option value="monthly">月付</option>
+              <option value="yearly">年付</option>
+              <option value="onetime">一次性</option>
+            </select>
+          </div>
+
+          <button type="button" class="btn btn--primary btn--block" id="pf-run">筛选套餐</button>
+          <button type="button" class="btn btn--ghost btn--block" id="pf-reset" style="margin-top:0.4rem">重置</button>
+        </form>
+
+        <div>
+          <div class="tresult" id="pf-result" aria-live="polite">
+            <p class="tresult__hint">填好条件后点「筛选套餐」。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</ToolLayout>
+
+<script>
+  import { loadToolsData } from '@lib/tool-client';
+  interface Plan {
+    id: string; brandId: string; brand: string; brandSlug: string; name: string;
+    cycle: string; cycleLabel: string; price: number | null; derivedMonthly: number | null;
+    dataGB: number | null; period: string; monthly: number | null; unit: number | null;
+    devices: string; historical: boolean; reviewHref: string;
+  }
+  interface Brand { id: string; clashOk: boolean; clash: string; access: string; supported: boolean; name: string }
+
+  async function boot() {
+  const data = await loadToolsData<{ plans: Plan[]; brands: Brand[] }>();
+  const brandMap = new Map(data.brands.map((b) => [b.id, b]));
+
+  const $ = (id: string) => document.getElementById(id) as HTMLInputElement | HTMLSelectElement | null;
+  const result = document.getElementById('pf-result');
+
+  const fmt = (n: number | null, suffix = '') => (n === null ? '待核实' : `${n}${suffix}`);
+  const flowText = (p: Plan) =>
+    p.dataGB === null ? '流量待核实' : `${p.dataGB}GB${p.period === 'package_total' ? ' 总量' : p.period === 'monthly_reset' ? '/月' : ''}`;
+
+  function run() {
+    if (!result) return;
+    const budget = Number(($('pf-budget') as HTMLInputElement)?.value ?? 0);
+    const need = Number(($('pf-traffic') as HTMLInputElement)?.value ?? 0);
+    const device = ($('pf-devices') as HTMLSelectElement)?.value ?? '';
+    const client = ($('pf-client') as HTMLSelectElement)?.value ?? '';
+    const cycle = ($('pf-cycle') as HTMLSelectElement)?.value ?? '';
+
+    const matched: { plan: Plan; reasons: string[]; gaps: string[] }[] = [];
+
+    for (const plan of data.plans) {
+      if (plan.historical) continue;
+      const brand = brandMap.get(plan.brandId);
+      if (!brand) continue;
+      if (client === 'clash' && !brand.clashOk) continue;
+      if (cycle && plan.cycle !== (cycle === 'monthly' ? 'monthly' : cycle === 'yearly' ? 'yearly' : 'onetime')) continue;
+
+      // 一次性套餐不按月计费，只有用户明确选择「一次性」时才纳入结果
+      if (plan.cycle === 'onetime' && cycle !== 'onetime') continue;
+
+      const reasons: string[] = [];
+      const gaps: string[] = [];
+
+      // 预算
+      if (plan.cycle === 'onetime') {
+        if (!plan.price) continue;
+        reasons.push(`一次性 ${plan.price} 元，不属于月费，不计入月预算`);
+      } else {
+        if (plan.monthly === null) {
+          gaps.push('资料未提供应付总额，折算月均待核实');
+        } else if (plan.monthly > budget) {
+          continue;
+        } else {
+          reasons.push(`折算月均 ${plan.monthly.toFixed(2)} 元，在 ${budget} 元预算内`);
+        }
+      }
+
+      // 流量
+      if (plan.dataGB === null) {
+        gaps.push('流量资料缺失');
+      } else if (plan.period === 'package_total') {
+        if (plan.dataGB < need) continue;
+        reasons.push(`套餐内总量 ${plan.dataGB}GB，覆盖你估计的 ${need}GB（但不按月重置）`);
+      } else {
+        if (plan.dataGB < need) continue;
+        reasons.push(`每月 ${plan.dataGB}GB，高于你估计的 ${need}GB`);
+      }
+
+      // 设备
+      if (device === 'unlimited') {
+        if (!/不限|无门槛/.test(plan.devices)) continue;
+        reasons.push('设备条款为不限');
+      }
+
+      // 客户端
+      if (client === 'clash') {
+        reasons.push(
+          brand.clash === 'confirmed' ? '品牌明确兼容 Clash' : '资料记载支持第三方订阅导入'
+        );
+      } else if (!brand.clashOk) {
+        gaps.push(brand.access === 'proprietary_client' ? '仅专属客户端，第三方客户端不可用' : 'Clash 兼容性待核实');
+      }
+
+      matched.push({ plan, reasons, gaps });
+    }
+
+    // 月付/年付按折算月均升序；一次性套餐排在最后并按单位成本升序
+    const bucket = (p: { plan: Plan }) => (p.plan.cycle === 'onetime' ? 1 : 0);
+    const value = (p: { plan: Plan }) =>
+      p.plan.cycle === 'onetime' ? (p.plan.unit ?? 999) : (p.plan.monthly ?? 999);
+    matched.sort((a, b) => bucket(a) - bucket(b) || value(a) - value(b));
+
+    const top = matched.slice(0, 8);
+
+    if (top.length === 0) {
+      result.innerHTML = `<div class="empty"><strong>没有符合条件的套餐</strong>
+        可能的原因：预算低于所有匹配档位、流量需求超过所有档位，或者「必须能导入 Clash」把专属客户端品牌全部排除了。
+        建议放宽预算或取消客户端限制后重试。</div>`;
+      return;
+    }
+
+    result.innerHTML = `
+      <p class="tresult__count">匹配到 <strong>${matched.length}</strong> 条，显示前 ${top.length} 条（按折算月均升序）</p>
+      <ul class="plist">
+        ${top
+          .map(
+            ({ plan, reasons, gaps }) => `
+          <li class="pitem">
+            <div class="pitem__head">
+              <a class="pitem__brand" href="/brands/${plan.brandSlug}/">${plan.brand}</a>
+              <span class="pitem__name">${plan.name}</span>
+              <span class="pitem__price">${
+                plan.price !== null ? `¥${plan.price} / ${plan.cycleLabel}` : '总额待核实'
+              }</span>
+            </div>
+            <p class="pitem__flow">${flowText(plan)}${plan.devices && plan.devices !== '待核实' ? ` · ${plan.devices}` : ''}${
+              plan.cycle !== 'onetime' && plan.monthly !== null ? ` · 折算 ¥${plan.monthly.toFixed(2)}/月` : ''
+            }</p>
+            <ul class="pitem__why">${reasons.map((r) => `<li>${r}</li>`).join('')}</ul>
+            ${gaps.length ? `<ul class="pitem__gap">${gaps.map((g) => `<li>${g}</li>`).join('')}</ul>` : ''}
+          </li>`
+          )
+          .join('')}
+      </ul>
+      <p class="tresult__note">价格为资料记载价，资料本身标注现行价格待核实。匹配结果不代表推荐顺序，请结合 <a href="/pricing/">价格中心</a> 与品牌档案自行判断。</p>
+    `;
+  }
+
+  document.getElementById('pf-run')?.addEventListener('click', run);
+  document.getElementById('pf-reset')?.addEventListener('click', () => {
+    ($('pf-budget') as HTMLInputElement).value = '50';
+    ($('pf-traffic') as HTMLInputElement).value = '150';
+    ($('pf-devices') as HTMLSelectElement).value = '';
+    ($('pf-client') as HTMLSelectElement).value = '';
+    ($('pf-cycle') as HTMLSelectElement).value = '';
+    if (result) result.innerHTML = '<p class="tresult__hint">填好条件后点「筛选套餐」。</p>';
+  });
+  run();
+  }
+
+  void boot();
+</script>
+
+<style>
+  .tpanel {
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    position: sticky;
+    top: 6rem;
+  }
+
+  .tresult {
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    padding: 1rem;
+    min-height: 220px;
+  }
+
+  .tresult :global(.tresult__hint) {
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+
+  .tresult :global(.tresult__count) {
+    font-size: 0.78rem;
+    color: var(--muted);
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 0.6rem;
+  }
+
+  .tresult :global(.tresult__note) {
+    font-size: 0.72rem;
+    line-height: 1.7;
+    color: var(--muted);
+    margin-top: 0.8rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--line-faint);
+  }
+
+  .tresult :global(.plist) {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .tresult :global(.pitem) {
+    border: 1px solid var(--line-faint);
+    border-left: 2px solid var(--accent);
+    border-radius: 0 var(--r-xs) var(--r-xs) 0;
+    padding: 0.6rem 0.7rem;
+    background: var(--surface-alt);
+  }
+
+  .tresult :global(.pitem__head) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem 0.7rem;
+  }
+
+  .tresult :global(.pitem__brand) {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .tresult :global(.pitem__name) {
+    font-size: 0.76rem;
+    color: var(--ink-soft);
+  }
+
+  .tresult :global(.pitem__price) {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--accent-deep);
+  }
+
+  .tresult :global(.pitem__flow) {
+    font-size: 0.68rem;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    margin-top: 0.1rem;
+  }
+
+  .tresult :global(.pitem__why) {
+    margin-top: 0.35rem;
+  }
+
+  .tresult :global(.pitem__why li) {
+    position: relative;
+    padding-left: 0.9rem;
+    font-size: 0.72rem;
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+
+  .tresult :global(.pitem__why li::before) {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    color: var(--ok);
+    font-size: 0.66rem;
+  }
+
+  .tresult :global(.pitem__gap) {
+    margin-top: 0.25rem;
+  }
+
+  .tresult :global(.pitem__gap li) {
+    position: relative;
+    padding-left: 0.9rem;
+    font-size: 0.68rem;
+    line-height: 1.6;
+    color: var(--warn);
+  }
+
+  .tresult :global(.pitem__gap li::before) {
+    content: "!";
+    position: absolute;
+    left: 0.1rem;
+    font-family: var(--font-mono);
+    font-weight: 600;
+  }
+
+  @media (max-width: 900px) {
+    .tpanel {
+      position: static;
+    }
+  }
+</style>

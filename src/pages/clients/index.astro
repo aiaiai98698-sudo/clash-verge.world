@@ -1,0 +1,312 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHead from '@components/layout/PageHead.astro';
+import SectionHead from '@components/layout/SectionHead.astro';
+import { CLIENTS, CLIENT_STATS, PLATFORM_INTRO, PLATFORM_LABEL, clientsForPlatform } from '@data/clients/clients';
+import { PLATFORMS } from '@data/clients/types';
+import { webpageSchema, breadcrumbSchema, itemListSchema } from '@lib/seo';
+
+const crumbs = [{ label: '首页', href: '/' }, { label: '客户端中心' }];
+
+const guides = await getCollection('guides', ({ data }) => !data.draft);
+const clientGuides = guides.filter((g) => g.data.cluster === 'clients');
+
+const platforms = PLATFORMS.map((p) => ({
+  key: p,
+  slug: p === 'iOS' ? 'ios' : p.toLowerCase(),
+  label: PLATFORM_LABEL[p],
+  intro: PLATFORM_INTRO[p],
+  count: clientsForPlatform(p).length,
+  clients: clientsForPlatform(p),
+}));
+
+const schema = [
+  webpageSchema({
+    path: '/clients/',
+    name: '客户端中心：24 个 Clash 与代理客户端实体档案',
+    description: '按 Windows、macOS、Android、iOS、Linux、OpenWrt 整理客户端，每个客户端记录内核、订阅格式、协议、授权与维护状态。',
+    type: 'CollectionPage',
+    dateModified: '2026-11-30',
+  }),
+  breadcrumbSchema(crumbs),
+  itemListSchema({
+    path: '/clients/',
+    name: '客户端实体索引',
+    description: '跨平台客户端只保留一条实体记录，用平台字段表达覆盖范围。',
+    items: CLIENTS.map((c) => ({ name: c.name, url: `/clients/${c.slug}/`, description: `${c.core} 内核 · ${c.platforms.join(' / ')}` })),
+  }),
+];
+---
+
+<BaseLayout
+  title="客户端中心：24 个 Clash 与代理客户端"
+  description="按系统整理 Windows、macOS、Android、iOS、Linux、OpenWrt 的代理客户端，记录内核类型、支持的订阅格式、协议、授权方式与维护状态。"
+  path="/clients/"
+  schema={schema}
+  showDataNote={true}
+>
+  <PageHead
+    crumbs={crumbs}
+    eyebrow="Section / Clients"
+    title="客户端中心"
+    lede="同一个客户端在多个平台出现时只保留一条实体记录。这里的关键字段不是「功能多不多」，而是内核类型与订阅格式：它决定了你的订阅能不能直接用。"
+    meta={[
+      { label: '客户端实体', value: `${CLIENT_STATS.total} 个` },
+      { label: '支持 Clash YAML', value: `${CLIENT_STATS.clashYaml} 个` },
+      { label: '付费或含内购', value: `${CLIENT_STATS.paid} 个` },
+      { label: '维护受限', value: `${CLIENT_STATS.limitedMaintenance} 个` },
+    ]}
+  >
+    <div class="cluster">
+      <a class="btn btn--primary btn--sm" href="/clients/compare/">横向比较</a>
+      <a class="btn btn--ghost btn--sm" href="/tools/compatibility/">查订阅兼容性</a>
+    </div>
+  </PageHead>
+
+  <section class="section--tight">
+    <div class="wrap wrap--wide">
+      <div class="callout callout--info">
+        <span class="callout__label">先看这一条</span>
+        <p>
+          客户端的「内核」比界面重要。Mihomo 系客户端读 Clash YAML 配置，sing-box 系读自己的 JSON 配置，
+          Xray 系读通用 Base64 链接或节点链接。选客户端时先确认你的订阅是哪种形态，再看界面是否顺手。
+          本站不提供任何客户端的第三方下载地址，官方入口以项目主页为准。
+          每个客户端支持哪些格式与协议，见<a href="/clients/matrix/">订阅格式与协议总表</a>。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section--tight">
+    <div class="wrap wrap--wide">
+      <SectionHead index="01 / By Platform" title="按操作系统" desc="每个系统都有独立的专题页，包含该平台的全部客户端与安装注意点。" />
+      <div class="grid g3">
+        {
+          platforms.map((p) => (
+            <a class="plat" href={`/clients/${p.slug}/`}>
+              <div class="plat__head">
+                <span class="plat__name">{p.label}</span>
+                <span class="plat__count mono">{p.count}</span>
+              </div>
+              <p class="plat__intro">{p.intro.blurb}</p>
+              <p class="plat__focus">{p.intro.installFocus}</p>
+              <span class="plat__go">进入 {p.label} 专题 →</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section--line">
+    <div class="wrap wrap--wide">
+      <SectionHead
+        index="02 / All"
+        title="全部客户端"
+        desc="按「支持的订阅格式」分组。第二组客户端不一定能直接读 Clash YAML，可能需要订阅转换。"
+      />
+      <div class="grid g2">
+        <div class="group">
+          <h3 class="group__t">支持 Clash YAML 配置</h3>
+          <p class="group__d">如果你的订阅是 Clash 格式，优先从这一组里选。</p>
+          <ul class="clist">
+            {
+              CLIENTS.filter((c) => c.subFormats.includes('Clash YAML')).map((c) => (
+                <li>
+                  <a href={`/clients/${c.slug}/`}>
+                    <span class="clist__n">{c.name}</span>
+                    <span class="clist__m">{c.core} · {c.platforms.join(' / ')}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div class="group">
+          <h3 class="group__t">不直接支持 Clash YAML</h3>
+          <p class="group__d">使用通用订阅链接或自有配置格式，导入 Clash 配置需要转换。</p>
+          <ul class="clist">
+            {
+              CLIENTS.filter((c) => !c.subFormats.includes('Clash YAML')).map((c) => (
+                <li>
+                  <a href={`/clients/${c.slug}/`}>
+                    <span class="clist__n">{c.name}</span>
+                    <span class="clist__m">{c.core} · {c.platforms.join(' / ')}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {
+    clientGuides.length > 0 && (
+      <section class="section section--line">
+        <div class="wrap wrap--wide">
+          <SectionHead index="03 / Guides" title="客户端相关教程" actionLabel="全部教程" actionHref="/guides/" />
+          <div class="grid g3">
+            {clientGuides.slice(0, 6).map((g) => (
+              <a class="gcard" href={`/guides/${g.id}/`}>
+                <span class="gcard__plat mono">{g.data.platform ?? '通用'}</span>
+                <span class="gcard__t">{g.data.title}</span>
+                <span class="gcard__d">{g.data.description}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .plat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    border: 1px solid var(--line);
+    border-top: 2px solid var(--ink);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    padding: 0.85rem 0.95rem;
+    color: inherit;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .plat:hover {
+    text-decoration: none;
+    border-top-color: var(--accent);
+    box-shadow: var(--shadow-2);
+  }
+
+  .plat__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .plat__name {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .plat__count {
+    font-size: 0.7rem;
+    color: var(--accent-deep);
+  }
+
+  .plat__intro {
+    font-size: 0.76rem;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+
+  .plat__focus {
+    font-size: 0.7rem;
+    line-height: 1.65;
+    color: var(--warn);
+    border-left: 2px solid var(--warn);
+    padding-left: 0.5rem;
+    margin-top: 0.2rem;
+  }
+
+  .plat__go {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--accent-deep);
+    margin-top: auto;
+    padding-top: 0.4rem;
+  }
+
+  .group {
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    padding: 0.9rem 1rem;
+  }
+
+  .group__t {
+    font-size: 0.95rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 2px solid var(--accent);
+    display: inline-block;
+    margin-bottom: 0.4rem;
+  }
+
+  .group__d {
+    font-size: 0.74rem;
+    color: var(--muted);
+    line-height: 1.65;
+    margin-bottom: 0.5rem;
+  }
+
+  .clist li {
+    border-bottom: 1px solid var(--line-faint);
+  }
+
+  .clist a {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.8rem;
+    align-items: baseline;
+    padding: 0.42rem 0.1rem;
+    color: inherit;
+  }
+
+  .clist a:hover {
+    text-decoration: none;
+    background: var(--surface-alt);
+  }
+
+  .clist__n {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .clist__m {
+    font-size: 0.66rem;
+    color: var(--muted);
+    text-align: right;
+    font-family: var(--font-mono);
+  }
+
+  .gcard {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    border: 1px solid var(--line);
+    border-left: 2px solid var(--accent);
+    border-radius: 0 var(--r-sm) var(--r-sm) 0;
+    background: var(--surface);
+    padding: 0.7rem 0.8rem;
+    color: inherit;
+  }
+
+  .gcard:hover {
+    text-decoration: none;
+    border-color: var(--line-strong);
+  }
+
+  .gcard__plat {
+    font-size: 0.6rem;
+    color: var(--accent-deep);
+    letter-spacing: 0.08em;
+  }
+
+  .gcard__t {
+    font-size: 0.84rem;
+    font-weight: 650;
+  }
+
+  .gcard__d {
+    font-size: 0.7rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+</style>

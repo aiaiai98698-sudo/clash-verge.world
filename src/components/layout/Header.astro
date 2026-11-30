@@ -1,0 +1,622 @@
+---
+import Logo from './Logo.astro';
+import { NAV, NAV_MORE, SITE } from '@lib/site';
+---
+
+<header class="site-header" id="site-header">
+  <div class="utilbar">
+    <div class="wrap wrap--wide utilbar__inner">
+      <p class="utilbar__note">
+        <span class="dot-sep" aria-hidden="true"></span>
+        <span>独立第三方内容站</span>
+        <span class="utilbar__more">· 资料收录日期 {SITE.dataDate} · 非任何客户端或机场官方网站</span>
+      </p>
+      <div class="utilbar__links">
+        <a href="/editorial/">编辑政策</a>
+        <a href="/disclosure/">推广披露</a>
+        <a href={SITE.tgUrl} target="_blank" rel="noopener noreferrer nofollow">TG @{SITE.tg}</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="bar">
+    <div class="wrap wrap--wide bar__inner">
+      <a href="/" class="bar__brand" aria-label="Clash订阅 首页">
+        <Logo />
+      </a>
+
+      <nav class="mainnav nav-desktop" aria-label="主导航">
+        <ul class="mainnav__list">
+          {
+            NAV.map((item) => (
+              <li class="navitem">
+                <a href={item.href} class="navitem__link">
+                  {item.label}
+                </a>
+                {item.groups && (
+                  <div class="mega">
+                    <div class="mega__inner">
+                      <div class="mega__intro">
+                        <span class="eyebrow">Section</span>
+                        <p class="mega__title">{item.label}</p>
+                        <p class="mega__desc">{item.desc}</p>
+                        <a href={item.href} class="link-arrow">进入专题</a>
+                      </div>
+                      <div class="mega__groups">
+                        {item.groups.map((group) => (
+                          <div class="mega__group">
+                            <p class="mega__gtitle">{group.title}</p>
+                            <ul>
+                              {group.items.map((c) => (
+                                <li>
+                                  <a href={c.href}>
+                                    <span class="mega__clabel">{c.label}</span>
+                                    {c.desc && <span class="mega__cdesc">{c.desc}</span>}
+                                  </a>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </li>
+            ))
+          }
+          <li class="navitem navitem--more">
+            <button type="button" class="navitem__link navitem__link--btn" aria-expanded="false" aria-controls="more-panel">
+              更多
+              <span class="chev" aria-hidden="true"></span>
+            </button>
+            <div class="mega mega--more" id="more-panel">
+              <div class="mega__inner mega__inner--wide">
+                {NAV_MORE.map((group) => (
+                  <div class="mega__group">
+                    <p class="mega__gtitle">{group.title}</p>
+                    <ul>
+                      {group.items.map((c) => (
+                        <li>
+                          <a href={c.href}>
+                            <span class="mega__clabel">{c.label}</span>
+                            {c.desc && <span class="mega__cdesc">{c.desc}</span>}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="bar__actions">
+        <a class="searchbtn" href="/search/" aria-label="搜索全站内容">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="6.8" cy="6.8" r="5" stroke="currentColor" stroke-width="1.6" />
+            <path d="m10.6 10.6 3.4 3.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+          <span class="hide-sm">搜索</span>
+        </a>
+        <a
+          class="btn btn--primary btn--sm bar__cta"
+          href={SITE.primaryAffiliateUrl}
+          target="_blank"
+          rel="nofollow sponsored noopener"
+          data-affiliate="guangsuyun"
+        >
+          光速云入口
+        </a>
+        <button type="button" class="burger nav-burger" aria-expanded="false" aria-controls="mobile-menu" aria-label="打开菜单">
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="drawer" id="mobile-menu" hidden>
+    <div class="wrap">
+      <form class="drawer__search" action="/search/" method="get" role="search">
+        <label class="sr-only" for="mobile-q">搜索</label>
+        <input type="search" id="mobile-q" name="q" placeholder="搜索客户端、品牌、订阅问题" autocomplete="off" />
+        <button type="submit" class="btn btn--primary btn--sm">搜索</button>
+      </form>
+      {
+        NAV.map((item) => (
+          <details class="drawer__group">
+            <summary>
+              <span>{item.label}</span>
+              <span class="drawer__hint">{item.desc}</span>
+            </summary>
+            <ul>
+              <li>
+                <a href={item.href}>进入 {item.label} 专题</a>
+              </li>
+              {item.groups?.map((g) =>
+                g.items.map((c) => (
+                  <li>
+                    <a href={c.href}>{c.label}</a>
+                  </li>
+                ))
+              )}
+            </ul>
+          </details>
+        ))
+      }
+      {
+        NAV_MORE.map((group) => (
+          <details class="drawer__group">
+            <summary>
+              <span>{group.title}</span>
+            </summary>
+            <ul>
+              {group.items.map((c) => (
+                <li>
+                  <a href={c.href}>{c.label}</a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ))
+      }
+      <a
+        class="btn btn--primary btn--block drawer__cta"
+        href={SITE.primaryAffiliateUrl}
+        target="_blank"
+        rel="nofollow sponsored noopener"
+        data-affiliate="guangsuyun"
+      >
+        前往光速云（含推广链接）
+      </a>
+    </div>
+  </div>
+</header>
+
+<script>
+  const header = document.getElementById('site-header');
+  const burger = header?.querySelector<HTMLButtonElement>('.burger');
+  const drawer = document.getElementById('mobile-menu');
+  const moreBtn = header?.querySelector<HTMLButtonElement>('.navitem__link--btn');
+  const morePanel = document.getElementById('more-panel');
+
+  burger?.addEventListener('click', () => {
+    const open = burger.getAttribute('aria-expanded') === 'true';
+    burger.setAttribute('aria-expanded', String(!open));
+    if (drawer) drawer.hidden = open;
+    document.body.classList.toggle('is-locked', !open);
+  });
+
+  moreBtn?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    const open = moreBtn.getAttribute('aria-expanded') === 'true';
+    moreBtn.setAttribute('aria-expanded', String(!open));
+    morePanel?.classList.toggle('is-open', !open);
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!morePanel || !moreBtn) return;
+    const target = event.target as Node;
+    if (!morePanel.contains(target) && !moreBtn.contains(target)) {
+      morePanel.classList.remove('is-open');
+      moreBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      morePanel?.classList.remove('is-open');
+      moreBtn?.setAttribute('aria-expanded', 'false');
+      if (burger?.getAttribute('aria-expanded') === 'true') burger.click();
+    }
+  });
+
+  // 出站点击事件：仅作为匿名推广点击统计，不代表注册或购买
+  document.addEventListener('click', (event) => {
+    const link = (event.target as HTMLElement)?.closest<HTMLAnchorElement>('a[data-affiliate]');
+    if (!link) return;
+    const payload = {
+      event: 'affiliate_click',
+      brand: link.dataset.affiliate,
+      page: location.pathname,
+    };
+    // 本站为纯静态站：事件写入 dataLayer（若存在）并派发自定义事件，供后续接入埋点
+    (window as unknown as { dataLayer?: unknown[] }).dataLayer?.push(payload);
+    window.dispatchEvent(new CustomEvent('affiliate:click', { detail: payload }));
+  });
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: saturate(180%) blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .utilbar {
+    background: var(--ink);
+    color: #c9d4e3;
+    font-size: 0.7rem;
+    letter-spacing: 0.01em;
+  }
+
+  .utilbar__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 30px;
+    padding-block: 0.22rem;
+  }
+
+  .utilbar__note {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .dot-sep {
+    width: 5px;
+    height: 5px;
+    background: #3ddc97;
+    border-radius: 50%;
+    flex: none;
+  }
+
+  .utilbar__links {
+    display: flex;
+    gap: 1rem;
+    flex: none;
+  }
+
+  .utilbar__links a {
+    color: #aebbcf;
+    font-size: 0.7rem;
+  }
+
+  .utilbar__links a:hover {
+    color: #fff;
+    text-decoration: none;
+  }
+
+  @media (max-width: 760px) {
+    .utilbar__links {
+      display: none;
+    }
+    .utilbar__inner {
+      justify-content: center;
+    }
+    .utilbar__more {
+      display: none;
+    }
+  }
+
+  .bar__inner {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    min-height: 58px;
+  }
+
+  .bar__brand {
+    flex: none;
+    text-decoration: none;
+  }
+
+  .mainnav {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    justify-content: center;
+  }
+
+  .mainnav__list {
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+  }
+
+  .navitem {
+    position: relative;
+  }
+
+  .navitem__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.42rem 0.72rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    border-radius: var(--r-xs);
+    border: 0;
+    background: none;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .navitem__link:hover,
+  .navitem:hover > .navitem__link,
+  .navitem:focus-within > .navitem__link {
+    color: var(--accent-deep);
+    background: var(--accent-tint);
+    text-decoration: none;
+  }
+
+  .chev {
+    width: 5px;
+    height: 5px;
+    border-right: 1.4px solid currentColor;
+    border-bottom: 1.4px solid currentColor;
+    transform: rotate(45deg) translateY(-1px);
+    opacity: 0.6;
+  }
+
+  .mega {
+    position: absolute;
+    top: calc(100% + 1px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    min-width: 640px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 0 0 var(--r-md) var(--r-md);
+    box-shadow: var(--shadow-3);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.14s ease, transform 0.14s ease, visibility 0.14s;
+    padding: 1.1rem 1.2rem 1.2rem;
+    z-index: 70;
+  }
+
+  .navitem:hover > .mega,
+  .navitem:focus-within > .mega,
+  .mega.is-open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .mega__inner {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 1.4rem;
+  }
+
+  .mega__inner--wide {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .mega__intro {
+    border-right: 1px solid var(--line);
+    padding-right: 1.1rem;
+  }
+
+  .mega__title {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-top: 0.4rem;
+  }
+
+  .mega__desc {
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-block: 0.3rem 0.7rem;
+  }
+
+  .mega__groups {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.4rem;
+  }
+
+  .mega__gtitle {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted-soft);
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--line-faint);
+    margin-bottom: 0.4rem;
+  }
+
+  .mega__group li a {
+    display: block;
+    padding: 0.3rem 0.35rem;
+    border-radius: var(--r-xs);
+    color: var(--ink-soft);
+  }
+
+  .mega__group li a:hover {
+    background: var(--bg);
+    text-decoration: none;
+  }
+
+  .mega__clabel {
+    display: block;
+    font-size: 0.83rem;
+    font-weight: 600;
+  }
+
+  .mega__cdesc {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .mega--more {
+    min-width: 560px;
+    left: auto;
+    right: 0;
+    transform: translateY(4px);
+  }
+
+  .navitem:hover > .mega--more,
+  .navitem:focus-within > .mega--more,
+  .mega--more.is-open {
+    transform: translateY(0);
+  }
+
+  .bar__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: none;
+    margin-left: auto;
+  }
+
+  .searchbtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    font-size: 0.8rem;
+    color: var(--muted);
+    background: var(--surface);
+  }
+
+  .searchbtn:hover {
+    text-decoration: none;
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+
+  .burger {
+    width: 34px;
+    height: 32px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .burger span {
+    display: block;
+    width: 14px;
+    height: 1.5px;
+    background: var(--ink);
+  }
+
+  .drawer {
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+    max-height: 78vh;
+    overflow-y: auto;
+    padding-block: 0.9rem 1.4rem;
+  }
+
+  .drawer__search {
+    display: flex;
+    gap: 0.45rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .drawer__group {
+    border-bottom: 1px solid var(--line-faint);
+  }
+
+  .drawer__group summary {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding: 0.62rem 0;
+    font-size: 0.9rem;
+    font-weight: 650;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .drawer__group summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .drawer__group summary::after {
+    content: "+";
+    font-family: var(--font-mono);
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .drawer__group[open] summary::after {
+    content: "−";
+  }
+
+  .drawer__hint {
+    font-size: 0.7rem;
+    color: var(--muted);
+    font-weight: 400;
+    margin-left: auto;
+    margin-right: 0.6rem;
+    text-align: right;
+  }
+
+  .drawer__group ul {
+    padding: 0 0 0.6rem 0.2rem;
+  }
+
+  .drawer__group li a {
+    display: block;
+    padding: 0.34rem 0;
+    font-size: 0.84rem;
+    color: var(--ink-soft);
+  }
+
+  .drawer__cta {
+    margin-top: 1rem;
+  }
+
+  /* 靠近右侧的导航项：下拉面板改为右对齐，避免超出视口 */
+  .navitem:nth-last-child(-n + 2) > .mega {
+    left: auto;
+    right: 0;
+    transform: translateY(4px);
+  }
+
+  .navitem:nth-last-child(-n + 2):hover > .mega,
+  .navitem:nth-last-child(-n + 2):focus-within > .mega,
+  .navitem:nth-last-child(-n + 2) > .mega.is-open {
+    transform: translateY(0);
+  }
+
+  /* 中间宽度：压缩导航密度，菜单仍完整展示 */
+  @media (max-width: 1280px) {
+    .navitem__link {
+      padding-inline: 0.5rem;
+      font-size: 0.84rem;
+    }
+  }
+
+  /* 窄于 1101px 切换为抽屉菜单，避免导航与右侧操作区挤压 */
+  @media (max-width: 1100px) {
+    .nav-desktop {
+      display: none;
+    }
+
+    .nav-burger {
+      display: inline-flex;
+    }
+  }
+</style>

@@ -1,0 +1,818 @@
+{
+  "generatedAt": "2026-11-30",
+  "note": "实体关系来自站内品牌与客户端数据库，不含推测关系。",
+  "entities": {
+    "brands": 32,
+    "clients": 24,
+    "plans": 231,
+    "topics": 36,
+    "articles": 65
+  },
+  "relations": [
+    {
+      "subject": "brand:guangsuyun",
+      "predicate": "providesPlanCount",
+      "object": 7
+    },
+    {
+      "subject": "brand:guangsuyun",
+      "predicate": "affiliateStatus",
+      "object": "active"
+    },
+    {
+      "subject": "brand:guangsuyun",
+      "predicate": "hasBenchmarkRecord",
+      "object": "5 regions @ 2026-10-19"
+    },
+    {
+      "subject": "brand:guangsuyun",
+      "predicate": "clientAccessMode",
+      "object": "dual"
+    },
+    {
+      "subject": "brand:muguang",
+      "predicate": "providesPlanCount",
+      "object": 9
+    },
+    {
+      "subject": "brand:muguang",
+      "predicate": "affiliateStatus",
+      "object": "active"
+    },
+    {
+      "subject": "brand:muguang",
+      "predicate": "hasBenchmarkRecord",
+      "object": "5 regions @ 2026-10-19"
+    },
+    {
+      "subject": "brand:muguang",
+      "predicate": "clientAccessMode",
+      "object": "pending"
+    },
+    {
+      "subject": "brand:feimao",
+      "predicate": "providesPlanCount",
+      "object": 7
+    },
+    {
+      "subject": "brand:feimao",
+      "predicate": "affiliateStatus",
+      "object": "active"
+    },
+    {
+      "subject": "brand:feimao",
+      "predicate": "hasBenchmarkRecord",
+      "object": "5 regions @ 2026-10-19"
+    },
+    {
+      "subject": "brand:feimao",
+      "predicate": "clientAccessMode",
+      "object": "proprietary_client"
+    },
+    {
+      "subject": "brand:weifeng",
+      "predicate": "providesPlanCount",
+      "object": 6
+    },
+    {
+      "subject": "brand:weifeng",
+      "predicate": "affiliateStatus",
+      "object": "active"
+    },
+    {
+      "subject": "brand:weifeng",
+      "predicate": "hasBenchmarkRecord",
+      "object": "5 regions @ 2026-10-19"
+    },
+    {
+      "subject": "brand:weifeng",
+      "predicate": "clientAccessMode",
+      "object": "pending"
+    },
+    {
+      "subject": "brand:dalao",
+      "predicate": "providesPlanCount",
+      "object": 1
+    },
+    {
+      "subject": "brand:dalao",
+      "predicate": "affiliateStatus",
+      "object": "active"
+    },
+    {
+      "subject": "brand:dalao",
+      "predicate": "clientAccessMode",
+      "object": "dual"
+    },
+    {
+      "subject": "brand:xingdaomeng",
+      "predicate": "providesPlanCount",
+      "object": 9
+    },
+    {
+      "subject": "brand:xingdaomeng",
+      "predicate": "affiliateStatus",
+      "object": "active"
+    },
+    {
+      "subject": "brand:xingdaomeng",
+      "predicate": "hasBenchmarkRecord",
+      "object": "5 regions @ 2026-10-19"
+    },
+    {
+      "subject": "brand:xingdaomeng",
+      "predicate": "clientAccessMode",
+      "object": "pending"
+    },
+    {
+      "subject": "brand:yinxingren",
+      "predicate": "providesPlanCount",
+      "object": 9
+    },
+    {
+      "subject": "brand:yinxingren",
+      "predicate": "affiliateStatus",
+      "object": "active"
+    },
+    {
+      "subject": "brand:yinxingren",
+      "predicate": "hasBenchmarkRecord",
+      "object": "5 regions @ 2026-10-19"
+    },
+    {
+      "subject": "brand:yinxingren",
+      "predicate": "clientAccessMode",
+      "object": "proprietary_client"
+    },
+    {
+      "subject": "brand:xiaoming",
+      "predicate": "providesPlanCount",
+      "object": 5
+    },
+    {
+      "subject": "brand:xiaoming",
+      "predicate": "affiliateStatus",
+      "object": "active"
+    },
+    {
+      "subject": "brand:xiaoming",
+      "predicate": "hasBenchmarkRecord",
+      "object": "5 regions @ 2026-10-19"
+    },
+    {
+      "subject": "brand:xiaoming",
+      "predicate": "clientAccessMode",
+      "object": "third_party_subscription"
+    },
+    {
+      "subject": "brand:wuyou",
+      "predicate": "providesPlanCount",
+      "object": 7
+    },
+    {
+      "subject": "brand:wuyou",
+      "predicate": "affiliateStatus",
+      "object": "active"
+    },
+    {
+      "subject": "brand:wuyou",
+      "predicate": "hasBenchmarkRecord",
+      "object": "5 regions @ 2026-10-19"
+    },
+    {
+      "subject": "brand:wuyou",
+      "predicate": "clientAccessMode",
+      "object": "conflict"
+    },
+    {
+      "subject": "brand:weitu",
+      "predicate": "providesPlanCount",
+      "object": 10
+    },
+    {
+      "subject": "brand:weitu",
+      "predicate": "affiliateStatus",
+      "object": "active"
+    },
+    {
+      "subject": "brand:weitu",
+      "predicate": "hasBenchmarkRecord",
+      "object": "5 regions @ 2026-10-19"
+    },
+    {
+      "subject": "brand:weitu",
+      "predicate": "clientAccessMode",
+      "object": "pending"
+    },
+    {
+      "subject": "brand:firefly",
+      "predicate": "providesPlanCount",
+      "object": 26
+    },
+    {
+      "subject": "brand:firefly",
+      "predicate": "affiliateStatus",
+      "object": "pending_confirmation"
+    },
+    {
+      "subject": "brand:firefly",
+      "predicate": "hasBenchmarkRecord",
+      "object": "5 regions @ 2026-10-19"
+    },
+    {
+      "subject": "brand:firefly",
+      "predicate": "clientAccessMode",
+      "object": "proprietary_client"
+    },
+    {
+      "subject": "brand:ermao",
+      "predicate": "providesPlanCount",
+      "object": 6
+    },
+    {
+      "subject": "brand:ermao",
+      "predicate": "affiliateStatus",
+      "object": "active"
+    },
+    {
+      "subject": "brand:ermao",
+      "predicate": "hasBenchmarkRecord",
+      "object": "5 regions @ 2026-10-19"
+    },
+    {
+      "subject": "brand:ermao",
+      "predicate": "clientAccessMode",
+      "object": "pending"
+    },
+    {
+      "subject": "brand:yuzhou",
+      "predicate": "providesPlanCount",
+      "object": 1
+    },
+    {
+      "subject": "brand:yuzhou",
+      "predicate": "affiliateStatus",
+      "object": "historical_only"
+    },
+    {
+      "subject": "brand:yuzhou",
+      "predicate": "clientAccessMode",
+      "object": "pending"
+    },
+    {
+      "subject": "brand:u1s1",
+      "predicate": "providesPlanCount",
+      "object": 5
+    },
+    {
+      "subject": "brand:u1s1",
+      "predicate": "affiliateStatus",
+      "object": "active"
+    },
+    {
+      "subject": "brand:u1s1",
+      "predicate": "hasBenchmarkRecord",
+      "object": "5 regions @ 2026-10-19"
+    },
+    {
+      "subject": "brand:u1s1",
+      "predicate": "clientAccessMode",
+      "object": "pending"
+    },
+    {
+      "subject": "brand:lingmao",
+      "predicate": "providesPlanCount",
+      "object": 6
+    },
+    {
+      "subject": "brand:lingmao",
+      "predicate": "affiliateStatus",
+      "object": "active"
+    },
+    {
+      "subject": "brand:lingmao",
+      "predicate": "hasBenchmarkRecord",
+      "object": "5 regions @ 2026-10-19"
+    },
+    {
+      "subject": "brand:lingmao",
+      "predicate": "clientAccessMode",
+      "object": "proprietary_client"
+    },
+    {
+      "subject": "brand:jilian",
+      "predicate": "providesPlanCount",
+      "object": 1
+    },
+    {
+      "subject": "brand:jilian",
+      "predicate": "affiliateStatus",
+      "object": "active"
+    },
+    {
+      "subject": "brand:jilian",
+      "predicate": "clientAccessMode",
+      "object": "dual"
+    },
+    {
+      "subject": "brand:guangnianti",
+      "predicate": "providesPlanCount",
+      "object": 1
+    },
+    {
+      "subject": "brand:guangnianti",
+      "predicate": "affiliateStatus",
+      "object": "active"
+    },
+    {
+      "subject": "brand:guangnianti",
+      "predicate": "clientAccessMode",
+      "object": "dual"
+    },
+    {
+      "subject": "brand:yifan",
+      "predicate": "providesPlanCount",
+      "object": 8
+    },
+    {
+      "subject": "brand:yifan",
+      "predicate": "affiliateStatus",
+      "object": "active"
+    },
+    {
+      "subject": "brand:yifan",
+      "predicate": "hasBenchmarkRecord",
+      "object": "5 regions @ 2026-10-19"
+    },
+    {
+      "subject": "brand:yifan",
+      "predicate": "clientAccessMode",
+      "object": "pending"
+    },
+    {
+      "subject": "brand:sogo",
+      "predicate": "providesPlanCount",
+      "object": 9
+    },
+    {
+      "subject": "brand:sogo",
+      "predicate": "affiliateStatus",
+      "object": "active"
+    },
+    {
+      "subject": "brand:sogo",
+      "predicate": "hasBenchmarkRecord",
+      "object": "5 regions @ 2026-10-19"
+    },
+    {
+      "subject": "brand:sogo",
+      "predicate": "clientAccessMode",
+      "object": "proprietary_client"
+    },
+    {
+      "subject": "brand:kexin",
+      "predicate": "providesPlanCount",
+      "object": 1
+    },
+    {
+      "subject": "brand:kexin",
+      "predicate": "affiliateStatus",
+      "object": "active"
+    },
+    {
+      "subject": "brand:kexin",
+      "predicate": "clientAccessMode",
+      "object": "third_party_subscription"
+    },
+    {
+      "subject": "brand:sujie",
+      "predicate": "providesPlanCount",
+      "object": 1
+    },
+    {
+      "subject": "brand:sujie",
+      "predicate": "affiliateStatus",
+      "object": "active"
+    },
+    {
+      "subject": "brand:sujie",
+      "predicate": "clientAccessMode",
+      "object": "dual"
+    },
+    {
+      "subject": "brand:shanyue",
+      "predicate": "providesPlanCount",
+      "object": 5
+    },
+    {
+      "subject": "brand:shanyue",
+      "predicate": "affiliateStatus",
+      "object": "active"
+    },
+    {
+      "subject": "brand:shanyue",
+      "predicate": "hasBenchmarkRecord",
+      "object": "5 regions @ 2026-10-19"
+    },
+    {
+      "subject": "brand:shanyue",
+      "predicate": "clientAccessMode",
+      "object": "proprietary_client"
+    },
+    {
+      "subject": "brand:quanqiu",
+      "predicate": "providesPlanCount",
+      "object": 9
+    },
+    {
+      "subject": "brand:quanqiu",
+      "predicate": "affiliateStatus",
+      "object": "active"
+    },
+    {
+      "subject": "brand:quanqiu",
+      "predicate": "hasBenchmarkRecord",
+      "object": "5 regions @ 2026-10-19"
+    },
+    {
+      "subject": "brand:quanqiu",
+      "predicate": "clientAccessMode",
+      "object": "proprietary_client"
+    },
+    {
+      "subject": "brand:shandianshu",
+      "predicate": "providesPlanCount",
+      "object": 1
+    },
+    {
+      "subject": "brand:shandianshu",
+      "predicate": "affiliateStatus",
+      "object": "active"
+    },
+    {
+      "subject": "brand:shandianshu",
+      "predicate": "clientAccessMode",
+      "object": "dual"
+    },
+    {
+      "subject": "brand:yunjiexian",
+      "predicate": "providesPlanCount",
+      "object": 1
+    },
+    {
+      "subject": "brand:yunjiexian",
+      "predicate": "affiliateStatus",
+      "object": "pending_confirmation"
+    },
+    {
+      "subject": "brand:yunjiexian",
+      "predicate": "clientAccessMode",
+      "object": "dual"
+    },
+    {
+      "subject": "brand:liulian",
+      "predicate": "providesPlanCount",
+      "object": 1
+    },
+    {
+      "subject": "brand:liulian",
+      "predicate": "affiliateStatus",
+      "object": "active"
+    },
+    {
+      "subject": "brand:liulian",
+      "predicate": "clientAccessMode",
+      "object": "dual"
+    },
+    {
+      "subject": "brand:shenxing",
+      "predicate": "providesPlanCount",
+      "object": 1
+    },
+    {
+      "subject": "brand:shenxing",
+      "predicate": "affiliateStatus",
+      "object": "active"
+    },
+    {
+      "subject": "brand:shenxing",
+      "predicate": "clientAccessMode",
+      "object": "dual"
+    },
+    {
+      "subject": "brand:huanqiu",
+      "predicate": "providesPlanCount",
+      "object": 1
+    },
+    {
+      "subject": "brand:huanqiu",
+      "predicate": "affiliateStatus",
+      "object": "active"
+    },
+    {
+      "subject": "brand:huanqiu",
+      "predicate": "clientAccessMode",
+      "object": "dual"
+    },
+    {
+      "subject": "brand:tiziyun",
+      "predicate": "providesPlanCount",
+      "object": 1
+    },
+    {
+      "subject": "brand:tiziyun",
+      "predicate": "affiliateStatus",
+      "object": "active"
+    },
+    {
+      "subject": "brand:tiziyun",
+      "predicate": "clientAccessMode",
+      "object": "dual"
+    },
+    {
+      "subject": "brand:lingdong",
+      "predicate": "providesPlanCount",
+      "object": 29
+    },
+    {
+      "subject": "brand:lingdong",
+      "predicate": "affiliateStatus",
+      "object": "historical_only"
+    },
+    {
+      "subject": "brand:lingdong",
+      "predicate": "clientAccessMode",
+      "object": "pending"
+    },
+    {
+      "subject": "brand:langwang",
+      "predicate": "providesPlanCount",
+      "object": 29
+    },
+    {
+      "subject": "brand:langwang",
+      "predicate": "affiliateStatus",
+      "object": "historical_only"
+    },
+    {
+      "subject": "brand:langwang",
+      "predicate": "clientAccessMode",
+      "object": "pending"
+    },
+    {
+      "subject": "brand:edgenova",
+      "predicate": "providesPlanCount",
+      "object": 18
+    },
+    {
+      "subject": "brand:edgenova",
+      "predicate": "affiliateStatus",
+      "object": "historical_only"
+    },
+    {
+      "subject": "brand:edgenova",
+      "predicate": "clientAccessMode",
+      "object": "pending"
+    },
+    {
+      "subject": "client:clash-verge-rev",
+      "predicate": "supportsPlatforms",
+      "object": "Windows|macOS|Linux"
+    },
+    {
+      "subject": "client:clash-verge-rev",
+      "predicate": "readsSubscriptionFormats",
+      "object": "Clash YAML|通用订阅链接（Base64）|节点链接（vless/vmess/trojan/ss）"
+    },
+    {
+      "subject": "client:v2rayn",
+      "predicate": "supportsPlatforms",
+      "object": "Windows|macOS|Linux"
+    },
+    {
+      "subject": "client:v2rayn",
+      "predicate": "readsSubscriptionFormats",
+      "object": "通用订阅链接（Base64）|节点链接（vless/vmess/trojan/ss）"
+    },
+    {
+      "subject": "client:flclash",
+      "predicate": "supportsPlatforms",
+      "object": "Windows|macOS|Linux|Android"
+    },
+    {
+      "subject": "client:flclash",
+      "predicate": "readsSubscriptionFormats",
+      "object": "Clash YAML|通用订阅链接（Base64）"
+    },
+    {
+      "subject": "client:clash-nyanpasu",
+      "predicate": "supportsPlatforms",
+      "object": "Windows|macOS|Linux"
+    },
+    {
+      "subject": "client:clash-nyanpasu",
+      "predicate": "readsSubscriptionFormats",
+      "object": "Clash YAML|通用订阅链接（Base64）"
+    },
+    {
+      "subject": "client:hiddify",
+      "predicate": "supportsPlatforms",
+      "object": "Windows|macOS|Linux|Android|iOS"
+    },
+    {
+      "subject": "client:hiddify",
+      "predicate": "readsSubscriptionFormats",
+      "object": "通用订阅链接（Base64）|sing-box JSON|Clash YAML"
+    },
+    {
+      "subject": "client:karing",
+      "predicate": "supportsPlatforms",
+      "object": "Windows|macOS|Linux|Android|iOS"
+    },
+    {
+      "subject": "client:karing",
+      "predicate": "readsSubscriptionFormats",
+      "object": "通用订阅链接（Base64）|sing-box JSON|Clash YAML"
+    },
+    {
+      "subject": "client:clash-mi",
+      "predicate": "supportsPlatforms",
+      "object": "Windows|macOS|Linux|Android|iOS"
+    },
+    {
+      "subject": "client:clash-mi",
+      "predicate": "readsSubscriptionFormats",
+      "object": "Clash YAML|通用订阅链接（Base64）"
+    },
+    {
+      "subject": "client:mihomo-party",
+      "predicate": "supportsPlatforms",
+      "object": "Windows"
+    },
+    {
+      "subject": "client:mihomo-party",
+      "predicate": "readsSubscriptionFormats",
+      "object": "Clash YAML|通用订阅链接（Base64）"
+    },
+    {
+      "subject": "client:v2rayng",
+      "predicate": "supportsPlatforms",
+      "object": "Android"
+    },
+    {
+      "subject": "client:v2rayng",
+      "predicate": "readsSubscriptionFormats",
+      "object": "通用订阅链接（Base64）|节点链接（vless/vmess/trojan/ss）"
+    },
+    {
+      "subject": "client:clash-meta-for-android",
+      "predicate": "supportsPlatforms",
+      "object": "Android"
+    },
+    {
+      "subject": "client:clash-meta-for-android",
+      "predicate": "readsSubscriptionFormats",
+      "object": "Clash YAML|通用订阅链接（Base64）"
+    },
+    {
+      "subject": "client:nekobox",
+      "predicate": "supportsPlatforms",
+      "object": "Android"
+    },
+    {
+      "subject": "client:nekobox",
+      "predicate": "readsSubscriptionFormats",
+      "object": "通用订阅链接（Base64）|sing-box JSON|节点链接（vless/vmess/trojan/ss）"
+    },
+    {
+      "subject": "client:sing-box",
+      "predicate": "supportsPlatforms",
+      "object": "Android|iOS|macOS|Linux"
+    },
+    {
+      "subject": "client:sing-box",
+      "predicate": "readsSubscriptionFormats",
+      "object": "sing-box JSON|通用订阅链接（Base64）|节点链接（vless/vmess/trojan/ss）"
+    },
+    {
+      "subject": "client:shadowrocket",
+      "predicate": "supportsPlatforms",
+      "object": "iOS"
+    },
+    {
+      "subject": "client:shadowrocket",
+      "predicate": "readsSubscriptionFormats",
+      "object": "通用订阅链接（Base64）|Clash YAML|节点链接（vless/vmess/trojan/ss）"
+    },
+    {
+      "subject": "client:stash",
+      "predicate": "supportsPlatforms",
+      "object": "iOS"
+    },
+    {
+      "subject": "client:stash",
+      "predicate": "readsSubscriptionFormats",
+      "object": "Clash YAML|通用订阅链接（Base64）"
+    },
+    {
+      "subject": "client:quantumult-x",
+      "predicate": "supportsPlatforms",
+      "object": "iOS"
+    },
+    {
+      "subject": "client:quantumult-x",
+      "predicate": "readsSubscriptionFormats",
+      "object": "Quantumult X 配置|通用订阅链接（Base64）"
+    },
+    {
+      "subject": "client:surge",
+      "predicate": "supportsPlatforms",
+      "object": "iOS|macOS"
+    },
+    {
+      "subject": "client:surge",
+      "predicate": "readsSubscriptionFormats",
+      "object": "Surge 配置|通用订阅链接（Base64）"
+    },
+    {
+      "subject": "client:streisand",
+      "predicate": "supportsPlatforms",
+      "object": "iOS"
+    },
+    {
+      "subject": "client:streisand",
+      "predicate": "readsSubscriptionFormats",
+      "object": "通用订阅链接（Base64）|节点链接（vless/vmess/trojan/ss）"
+    },
+    {
+      "subject": "client:potatso",
+      "predicate": "supportsPlatforms",
+      "object": "iOS"
+    },
+    {
+      "subject": "client:potatso",
+      "predicate": "readsSubscriptionFormats",
+      "object": "通用订阅链接（Base64）|节点链接（vless/vmess/trojan/ss）"
+    },
+    {
+      "subject": "client:oneclick",
+      "predicate": "supportsPlatforms",
+      "object": "iOS"
+    },
+    {
+      "subject": "client:oneclick",
+      "predicate": "readsSubscriptionFormats",
+      "object": "通用订阅链接（Base64）|节点链接（vless/vmess/trojan/ss）"
+    },
+    {
+      "subject": "client:v2raya",
+      "predicate": "supportsPlatforms",
+      "object": "Linux|OpenWrt"
+    },
+    {
+      "subject": "client:v2raya",
+      "predicate": "readsSubscriptionFormats",
+      "object": "通用订阅链接（Base64）|节点链接（vless/vmess/trojan/ss）"
+    },
+    {
+      "subject": "client:openclash",
+      "predicate": "supportsPlatforms",
+      "object": "OpenWrt"
+    },
+    {
+      "subject": "client:openclash",
+      "predicate": "readsSubscriptionFormats",
+      "object": "Clash YAML|通用订阅链接（Base64）"
+    },
+    {
+      "subject": "client:passwall2",
+      "predicate": "supportsPlatforms",
+      "object": "OpenWrt"
+    },
+    {
+      "subject": "client:passwall2",
+      "predicate": "readsSubscriptionFormats",
+      "object": "通用订阅链接（Base64）|节点链接（vless/vmess/trojan/ss）"
+    },
+    {
+      "subject": "client:nikki",
+      "predicate": "supportsPlatforms",
+      "object": "OpenWrt"
+    },
+    {
+      "subject": "client:nikki",
+      "predicate": "readsSubscriptionFormats",
+      "object": "Clash YAML|通用订阅链接（Base64）"
+    },
+    {
+      "subject": "client:homeproxy",
+      "predicate": "supportsPlatforms",
+      "object": "OpenWrt"
+    },
+    {
+      "subject": "client:homeproxy",
+      "predicate": "readsSubscriptionFormats",
+      "object": "sing-box JSON|通用订阅链接（Base64）"
+    }
+  ]
+}

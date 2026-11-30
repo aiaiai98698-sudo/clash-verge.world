@@ -1,0 +1,244 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHead from '@components/layout/PageHead.astro';
+import SectionHead from '@components/layout/SectionHead.astro';
+import { fmtDate } from '@lib/format';
+import { webpageSchema, breadcrumbSchema, itemListSchema } from '@lib/seo';
+
+const all = (await getCollection('guides', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime()
+);
+
+const groups: { key: string; label: string; desc: string }[] = [
+  { key: 'clients', label: '客户端', desc: '下载、安装、订阅导入、系统配置' },
+  { key: 'subscription', label: '订阅', desc: '订阅格式、更新、兼容性确认' },
+  { key: 'security', label: '安全与隐私', desc: '凭据管理、免费订阅风险' },
+  { key: 'pricing', label: '选择与成本', desc: '流量估算、年付与月付' },
+  { key: 'network', label: '网络知识', desc: '规则、策略组、DNS 与分流' },
+];
+
+const crumbs = [{ label: '首页', href: '/' }, { label: '教程知识库' }];
+
+const schema = [
+  webpageSchema({
+    path: '/guides/',
+    name: '教程知识库：Clash 客户端、订阅与网络知识',
+    description: 'Clash Verge Rev 安装与订阅导入、客户端选择、订阅格式、凭据安全、流量估算与规则分流等实操教程。',
+    type: 'CollectionPage',
+    dateModified: '2026-11-30',
+  }),
+  breadcrumbSchema(crumbs),
+  itemListSchema({
+    path: '/guides/',
+    name: '教程索引',
+    description: '全部教程文章，按主题分组。',
+    items: all.map((g) => ({ name: g.data.title, url: `/guides/${g.id}/`, description: g.data.description })),
+  }),
+];
+---
+
+<BaseLayout
+  title="教程知识库：Clash 客户端、订阅与网络知识"
+  description="Clash Verge Rev 安装与订阅导入、客户端选择、订阅格式、凭据安全、流量估算与规则分流教程。每篇从具体操作出发，讲清适用条件与例外。"
+  path="/guides/"
+  schema={schema}
+  showDataNote={true}
+>
+  <PageHead
+    crumbs={crumbs}
+    eyebrow="Section / Guides"
+    title="教程知识库"
+    lede="教程解决「怎么用」。这里的每一篇都围绕一个具体动作展开：装哪个包、在哪粘贴订阅、TUN 什么时候开、年付什么时候不该买。不做通用百科，不重复已经讲清楚的东西。"
+    meta={[
+      { label: '教程篇数', value: `${all.length} 篇` },
+      { label: '概念百科', value: '独立栏目' },
+    ]}
+  >
+    <div class="cluster">
+      <a class="btn btn--primary btn--sm" href="/knowledge/">概念百科</a>
+      <a class="btn btn--ghost btn--sm" href="/clients/">客户端中心</a>
+      <a class="btn btn--ghost btn--sm" href="/diagnostics/">故障诊断</a>
+    </div>
+  </PageHead>
+
+  <section class="section--tight">
+    <div class="wrap wrap--wide">
+      <div class="grid g5 quick">
+        {
+          groups.map((g) => {
+            const count = all.filter((a) => a.data.cluster === g.key).length;
+            return (
+              <a class="quick__item" href={`#${g.key}`}>
+                <span class="quick__n mono">{count}</span>
+                <span class="quick__t">{g.label}</span>
+              </a>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  {
+    groups.map((g) => {
+      const list = all.filter((a) => a.data.cluster === g.key);
+      if (list.length === 0) return null;
+      return (
+        <section class="section section--line" id={g.key}>
+          <div class="wrap wrap--wide">
+            <SectionHead index={`Group / ${g.key}`} title={g.label} desc={g.desc} />
+            <div class="grid g3">
+              {list.map((a) => (
+                <a class="acard" href={`/guides/${a.id}/`}>
+                  <span class="acard__meta">
+                    {a.data.platform && <span class="acard__plat">{a.data.platform}</span>}
+                    <span class="acard__date mono">{fmtDate(a.data.pubDate)}</span>
+                  </span>
+                  <span class="acard__t">{a.data.title}</span>
+                  <span class="acard__d">{a.data.description}</span>
+                  <span class="acard__k mono">{a.data.keyword} · {a.data.priority} 级</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    })
+  }
+
+  <section class="section section--line">
+    <div class="wrap wrap--wide">
+      <SectionHead index="All" title="全部教程" desc="按发布时间倒序。" />
+      <ul class="alllist">
+        {
+          all.map((a) => (
+            <li>
+              <a href={`/guides/${a.id}/`}>{a.data.title}</a>
+              <span class="alllist__meta mono">
+                {a.data.cluster} · {a.data.priority} · {fmtDate(a.data.pubDate)}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .quick {
+    gap: 0.6rem;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  @media (max-width: 760px) {
+    .quick {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .quick__item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    border: 1px solid var(--line);
+    border-top: 2px solid var(--accent);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    padding: 0.6rem 0.7rem;
+    color: inherit;
+  }
+
+  .quick__item:hover {
+    text-decoration: none;
+    border-top-color: var(--accent-deep);
+    box-shadow: var(--shadow-1);
+  }
+
+  .quick__n {
+    font-size: 1.1rem;
+    color: var(--accent-deep);
+    line-height: 1.1;
+  }
+
+  .quick__t {
+    font-size: 0.78rem;
+    font-weight: 650;
+  }
+
+  .acard {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    border: 1px solid var(--line);
+    border-top: 2px solid var(--line-strong);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    padding: 0.75rem 0.85rem;
+    color: inherit;
+    height: 100%;
+  }
+
+  .acard:hover {
+    text-decoration: none;
+    border-top-color: var(--accent);
+    box-shadow: var(--shadow-2);
+  }
+
+  .acard__meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.6rem;
+    color: var(--muted-soft);
+  }
+
+  .acard__plat {
+    color: var(--accent-deep);
+    font-weight: 600;
+  }
+
+  .acard__t {
+    font-size: 0.88rem;
+    font-weight: 650;
+    line-height: 1.5;
+  }
+
+  .acard__d {
+    font-size: 0.72rem;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  .acard__k {
+    font-size: 0.6rem;
+    color: var(--muted-soft);
+    margin-top: auto;
+    padding-top: 0.3rem;
+  }
+
+  .alllist {
+    border-top: 1px solid var(--line);
+  }
+
+  .alllist li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.3rem 1rem;
+    padding: 0.45rem 0.15rem;
+    border-bottom: 1px solid var(--line-faint);
+  }
+
+  .alllist a {
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+  }
+
+  .alllist__meta {
+    font-size: 0.6rem;
+    color: var(--muted-soft);
+  }
+</style>

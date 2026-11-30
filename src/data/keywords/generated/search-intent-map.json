@@ -1,0 +1,412 @@
+{
+  "informational": [
+    {
+      "keyword": "安卓 Clash 客户端",
+      "url": "/guides/android-clash-client/"
+    },
+    {
+      "keyword": "Clash for Windows",
+      "url": "/guides/clash-for-windows-history/"
+    },
+    {
+      "keyword": "Clash 策略组",
+      "url": "/guides/clash-rule-policy-group/"
+    },
+    {
+      "keyword": "Clash Verge Rev 下载",
+      "url": "/guides/clash-verge-rev-install/"
+    },
+    {
+      "keyword": "Clash Verge Rev 订阅",
+      "url": "/guides/clash-verge-rev-subscription/"
+    },
+    {
+      "keyword": "Clash Verge Rev TUN 模式",
+      "url": "/guides/clash-verge-rev-tun/"
+    },
+    {
+      "keyword": "Clash 与 Mihomo 区别",
+      "url": "/guides/clash-vs-mihomo-config/"
+    },
+    {
+      "keyword": "机场流量估算",
+      "url": "/guides/estimate-monthly-traffic/"
+    },
+    {
+      "keyword": "免费 Clash 订阅",
+      "url": "/guides/free-subscription-risks/"
+    },
+    {
+      "keyword": "iOS Clash 客户端",
+      "url": "/guides/ios-proxy-client-selection/"
+    },
+    {
+      "keyword": "Linux Clash 客户端",
+      "url": "/guides/linux-client-install/"
+    },
+    {
+      "keyword": "macOS Clash 客户端",
+      "url": "/guides/macos-client-install/"
+    },
+    {
+      "keyword": "订阅链接安全",
+      "url": "/guides/manage-subscription-credentials/"
+    },
+    {
+      "keyword": "Mihomo Party",
+      "url": "/guides/mihomo-party-status/"
+    },
+    {
+      "keyword": "多设备机场订阅",
+      "url": "/guides/multi-device-subscription/"
+    },
+    {
+      "keyword": "OpenWrt 透明代理",
+      "url": "/guides/openwrt-transparent-proxy/"
+    },
+    {
+      "keyword": "Shadowrocket 导入订阅",
+      "url": "/guides/shadowrocket-subscription/"
+    },
+    {
+      "keyword": "Clash 订阅链接格式",
+      "url": "/guides/subscription-format-basics/"
+    },
+    {
+      "keyword": "Clash 订阅失效",
+      "url": "/guides/subscription-link-failure/"
+    },
+    {
+      "keyword": "机场带宽延迟",
+      "url": "/knowledge/bandwidth-and-latency/"
+    },
+    {
+      "keyword": "代理 DNS",
+      "url": "/knowledge/dns-in-proxy/"
+    },
+    {
+      "keyword": "Hysteria 2",
+      "url": "/knowledge/hysteria2-protocol/"
+    },
+    {
+      "keyword": "IEPL IPLC 区别",
+      "url": "/knowledge/iepl-ipld-difference/"
+    },
+    {
+      "keyword": "机场节点地区",
+      "url": "/knowledge/node-region-selection/"
+    },
+    {
+      "keyword": "Clash 策略组类型",
+      "url": "/knowledge/proxy-group-types/"
+    },
+    {
+      "keyword": "Clash 订阅与机场",
+      "url": "/knowledge/subscription-and-airport/"
+    },
+    {
+      "keyword": "订阅转换",
+      "url": "/knowledge/subscription-conversion-risks/"
+    },
+    {
+      "keyword": "Clash YAML 与 Base64 区别",
+      "url": "/knowledge/subscription-formats-compare/"
+    },
+    {
+      "keyword": "Trojan 协议",
+      "url": "/knowledge/trojan-protocol/"
+    },
+    {
+      "keyword": "TUN 模式",
+      "url": "/knowledge/tun-mode-explained/"
+    },
+    {
+      "keyword": "VLESS 协议",
+      "url": "/knowledge/vless-protocol/"
+    },
+    {
+      "keyword": "Clash 订阅是什么",
+      "url": "/knowledge/what-is-clash-subscription/"
+    },
+    {
+      "keyword": "Clash 是什么",
+      "url": "/knowledge/what-is-clash/"
+    },
+    {
+      "keyword": "机场跑路征兆",
+      "url": "/diagnostics/airport-risk-signals/"
+    },
+    {
+      "keyword": "Clash 客户端打不开",
+      "url": "/diagnostics/client-cannot-start/"
+    },
+    {
+      "keyword": "Clash 配置解析失败",
+      "url": "/diagnostics/config-parse-error/"
+    },
+    {
+      "keyword": "代理 DNS 解析失败",
+      "url": "/diagnostics/dns-resolution-failed/"
+    },
+    {
+      "keyword": "Clash 节点超时",
+      "url": "/diagnostics/node-timeout/"
+    },
+    {
+      "keyword": "机场退款",
+      "url": "/diagnostics/refund-and-support/"
+    },
+    {
+      "keyword": "机场速度慢",
+      "url": "/diagnostics/slow-speed/"
+    },
+    {
+      "keyword": "机场订阅到期",
+      "url": "/diagnostics/subscription-expired/"
+    },
+    {
+      "keyword": "Clash 订阅拉取失败",
+      "url": "/diagnostics/subscription-fetch-failed/"
+    },
+    {
+      "keyword": "Clash TUN 不生效",
+      "url": "/diagnostics/tun-not-working/"
+    },
+    {
+      "keyword": "机场跑路",
+      "url": "/diagnostics/airport-risk/"
+    },
+    {
+      "keyword": "机场售后与消费者权益",
+      "url": "/diagnostics/consumer-rights/"
+    },
+    {
+      "keyword": "机场服务异常",
+      "url": "/diagnostics/service-status/"
+    },
+    {
+      "keyword": "AI 可用性",
+      "url": "/lab/ai-availability/"
+    },
+    {
+      "keyword": "机场测速",
+      "url": "/lab/benchmarks/"
+    },
+    {
+      "keyword": "测速方法",
+      "url": "/lab/methodology/"
+    },
+    {
+      "keyword": "延迟 带宽 丢包",
+      "url": "/lab/metrics/"
+    },
+    {
+      "keyword": "节点地区覆盖",
+      "url": "/lab/regions/"
+    },
+    {
+      "keyword": "IEPL IPLC 专线",
+      "url": "/lab/routes/"
+    },
+    {
+      "keyword": "数据来源",
+      "url": "/lab/sources/"
+    },
+    {
+      "keyword": "流媒体解锁",
+      "url": "/lab/streaming/"
+    },
+    {
+      "keyword": "机场价格历史",
+      "url": "/pricing/history/"
+    },
+    {
+      "keyword": "单位流量成本",
+      "url": "/pricing/unit-cost/"
+    },
+    {
+      "keyword": "Clash 订阅格式",
+      "url": "/subscription/formats/"
+    },
+    {
+      "keyword": "免费订阅风险",
+      "url": "/subscription/free-risks/"
+    },
+    {
+      "keyword": "订阅管理",
+      "url": "/subscription/management/"
+    },
+    {
+      "keyword": "订阅安全",
+      "url": "/subscription/security/"
+    }
+  ],
+  "commercial": [
+    {
+      "keyword": "机场年付还是月付",
+      "url": "/guides/annual-vs-monthly-plan/"
+    },
+    {
+      "keyword": "机场 Clash 兼容性",
+      "url": "/guides/check-compatibility-before-buying/"
+    },
+    {
+      "keyword": "专属客户端",
+      "url": "/guides/proprietary-vs-third-party/"
+    },
+    {
+      "keyword": "低预算机场横评",
+      "url": "/brands/compare/budget-5-6-yuan-group/"
+    },
+    {
+      "keyword": "Clash 兼容机场",
+      "url": "/brands/compare/clash-ready-vs-proprietary/"
+    },
+    {
+      "keyword": "光速云 飞猫云 对比",
+      "url": "/brands/compare/guangsuyun-vs-feimao/"
+    },
+    {
+      "keyword": "光速云 暮光加速 对比",
+      "url": "/brands/compare/guangsuyun-vs-muguang/"
+    },
+    {
+      "keyword": "光速云 小明Cloud 对比",
+      "url": "/brands/compare/guangsuyun-vs-xiaoming/"
+    },
+    {
+      "keyword": "IEPL BGP 区别",
+      "url": "/brands/compare/iepl-vs-bgp-selection/"
+    },
+    {
+      "keyword": "月付机场 年付机场",
+      "url": "/brands/compare/monthly-vs-yearly-airport/"
+    },
+    {
+      "keyword": "暮光加速 飞猫云",
+      "url": "/brands/compare/muguang-vs-feimao/"
+    },
+    {
+      "keyword": "一次性流量包对比",
+      "url": "/brands/compare/onetime-packs-compared/"
+    },
+    {
+      "keyword": "大佬云评测",
+      "url": "/brands/dalao/review/"
+    },
+    {
+      "keyword": "飞猫云评测",
+      "url": "/brands/feimao/review/"
+    },
+    {
+      "keyword": "光速云评测",
+      "url": "/brands/guangsuyun/review/"
+    },
+    {
+      "keyword": "暮光加速评测",
+      "url": "/brands/muguang/review/"
+    },
+    {
+      "keyword": "微风网络评测",
+      "url": "/brands/weifeng/review/"
+    },
+    {
+      "keyword": "唯兔云评测",
+      "url": "/brands/weitu/review/"
+    },
+    {
+      "keyword": "无忧链接评测",
+      "url": "/brands/wuyou/review/"
+    },
+    {
+      "keyword": "小明 Cloud 评测",
+      "url": "/brands/xiaoming/review/"
+    },
+    {
+      "keyword": "星岛梦评测",
+      "url": "/brands/xingdaomeng/review/"
+    },
+    {
+      "keyword": "隐形人评测",
+      "url": "/brands/yinxingren/review/"
+    },
+    {
+      "keyword": "大流量机场套餐",
+      "url": "/pricing/large/"
+    },
+    {
+      "keyword": "月付套餐",
+      "url": "/pricing/monthly/"
+    },
+    {
+      "keyword": "一次性流量套餐",
+      "url": "/pricing/onetime/"
+    },
+    {
+      "keyword": "小流量机场套餐",
+      "url": "/pricing/small/"
+    },
+    {
+      "keyword": "年付套餐",
+      "url": "/pricing/yearly/"
+    },
+    {
+      "keyword": "AI 办公机场",
+      "url": "/recommend/ai/"
+    },
+    {
+      "keyword": "低预算机场",
+      "url": "/recommend/budget/"
+    },
+    {
+      "keyword": "Clash 机场推荐",
+      "url": "/recommend/clash/"
+    },
+    {
+      "keyword": "综合机场推荐",
+      "url": "/recommend/comprehensive/"
+    },
+    {
+      "keyword": "月付机场",
+      "url": "/recommend/monthly/"
+    },
+    {
+      "keyword": "多设备机场",
+      "url": "/recommend/multi-device/"
+    },
+    {
+      "keyword": "专属客户端机场",
+      "url": "/recommend/proprietary/"
+    },
+    {
+      "keyword": "不限时机场",
+      "url": "/recommend/unlimited/"
+    },
+    {
+      "keyword": "性价比机场",
+      "url": "/recommend/value/"
+    },
+    {
+      "keyword": "年付机场",
+      "url": "/recommend/yearly/"
+    },
+    {
+      "keyword": "Clash 机场选择",
+      "url": "/subscription/airport-selection/"
+    },
+    {
+      "keyword": "Clash 订阅推荐",
+      "url": "/subscription/recommend/"
+    },
+    {
+      "keyword": "第三方订阅",
+      "url": "/subscription/third-party/"
+    }
+  ],
+  "transactional": [
+    {
+      "keyword": "机场优惠码",
+      "url": "/pricing/coupons/"
+    }
+  ]
+}

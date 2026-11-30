@@ -1,0 +1,148 @@
+---
+import { getCollection } from 'astro:content';
+import SectionHub from '@components/layout/SectionHub.astro';
+import RankTable from '@components/pricing/RankTable.astro';
+import { monthlyRanking, yearlyRanking, onetimeRanking } from '@lib/rankings';
+import { BRAND_STATS } from '@data/brands';
+import { webpageSchema, breadcrumbSchema, itemListSchema } from '@lib/seo';
+
+const slugOf = (id: string) => id.split('/').pop() ?? id;
+
+const topics = (await getCollection('topics', ({ data }) => data.section === 'pricing' && !data.draft))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((t) => ({
+    slug: slugOf(t.id),
+    title: t.data.title,
+    description: t.data.description,
+    keyword: t.data.keyword,
+    priority: t.data.priority,
+    href: `/pricing/${slugOf(t.id)}/`,
+  }));
+
+const monthly = monthlyRanking().slice(0, 8);
+const yearly = yearlyRanking().slice(0, 8);
+const onetime = onetimeRanking().slice(0, 8);
+
+const crumbs = [{ label: '首页', href: '/' }, { label: '套餐价格中心' }];
+
+const schema = [
+  webpageSchema({
+    path: '/pricing/',
+    name: '套餐价格中心：月付、年付与一次性三列榜单',
+    description: '按统一口径整理机场套餐价格：月付按应付金额、年付按折算月均、一次性按单位流量成本排序，并区分资料折算价与已确认总额。',
+    type: 'CollectionPage',
+    dateModified: '2026-11-30',
+  }),
+  breadcrumbSchema(crumbs),
+  itemListSchema({
+    path: '/pricing/',
+    name: '价格专题索引',
+    description: '八个价格与成本专题。',
+    items: topics.map((t) => ({ name: t.title, url: t.href, description: t.description })),
+  }),
+];
+---
+
+<SectionHub
+  title="套餐价格中心：三种口径，不混排"
+  description="月付套餐按应付金额排序，年付套餐按折算月均价排序，一次性流量按每 GB 成本排序。资料只给折算价、没有应付总额的品牌单独成表。"
+  path="/pricing/"
+  crumbs={crumbs}
+  eyebrow="Section / Pricing"
+  h1="套餐价格中心"
+  lede="价格比较最容易出错的地方不是算错，而是把不同口径放进同一张表。月付 25 元、年付 99 元、一次性 147 元，这三个数字在数值上可比，在含义上完全不可比。"
+  meta={[
+    { label: '已记录套餐', value: `${BRAND_STATS.plansRecorded} 条` },
+    { label: '当前可比套餐', value: `${BRAND_STATS.currentPlans} 条` },
+    { label: '价格专题', value: `${topics.length} 个` },
+  ]}
+  intro={[
+    '本站把套餐分成三类分别排序。月付套餐看应付金额，因为它的计费周期就是一个月，金额直接可比。年付套餐看折算月均价，同时必须显示应付总额，否则读者会低估一次性支出。一次性套餐看单位流量成本，因为它的流量是总量，不能与每月重置量混算。',
+    '还有一类需要单独处理：资料只写「年付约 5.6 元/月」却没有应付总额的品牌。这类折算价不能直接当成售价，也不能进入已确认金额的排行榜，本站把它们放进独立的「资料折算价」表，并标明总额待核实。',
+    '所有价格都是资料记载价。资料本身标注「现行价格待核实」，因此这些榜单的用途是横向比较结构，不是告诉你现在付多少钱。下单前请在服务商页面复核。',
+  ]}
+  topics={topics}
+  topicHeading="价格专题"
+  note="排行榜不含历史档案品牌的套餐，也不含价格或流量缺失的套餐。"
+  schema={schema}
+>
+  <section class="section section--line">
+    <div class="wrap wrap--wide">
+      <div class="sec-head">
+        <div>
+          <span class="sec-head__index">Rankings</span>
+          <h2>三列榜单：月付 → 年付 → 一次性</h2>
+          <p>每列口径不同，不要跨列比较。完整榜单与筛选见各专题页。</p>
+        </div>
+      </div>
+      <div class="rankcols">
+        <div class="rankcol">
+          <div class="rankcol__head">
+            <span class="rankcol__tag">01 / MONTHLY</span>
+            <h3>月付套餐</h3>
+            <p>按应付金额升序</p>
+          </div>
+          <RankTable plans={monthly} metric="price" caption="月付 · 应付金额" showBrand />
+          <a class="rankcol__more" href="/pricing/monthly/">完整月付榜</a>
+        </div>
+        <div class="rankcol">
+          <div class="rankcol__head">
+            <span class="rankcol__tag">02 / YEARLY</span>
+            <h3>年付套餐</h3>
+            <p>按折算月均价升序</p>
+          </div>
+          <RankTable plans={yearly} metric="monthly" caption="年付 · 折算月均" showBrand />
+          <a class="rankcol__more" href="/pricing/yearly/">完整年付榜</a>
+        </div>
+        <div class="rankcol">
+          <div class="rankcol__head">
+            <span class="rankcol__tag">03 / ONE-TIME</span>
+            <h3>一次性流量</h3>
+            <p>按单位流量成本升序</p>
+          </div>
+          <RankTable plans={onetime} metric="unit" caption="一次性 · ¥/GB" showBrand />
+          <a class="rankcol__more" href="/pricing/onetime/">完整一次性榜</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--line">
+    <div class="wrap wrap--wide">
+      <div class="sec-head">
+        <div>
+          <span class="sec-head__index">Method</span>
+          <h2>计算规则</h2>
+          <p>所有榜单的排序都能被复算。规则写在这里，方便你核对。</p>
+        </div>
+      </div>
+      <dl class="ledger">
+        <div class="ledger__row">
+          <dt>月均折算</dt>
+          <dd>应付金额 ÷ 计费月数。年付 99 元 → 99 ÷ 12 = 8.25 元/月。季付、半年付、两年付、三年付同理。</dd>
+        </div>
+        <div class="ledger__row">
+          <dt>单位流量成本</dt>
+          <dd>应付金额 ÷ 该周期流量。月付 25 元 / 168GB → ¥0.149/GB。一次性 147 元 / 247GB → ¥0.595/GB。</dd>
+        </div>
+        <div class="ledger__row">
+          <dt>年付总流量</dt>
+          <dd>每月重置量 × 12，仅作为理解规模的参考，不代表服务商承诺的年度总额。</dd>
+        </div>
+        <div class="ledger__row">
+          <dt>入榜条件</dt>
+          <dd>价格与流量均有明确资料原文；品牌状态为当前；套餐非历史记录。任一缺失即不入榜。</dd>
+        </div>
+        <div class="ledger__row">
+          <dt>同分处理</dt>
+          <dd>价格或单位成本相同时，按品牌商业展示顺序排列，保证榜单稳定可复现。</dd>
+        </div>
+      </dl>
+      <div class="cluster" style="margin-top:1.2rem">
+        <a class="btn btn--sm" href="/tools/billing-compare/">年付月付比较工具</a>
+        <a class="btn btn--ghost btn--sm" href="/tools/onetime-decision/">一次性套餐决策工具</a>
+        <a class="btn btn--ghost btn--sm" href="/pricing/unit-cost/">单位流量成本专题</a>
+      </div>
+    </div>
+  </section>
+</SectionHub>

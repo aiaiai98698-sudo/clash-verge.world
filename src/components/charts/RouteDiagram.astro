@@ -1,0 +1,167 @@
+---
+interface Props {
+  brandName: string;
+  lineTypes: string[];
+  protocols: string[];
+  regions: string[];
+  accent?: string;
+}
+
+const { brandName, lineTypes, protocols, regions, accent = '#56a8ff' } = Astro.props;
+const line = lineTypes.length ? lineTypes.join(' / ') : '资料未提供线路类型';
+const proto = protocols.length ? protocols.join(' / ') : '资料未提供协议';
+const regionText = regions.length ? regions.slice(0, 4).join('、') : '落地地区待核实';
+---
+
+<section class="lab route" aria-label={`${brandName} 线路原理示意图`}>
+  <div class="lab__head">
+    <span>Network Path Observatory</span>
+    <span class="route__brand" style={`--acc:${accent}`}>{brandName}</span>
+  </div>
+  <div class="lab__body">
+    <svg viewBox="0 0 720 250" role="img" class="route__svg">
+      <title>{brandName} 代理链路原理示意（非该品牌真实拓扑）</title>
+      <desc>示意图展示用户设备经本地客户端、加密隧道、专线中转、海外落地，最终访问 AI 与流媒体服务的通用链路顺序。</desc>
+
+      <defs>
+        <marker id="arrow" markerWidth="7" markerHeight="7" refX="5.4" refY="3" orient="auto">
+          <path d="M0 0 L6 3 L0 6 z" fill="#4b6a92" />
+        </marker>
+      </defs>
+
+      <!-- 网格 -->
+      <g opacity="0.5">
+        <path d="M0 62 H720 M0 125 H720 M0 188 H720" stroke="#22344d" stroke-width="1" />
+        <path d="M120 0 V250 M240 0 V250 M360 0 V250 M480 0 V250 M600 0 V250" stroke="#22344d" stroke-width="0.6" />
+      </g>
+
+      <!-- 节点 1：用户设备 -->
+      <g>
+        <rect x="18" y="96" width="112" height="58" rx="5" fill="#1b2d46" stroke="#2a3f5c" />
+        <rect x="18" y="96" width="3" height="58" fill={accent} />
+        <text x="34" y="118" class="rt">用户设备</text>
+        <text x="34" y="134" class="rs">手机 / 电脑 / 路由器</text>
+      </g>
+
+      <path d="M130 125 H178" stroke="#4b6a92" stroke-width="1.4" marker-end="url(#arrow)" />
+
+      <!-- 节点 2：客户端 -->
+      <g>
+        <rect x="182" y="96" width="112" height="58" rx="5" fill="#1b2d46" stroke="#2a3f5c" />
+        <rect x="182" y="96" width="3" height="58" fill={accent} />
+        <text x="198" y="118" class="rt">客户端</text>
+        <text x="198" y="134" class="rs">规则分流 / TUN</text>
+      </g>
+
+      <path d="M294 125 H342" stroke="#4b6a92" stroke-width="1.4" marker-end="url(#arrow)" />
+
+      <!-- 节点 3：加密隧道 -->
+      <g>
+        <rect x="346" y="96" width="112" height="58" rx="5" fill="#1b2d46" stroke="#2a3f5c" />
+        <rect x="346" y="96" width="3" height="58" fill={accent} />
+        <text x="362" y="118" class="rt">加密隧道</text>
+        <text x="362" y="134" class="rs">{proto}</text>
+      </g>
+
+      <!-- 专线条 -->
+      <g>
+        <path d="M458 125 H566" stroke={accent} stroke-width="5" stroke-linecap="round" opacity="0.85" />
+        <text x="470" y="112" class="rs" fill={accent}>{line}</text>
+        <text x="470" y="146" class="rs">跨境专线段（示意）</text>
+      </g>
+
+      <path d="M566 125 H606" stroke="#4b6a92" stroke-width="1.4" marker-end="url(#arrow)" />
+
+      <!-- 节点 4：海外落地 -->
+      <g>
+        <rect x="608" y="80" width="94" height="90" rx="5" fill="#1b2d46" stroke="#2a3f5c" />
+        <rect x="608" y="80" width="3" height="90" fill={accent} />
+        <text x="622" y="100" class="rt">海外落地</text>
+        <text x="622" y="116" class="rs">{regionText}</text>
+        <text x="622" y="134" class="rs">→ AI 平台</text>
+        <text x="622" y="150" class="rs">→ 流媒体</text>
+        <text x="622" y="166" class="rs">→ 常规访问</text>
+      </g>
+
+      <!-- 底部标签 -->
+      <text x="18" y="222" class="rs">技术原理示意图：展示常见代理链路顺序，不代表该品牌的真实设备、城市、供应商或专线架构。</text>
+      <text x="18" y="238" class="rs">实际链路以下发配置与服务商说明为准。</text>
+    </svg>
+
+    <dl class="route__facts">
+      <div>
+        <dt>资料线路类型</dt>
+        <dd>{line}</dd>
+      </div>
+      <div>
+        <dt>资料协议</dt>
+        <dd>{proto}</dd>
+      </div>
+      <div>
+        <dt>资料落地地区</dt>
+        <dd>{regions.length ? regions.join('、') : '待核实'}</dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<style>
+  .route__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .route__brand::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 1px;
+    background: var(--acc);
+  }
+
+  .route__svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .rt {
+    fill: #e6eefb;
+    font-size: 12px;
+    font-family: var(--font-sans);
+    font-weight: 600;
+  }
+
+  .rs {
+    fill: #8ba3c2;
+    font-size: 9.5px;
+    font-family: var(--font-mono);
+  }
+
+  .route__facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.7rem 1.2rem;
+    margin-top: 1rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--lab-line-soft);
+  }
+
+  .route__facts dt {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--lab-muted);
+  }
+
+  .route__facts dd {
+    margin: 0.15rem 0 0;
+    font-size: 0.76rem;
+    color: var(--lab-ink);
+    line-height: 1.6;
+  }
+</style>

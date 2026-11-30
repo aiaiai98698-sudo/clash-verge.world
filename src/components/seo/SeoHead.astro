@@ -1,0 +1,49 @@
+---
+import { SITE } from '@lib/site';
+import { canonical, jsonLdScript } from '@lib/seo';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  /** 结构化数据数组，每项会被序列化为一个 script[type=application/ld+json] */
+  schema?: unknown[];
+  noindex?: boolean;
+  article?: { published: string; modified: string };
+}
+
+const { title, description, path, schema = [], noindex = false, article } = Astro.props;
+
+const fullTitle = title.includes(SITE.name) ? title : `${title} | ${SITE.name}`;
+const url = canonical(path);
+const ogImage = `${SITE.url}/og-default.png`;
+---
+
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={url} />
+{noindex && <meta name="robots" content="noindex, follow" />}
+{!noindex && <meta name="robots" content="index, follow, max-image-preview:large" />}
+
+<meta property="og:type" content={article ? 'article' : 'website'} />
+<meta property="og:site_name" content={SITE.name} />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={url} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Clash订阅 — Clash 订阅知识库与网络服务决策中心" />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+
+{article && <meta property="article:published_time" content={article.published} />}
+{article && <meta property="article:modified_time" content={article.modified} />}
+
+<link rel="alternate" type="application/rss+xml" title={`${SITE.name} 内容更新`} href="/rss.xml" />
+
+{schema.map((item) => <script type="application/ld+json" set:html={jsonLdScript(item)} />)}

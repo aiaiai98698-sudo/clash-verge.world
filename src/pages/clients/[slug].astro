@@ -1,0 +1,542 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHead from '@components/layout/PageHead.astro';
+import StatusBadge from '@components/brand/StatusBadge.astro';
+import { CLIENTS, getClient, clientsForPlatform, PLATFORM_INTRO, PLATFORM_LABEL } from '@data/clients/clients';
+import { PLATFORMS, type Platform, type Client } from '@data/clients/types';
+import { CLASH_READY_BRANDS, brandHref } from '@data/brands';
+import { fmtDate } from '@lib/format';
+import { webpageSchema, breadcrumbSchema, softwareApplicationSchema, itemListSchema } from '@lib/seo';
+
+const PLATFORM_SLUG: Record<Platform, string> = {
+  Windows: 'windows',
+  macOS: 'macos',
+  Android: 'android',
+  iOS: 'ios',
+  Linux: 'linux',
+  OpenWrt: 'openwrt',
+};
+
+export async function getStaticPaths() {
+  // Astro 会把 getStaticPaths 提到模块顶层执行，因此这里不能用外层 const，
+  // 平台 slug 映射在函数内部重新声明。
+  const slugOf: Record<Platform, string> = {
+    Windows: 'windows',
+    macOS: 'macos',
+    Android: 'android',
+    iOS: 'ios',
+    Linux: 'linux',
+    OpenWrt: 'openwrt',
+  };
+  const platformPaths = PLATFORMS.map((p) => ({
+    params: { slug: slugOf[p] },
+    props: { kind: 'platform' as const, platform: p },
+  }));
+  const clientPaths = CLIENTS.map((c) => ({
+    params: { slug: c.slug },
+    props: { kind: 'client' as const, client: c },
+  }));
+  return [...platformPaths, ...clientPaths];
+}
+
+const { kind } = Astro.props as { kind: 'platform'; platform: Platform } | { kind: 'client'; client: Client };
+
+const guides = await getCollection('guides', ({ data }) => !data.draft);
+
+const PLATFORM_NOTES: Record<Platform, { title: string; points: string[] }> = {
+  Windows: {
+    title: 'Windows 平台的三个注意点',
+    points: [
+      'Mihomo 系客户端通常需要 TUN 模式才能接管全部应用流量，系统代理只能覆盖支持代理设置的程序。',
+      '部分客户端依赖 WebView2 运行时，系统缺失时界面会打不开，安装前先确认。',
+      '安装路径避免中文与空格，个别客户端在规则文件路径解析上会出问题。',
+    ],
+  },
+  macOS: {
+    title: 'macOS 平台的三个注意点',
+    points: [
+      '必须区分 Intel 与 Apple Silicon 安装包，架构不匹配会直接无法启动。',
+      '首次运行需要在系统设置里授权网络扩展或安装辅助程序，否则 TUN 模式无法工作。',
+      '系统代理与 TUN 模式的行为不同，命令行工具通常只认 TUN 或环境变量。',
+    ],
+  },
+  Android: {
+    title: 'Android 平台的三个注意点',
+    points: [
+      'APK 只从项目 Releases 安装，核对包名与签名，避免第三方重打包版本。',
+      '部分系统会限制后台运行的 VPN 服务，需要在电池优化里放行。',
+      '同一时间只能有一个 VPN 应用接管流量，切换客户端前先断开旧的。',
+    ],
+  },
+  iOS: {
+    title: 'iOS 平台的三个注意点',
+    points: [
+      '客户端以 App Store 分发为主，部分为付费应用，售价与上架情况以所在地区商店为准。',
+      '规则引擎型客户端依赖系统网络扩展，安装后需要在设置里信任。',
+      '本站不提供共享账号、企业签名或第三方安装包，这类渠道有账号与隐私风险。',
+    ],
+  },
+  Linux: {
+    title: 'Linux 平台的三个注意点',
+    points: [
+      '发行版包管理器与 CPU 架构要匹配，DEB、RPM、AppImage 三种格式不是通用的。',
+      '无桌面环境时优先考虑带 Web 控制界面的方案，纯图形客户端在服务器上没有意义。',
+      '透明代理需要处理 iptables 或 nftables 规则，配置不当会导致 DNS 或回环流量异常。',
+    ],
+  },
+  OpenWrt: {
+    title: 'OpenWrt 平台的三个注意点',
+    points: [
+      '插件的 OpenWrt 版本要求很严，Nikki 明确要求 24.10 及以上，旧固件无法安装。',
+      '需要匹配 CPU 架构与依赖包，内核缺失时插件能装上但无法启动。',
+      '透明代理会影响整网流量，建议先在旁路由验证，确认无误再改主路由。',
+    ],
+  },
+};
+
+const isPlatform = kind === 'platform';
+const platformData = isPlatform ? PLATFORMS.find((p) => p === (Astro.props as { platform: Platform }).platform)! : null;
+const clientData = !isPlatform ? (Astro.props as { client: Client }).client : null;
+
+const path = isPlatform ? `/clients/${PLATFORM_SLUG[platformData!]}/` : `/clients/${clientData!.slug}/`;
+
+const title = isPlatform
+  ? `${PLATFORM_LABEL[platformData!]} 客户端：${clientsForPlatform(platformData!).length} 个可用客户端`
+  : `${clientData!.name}：${clientData!.core} 内核、订阅格式与官方入口`;
+
+const description = isPlatform
+  ? `${PLATFORM_LABEL[platformData!]} 平台可用的代理客户端整理，含内核类型、订阅格式支持、安装包格式与安装注意点。${PLATFORM_INTRO[platformData!].blurb}`
+  : `${clientData!.name} 的客户端档案：${clientData!.core} 内核，支持 ${clientData!.subFormats.join('、')}，覆盖 ${clientData!.platforms.join(' / ')}。含官方入口、授权方式、维护状态与安全注意点。`;
+
+const crumbs = isPlatform
+  ? [{ label: '首页', href: '/' }, { label: '客户端中心', href: '/clients/' }, { label: PLATFORM_LABEL[platformData!] }]
+  : [{ label: '首页', href: '/' }, { label: '客户端中心', href: '/clients/' }, { label: clientData!.name }];
+
+const relatedGuides = guides.filter((g) =>
+  isPlatform
+    ? g.data.platform === platformData
+    : g.data.clientIds.includes(clientData!.id) || (clientData!.id === 'clash-verge-rev' && g.data.cluster === 'clients')
+);
+
+const schema = isPlatform
+  ? [
+      webpageSchema({
+        path,
+        name: title,
+        description,
+        type: 'CollectionPage',
+        dateModified: '2026-11-30',
+      }),
+      breadcrumbSchema(crumbs),
+      itemListSchema({
+        path,
+        name: `${PLATFORM_LABEL[platformData!]} 客户端`,
+        description,
+        items: clientsForPlatform(platformData!).map((c) => ({
+          name: c.name,
+          url: `/clients/${c.slug}/`,
+          description: `${c.core} · ${c.subFormats.join(' / ')}`,
+        })),
+      }),
+    ]
+  : [
+      webpageSchema({ path, name: title, description, dateModified: '2026-11-30' }),
+      breadcrumbSchema(crumbs),
+      softwareApplicationSchema({
+        name: clientData!.name,
+        description,
+        url: clientData!.officialUrl,
+        platforms: clientData!.platforms,
+        isFree: clientData!.cost === 'free',
+      }),
+    ];
+---
+
+<BaseLayout title={title} description={description} path={path} schema={schema} showDataNote={true}>
+  {
+    isPlatform ? (
+      <>
+        <PageHead
+          crumbs={crumbs}
+          eyebrow="Clients / Platform"
+          title={`${PLATFORM_LABEL[platformData!]} 客户端`}
+          lede={`${PLATFORM_INTRO[platformData!].blurb} 本页收录 ${clientsForPlatform(platformData!).length} 个可用客户端，按内核与订阅格式分组。`}
+          meta={[
+            { label: '客户端数', value: `${clientsForPlatform(platformData!).length} 个` },
+            { label: '安装格式', value: PLATFORM_INTRO[platformData!].installFocus.split('。')[0] },
+          ]}
+        />
+
+        <div class="wrap wrap--wide" style="padding-top:1.2rem">
+          <div class="callout callout--warn">
+            <span class="callout__label">{PLATFORM_NOTES[platformData!].title}</span>
+            <ul class="pnotes">
+              {PLATFORM_NOTES[platformData!].points.map((p) => <li>{p}</li>)}
+            </ul>
+          </div>
+
+          <div class="grid g2" style="margin-top:1.2rem">
+            {
+              clientsForPlatform(platformData!).map((c) => (
+                <a class="ccard" href={`/clients/${c.slug}/`}>
+                  <div class="ccard__head">
+                    <span class="ccard__name">{c.name}</span>
+                    <span class="ccard__core mono">{c.core}</span>
+                  </div>
+                  <p class="ccard__feat">{c.features.join(' · ')}</p>
+                  <div class="ccard__meta">
+                    <StatusBadge
+                      status={c.maintenance === 'active' ? 'ok' : c.maintenance === 'limited' ? 'warn' : 'pending'}
+                      label={c.maintenance === 'active' ? '持续维护' : c.maintenance === 'limited' ? '维护受限' : '状态未知'}
+                    />
+                    <span class="ccard__cost">{c.cost === 'free' ? '开源免费' : c.cost === 'paid' ? '付费' : c.cost === 'iap' ? '含内购' : '授权待核实'}</span>
+                    {c.subFormats.includes('Clash YAML') && <span class="ccard__fmt">Clash YAML</span>}
+                  </div>
+                </a>
+              ))
+            }
+          </div>
+        </div>
+      </>
+    ) : (
+      <>
+        <PageHead
+          crumbs={crumbs}
+          eyebrow={`Clients / ${clientData!.core}`}
+          title={`${clientData!.name} 客户端档案`}
+          lede={`${clientData!.name} 是 ${clientData!.core} 内核的客户端，覆盖 ${clientData!.platforms.join(' / ')}。支持 ${clientData!.subFormats.join('、')}。本页整理官方入口、订阅格式能力与安全注意点，不提供第三方下载。`}
+          meta={[
+            { label: '内核', value: clientData!.core },
+            { label: '平台', value: clientData!.platforms.join(' / ') },
+            { label: '授权', value: clientData!.cost === 'free' ? '开源免费' : clientData!.cost === 'paid' ? '付费' : clientData!.cost === 'iap' ? '含内购' : '待核实' },
+            { label: '维护', value: clientData!.maintenance === 'active' ? '持续维护' : clientData!.maintenance === 'limited' ? '维护受限' : '状态未知' },
+          ]}
+        />
+
+        <div class="wrap wrap--wide doc" style="padding-top:1.4rem">
+          <article>
+            <section class="csec">
+              <div class="answer">
+                <p>
+                  {clientData!.name} 使用 <b>{clientData!.core}</b> 内核，因此它认识的订阅格式是
+                  <b>{clientData!.subFormats.join('、')}</b>。
+                  {clientData!.subFormats.includes('Clash YAML')
+                    ? '如果你的机场下发的是 Clash YAML，可以直接导入。'
+                    : '它不直接读取 Clash YAML，如果你的订阅是 Clash 格式，需要先转换或用支持该格式的客户端。'}
+                </p>
+                <p>
+                  {clientData!.cost === 'free'
+                    ? '授权方式为开源免费。'
+                    : clientData!.cost === 'paid'
+                      ? '为付费应用，售价与上架情况以官方渠道为准。'
+                      : clientData!.cost === 'iap'
+                        ? '包含应用内购买，功能范围按版本区分。'
+                        : '授权方式资料未明确。'}
+                  维护状态：{clientData!.maintenanceNote}
+                </p>
+              </div>
+            </section>
+
+            <section class="csec">
+              <h2>基础档案</h2>
+              <dl class="ledger">
+                <div class="ledger__row"><dt>官方项目 / 入口</dt><dd>
+                  {clientData!.officialUrl
+                    ? <a href={clientData!.officialUrl} target="_blank" rel="noopener noreferrer nofollow">{clientData!.officialUrl}</a>
+                    : '仅通过应用商店分发，无独立官网；本站不提供第三方下载链接'}
+                </dd></div>
+                <div class="ledger__row"><dt>支持平台</dt><dd>{clientData!.platforms.join(' / ')}</dd></div>
+                <div class="ledger__row"><dt>内核类型</dt><dd>{clientData!.core}</dd></div>
+                <div class="ledger__row"><dt>订阅格式</dt><dd>{clientData!.subFormats.join('、')}</dd></div>
+                <div class="ledger__row"><dt>协议支持</dt><dd>{clientData!.protocols.join('、')}</dd></div>
+                <div class="ledger__row"><dt>授权方式</dt><dd>{clientData!.costNote}</dd></div>
+                <div class="ledger__row"><dt>维护状态</dt><dd>{clientData!.maintenanceNote}</dd></div>
+                <div class="ledger__row"><dt>下载说明</dt><dd>{clientData!.downloadNote}</dd></div>
+              </dl>
+            </section>
+
+            <section class="csec">
+              <h2>主要功能</h2>
+              <ul class="feat">
+                {clientData!.features.map((f) => <li>{f}</li>)}
+              </ul>
+            </section>
+
+            {
+              clientData!.notes.length > 0 && (
+                <section class="csec">
+                  <h2>使用说明</h2>
+                  <ul class="notes">
+                    {clientData!.notes.map((n) => <li>{n}</li>)}
+                  </ul>
+                </section>
+              )
+            }
+
+            <section class="csec">
+              <h2>安全注意</h2>
+              <div class="callout callout--warn">
+                <span class="callout__label">请务必核对</span>
+                <ul class="notes notes--warn">
+                  {clientData!.securityNotes.map((n) => <li>{n}</li>)}
+                </ul>
+              </div>
+              <p class="cnote">
+                本站不是该客户端的官方网站，也不提供下载镜像。客户端软件涉及系统网络权限，
+                从非官方渠道安装的版本可能被植入额外代码。
+              </p>
+            </section>
+
+            {
+              clientData!.subFormats.includes('Clash YAML') && (
+                <section class="csec">
+                  <h2>能导入哪些品牌的订阅</h2>
+                  <p class="cnote" style="margin-top:0">
+                    以下品牌在资料中明确提供第三方订阅导入，因此可以尝试在本客户端使用。
+                    具体是否成功仍取决于服务商下发的订阅格式与配置内容。
+                  </p>
+                  <div class="tag-row" style="margin-top:0.6rem">
+                    {CLASH_READY_BRANDS.filter((b) => b.status === 'current').slice(0, 16).map((b) => (
+                      <a class="tag" href={brandHref(b.slug)}>{b.name}</a>
+                    ))}
+                  </div>
+                  <a class="link-arrow" href="/recommend/clash/" style="margin-top:0.8rem;display:inline-flex">
+                    查看 Clash 兼容机场完整列表
+                  </a>
+                </section>
+              )
+            }
+          </article>
+
+          <aside class="doc__aside">
+            <div class="sidefacts">
+              <p class="toc__title">快速判断</p>
+              <dl class="ledger">
+                <div class="ledger__row"><dt>读 Clash YAML</dt><dd>{clientData!.subFormats.includes('Clash YAML') ? '可以' : '不可以'}</dd></div>
+                <div class="ledger__row"><dt>内核</dt><dd>{clientData!.core}</dd></div>
+                <div class="ledger__row"><dt>平台数</dt><dd>{clientData!.platforms.length}</dd></div>
+              </dl>
+              {
+                clientData!.officialUrl && (
+                  <a class="btn btn--ghost btn--sm btn--block" href={clientData!.officialUrl} target="_blank" rel="noopener noreferrer nofollow">
+                    打开官方项目页
+                  </a>
+                )
+              }
+            </div>
+          </aside>
+        </div>
+      </>
+    )
+  }
+
+  {
+    relatedGuides.length > 0 && (
+      <section class="section section--line">
+        <div class="wrap wrap--wide">
+          <h2 class="relh">相关教程</h2>
+          <div class="grid g3">
+            {relatedGuides.slice(0, 6).map((g) => (
+              <a class="gcard" href={`/guides/${g.id}/`}>
+                <span class="gcard__t">{g.data.title}</span>
+                <span class="gcard__d">{g.data.description}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section--tight section--line">
+    <div class="wrap wrap--wide">
+      <div class="cluster">
+        <a class="btn btn--sm" href="/clients/">返回客户端中心</a>
+        <a class="btn btn--ghost btn--sm" href="/clients/compare/">客户端横向比较</a>
+        <a class="btn btn--ghost btn--sm" href="/tools/compatibility/">查订阅兼容性</a>
+        <a class="btn btn--ghost btn--sm" href="/subscription/formats/">订阅格式知识</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .pnotes li {
+    position: relative;
+    padding-left: 1rem;
+    font-size: 0.8rem;
+    line-height: 1.8;
+    color: var(--ink-soft);
+    margin-top: 0.2rem;
+  }
+
+  .pnotes li::before {
+    content: "·";
+    position: absolute;
+    left: 0.2rem;
+    color: var(--warn);
+  }
+
+  .ccard {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    border: 1px solid var(--line);
+    border-left: 2px solid var(--ink);
+    border-radius: 0 var(--r-sm) var(--r-sm) 0;
+    background: var(--surface);
+    padding: 0.75rem 0.85rem;
+    color: inherit;
+  }
+
+  .ccard:hover {
+    text-decoration: none;
+    border-left-color: var(--accent);
+    box-shadow: var(--shadow-1);
+  }
+
+  .ccard__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.6rem;
+  }
+
+  .ccard__name {
+    font-size: 0.92rem;
+    font-weight: 700;
+  }
+
+  .ccard__core {
+    font-size: 0.64rem;
+    color: var(--accent-deep);
+    background: var(--accent-tint);
+    border-radius: 2px;
+    padding: 0 0.3rem;
+  }
+
+  .ccard__feat {
+    font-size: 0.72rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .ccard__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    align-items: center;
+    margin-top: 0.15rem;
+  }
+
+  .ccard__cost,
+  .ccard__fmt {
+    font-size: 0.62rem;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    padding: 0 0.28rem;
+    line-height: 1.7;
+  }
+
+  .csec {
+    padding-block: 1.3rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .csec:last-child {
+    border-bottom: 0;
+  }
+
+  .csec h2 {
+    font-size: var(--fs-h2);
+    margin-bottom: 0.7rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 2px solid var(--ink);
+    display: inline-block;
+  }
+
+  .cnote {
+    font-size: 0.78rem;
+    line-height: 1.8;
+    color: var(--muted);
+    margin-top: 0.7rem;
+  }
+
+  .feat {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.3rem 1rem;
+  }
+
+  .feat li {
+    position: relative;
+    padding-left: 1rem;
+    font-size: 0.82rem;
+    line-height: 1.8;
+    color: var(--ink-soft);
+  }
+
+  .feat li::before {
+    content: "＋";
+    position: absolute;
+    left: 0;
+    color: var(--ok);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+  }
+
+  .notes li {
+    position: relative;
+    padding-left: 1rem;
+    font-size: 0.8rem;
+    line-height: 1.8;
+    color: var(--ink-soft);
+    margin-top: 0.25rem;
+  }
+
+  .notes li::before {
+    content: "·";
+    position: absolute;
+    left: 0.2rem;
+    color: var(--accent);
+  }
+
+  .notes--warn li::before {
+    color: var(--warn);
+  }
+
+  .relh {
+    font-size: var(--fs-h2);
+    margin-bottom: 0.8rem;
+  }
+
+  .gcard {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    border: 1px solid var(--line);
+    border-left: 2px solid var(--accent);
+    border-radius: 0 var(--r-sm) var(--r-sm) 0;
+    background: var(--surface);
+    padding: 0.7rem 0.8rem;
+    color: inherit;
+  }
+
+  .gcard:hover {
+    text-decoration: none;
+    border-color: var(--line-strong);
+  }
+
+  .gcard__t {
+    font-size: 0.84rem;
+    font-weight: 650;
+  }
+
+  .gcard__d {
+    font-size: 0.7rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+</style>

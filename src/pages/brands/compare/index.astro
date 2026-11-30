@@ -1,0 +1,193 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHead from '@components/layout/PageHead.astro';
+import SectionHead from '@components/layout/SectionHead.astro';
+import BrandLogo from '@components/brand/BrandLogo.astro';
+import { brandById, brandHref } from '@data/brands';
+import { fmtDate } from '@lib/format';
+import { webpageSchema, breadcrumbSchema, itemListSchema } from '@lib/seo';
+
+const comparisons = (await getCollection('comparisons', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime()
+);
+
+const crumbs = [{ label: '首页', href: '/' }, { label: '品牌实验室', href: '/brands/' }, { label: '品牌对比' }];
+
+const schema = [
+  webpageSchema({
+    path: '/brands/compare/',
+    name: '机场品牌对比：套餐、兼容性与价格的并排比较',
+    description: '把两个品牌放在同一张表上比较套餐结构、客户端兼容性、价格门槛与资料完整度。',
+    type: 'CollectionPage',
+    dateModified: '2026-11-30',
+  }),
+  breadcrumbSchema(crumbs),
+  itemListSchema({
+    path: '/brands/compare/',
+    name: '品牌对比文章索引',
+    description: '按真实决策场景组织的品牌对比。',
+    items: comparisons.map((c) => ({
+      name: c.data.title,
+      url: `/brands/compare/${c.id}/`,
+      description: c.data.description,
+    })),
+  }),
+];
+---
+
+<BaseLayout
+  title="机场品牌对比：套餐、兼容性与价格"
+  description="按套餐结构、客户端兼容性、价格门槛与资料完整度并排比较机场品牌。每个对比都标注数据来源与限制，不虚构实测排名。"
+  path="/brands/compare/"
+  schema={schema}
+  showDataNote={true}
+>
+  <PageHead
+    crumbs={crumbs}
+    eyebrow="Section / Comparison"
+    title="品牌对比"
+    lede="对比的价值不在于选出一个「更好的」，而在于把各自的条件摊开：谁能导入 Clash、月均门槛差多少、流量口径是否一致、资料完整度如何。下面每组对比都对应一个真实的决策场景。"
+    meta={[
+      { label: '对比组数', value: `${comparisons.length} 组` },
+      { label: '比较维度', value: '套餐 / 兼容 / 价格 / 证据' },
+    ]}
+  />
+
+  <section class="section--tight">
+    <div class="wrap wrap--wide">
+      <div class="grid g2">
+        {
+          comparisons.map((c) => (
+            <article class="cmpcard">
+              <div class="cmpcard__brands">
+                {c.data.brands.map((slug) => {
+                  const b = brandById(slug);
+                  return b ? (
+                    <span class="cmpcard__brand">
+                      <BrandLogo name={b.name} accent={b.accent} size={26} />
+                      <span>{b.name}</span>
+                    </span>
+                  ) : null;
+                })}
+              </div>
+              <h3 class="cmpcard__title">
+                <a href={`/brands/compare/${c.id}/`}>{c.data.title}</a>
+              </h3>
+              <p class="cmpcard__desc">{c.data.description}</p>
+              <p class="cmpcard__meta mono">
+                {fmtDate(c.data.pubDate)} · {c.data.priority} 级 · {c.data.keyword}
+              </p>
+            </article>
+          ))
+        }
+      </div>
+
+      {
+        comparisons.length === 0 && (
+          <div class="empty">
+            <strong>对比文章正在整理中</strong>
+            可以先看 <a href="/pricing/">套餐价格中心</a> 或 <a href="/tools/brand-compare/">品牌对比工具</a> 自行并排比较。
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section section--line">
+    <div class="wrap wrap--wide">
+      <SectionHead
+        index="02 / Method"
+        title="对比时要对齐的四个维度"
+        desc="不对齐口径的对比没有意义。下面四项是最容易出错的地方。"
+      />
+      <ol class="spec-list">
+        <li>
+          <div>
+            <strong>流量口径</strong>
+            月付与年付套餐的 GB 是每月重置量，一次性套餐的 GB 是套餐内总量。把 247GB 一次性套餐和 69GB/月 套餐直接比「谁流量多」会得出错误结论。
+          </div>
+        </li>
+        <li>
+          <div>
+            <strong>价格口径</strong>
+            年付要同时看应付总额与月均折算。资料只给「约 5.6 元/月」而没有总额的品牌，不能和 99 元/年 这种明确价格混排。
+          </div>
+        </li>
+        <li>
+          <div>
+            <strong>兼容性口径</strong>
+            「支持 VLESS」不等于「支持 Clash 订阅」。判断依据是有没有第三方订阅地址，而不是协议名。
+          </div>
+        </li>
+        <li>
+          <div>
+            <strong>证据口径</strong>
+            测速数值全部来自用户提供的文字记录，资料日期 2026-10-19、非晚高峰。不同品牌之间的数值差异只能作为资料内参考。
+          </div>
+        </li>
+      </ol>
+      <div class="cluster" style="margin-top:1.2rem">
+        <a class="btn btn--sm" href="/brands/library/">筛选品牌库</a>
+        <a class="btn btn--ghost btn--sm" href="/tools/brand-compare/">用工具并排比较</a>
+        <a class="btn btn--ghost btn--sm" href="/pricing/unit-cost/">单位流量成本比较</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .cmpcard {
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    padding: 0.9rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .cmpcard__brands {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    align-items: center;
+  }
+
+  .cmpcard__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  .cmpcard__title {
+    font-size: 0.98rem;
+    line-height: 1.45;
+  }
+
+  .cmpcard__title a {
+    color: var(--ink);
+  }
+
+  .cmpcard__title a:hover {
+    color: var(--accent-deep);
+    text-decoration: none;
+  }
+
+  .cmpcard__desc {
+    font-size: 0.78rem;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+
+  .cmpcard__meta {
+    font-size: 0.62rem;
+    color: var(--muted-soft);
+    margin-top: auto;
+    padding-top: 0.4rem;
+    border-top: 1px solid var(--line-faint);
+  }
+</style>

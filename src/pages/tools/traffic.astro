@@ -1,0 +1,128 @@
+---
+import ToolLayout from '@layouts/ToolLayout.astro';
+import { webpageSchema, breadcrumbSchema } from '@lib/seo';
+
+const path = '/tools/traffic/';
+const schema = [
+  webpageSchema({ path, name: '流量计算器', description: '按视频、办公、社交与下载场景估算月流量区间，判断该买哪一档套餐。', dateModified: '2026-11-30' }),
+  breadcrumbSchema([{ label: '首页', href: '/' }, { label: '实用工具', href: '/tools/' }, { label: '流量计算器' }]),
+];
+---
+
+<ToolLayout
+  title="流量计算器：估算你的月流量需求"
+  description="按视频清晰度、办公与社交使用、下载量估算每月流量区间，给出对应档位的套餐建议。估算基于公开的码率区间，不是你的实际用量。"
+  path={path}
+  h1="流量计算器"
+  lede="流量买大了浪费，买小了月中就断。这个工具按常见场景的码率区间做估算，给出一个范围而不是单一数字：你自己最清楚用量习惯，工具只负责把习惯翻译成 GB。"
+  keyword="流量计算器"
+  how={[
+    '填写每周的视频时长，区分 1080p 与 4K。两者码率差三倍以上。',
+    '填写每天用于网页、社交与办公的小时数或直接填 GB。',
+    '加上每月的大文件下载量，例如系统更新、游戏补丁。',
+    '结果给出估算区间与建议档位，区间上下限来自码率波动。',
+  ]}
+  basis={[
+    '估算假设：1080p 视频约 1.2–2.0 GB/小时，4K 约 4–7 GB/小时，音频流约 0.05–0.15 GB/小时。',
+    '网页与社交按 0.05–0.15 GB/小时估算，AI 工具与办公按 0.02–0.08 GB/小时。',
+    '实际流量受编码方式、平台压缩与是否走代理影响，误差可能超过 50%。',
+    '建议按估算上限再留 20% 余量，因为月中流量耗尽是常见问题。',
+  ]}
+  schema={schema}
+>
+  <section class="section--tight">
+    <div class="wrap wrap--wide">
+      <div class="tool-grid">
+        <form class="tpanel" id="tr-form" onsubmit="return false">
+          <div class="field">
+            <label class="field__label" for="tr-1080">每周 1080p 视频（小时）</label>
+            <input type="number" id="tr-1080" min="0" max="80" step="1" value="6" inputmode="numeric" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="tr-4k">每周 4K 视频（小时）</label>
+            <input type="number" id="tr-4k" min="0" max="80" step="1" value="0" inputmode="numeric" />
+            <span class="field__hint">4K 流量是 1080p 的三到四倍，务必分开填。</span>
+          </div>
+          <div class="field">
+            <label class="field__label" for="tr-web">每天网页与社交（GB）</label>
+            <input type="number" id="tr-web" min="0" max="10" step="0.1" value="0.3" inputmode="decimal" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="tr-ai">每天 AI 与办公（GB）</label>
+            <input type="number" id="tr-ai" min="0" max="10" step="0.1" value="0.2" inputmode="decimal" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="tr-dl">每月大文件下载（GB）</label>
+            <input type="number" id="tr-dl" min="0" max="500" step="5" value="10" inputmode="numeric" />
+            <span class="field__hint">系统更新、游戏补丁、网盘下载等。</span>
+          </div>
+        </form>
+
+        <div class="tresult" id="tr-result" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+</ToolLayout>
+
+<script>
+  const $ = (id: string) => document.getElementById(id) as HTMLInputElement | null;
+  const result = document.getElementById('tr-result');
+
+  function num(id: string): number {
+    const v = Number($(id)?.value ?? 0);
+    return Number.isFinite(v) ? v : 0;
+  }
+
+  function render() {
+    if (!result) return;
+    const weeks = 4.33;
+    const v1080 = num('tr-1080') * weeks;
+    const v4k = num('tr-4k') * weeks;
+    const web = num('tr-web') * 30;
+    const ai = num('tr-ai') * 30;
+    const dl = num('tr-dl');
+
+    const low = v1080 * 1.2 + v4k * 4 + web * 0.8 + ai * 0.6 + dl;
+    const high = v1080 * 2.0 + v4k * 7 + web * 1.4 + ai * 1.2 + dl;
+    const rec = Math.ceil((high * 1.2) / 50) * 50;
+
+    const tier = rec <= 60 ? '轻量档（60GB 内）' : rec <= 150 ? '入门档（60–150GB）' : rec <= 300 ? '日常档（150–300GB）' : rec <= 700 ? '重度档（300–700GB）' : '大流量档（700GB 以上）';
+
+    result.innerHTML = `
+      <div class="bigmetric">
+        <div>
+          <div class="bigmetric__v">${Math.round(low)}–${Math.round(high)}<small>GB / 月</small></div>
+          <div class="bigmetric__l">估算区间（按码率下限到上限）</div>
+        </div>
+        <div>
+          <div class="bigmetric__v">${rec}<small>GB</small></div>
+          <div class="bigmetric__l">建议按此档位选，已含 20% 余量</div>
+        </div>
+      </div>
+
+      <dl class="ledger" style="margin-top:0.8rem">
+        <div class="ledger__row"><dt>视频消耗</dt><dd>${Math.round(v1080 * 1.6 + v4k * 5.5)}GB（按中位码率）</dd></div>
+        <div class="ledger__row"><dt>网页与社交</dt><dd>${web.toFixed(1)}GB</dd></div>
+        <div class="ledger__row"><dt>AI 与办公</dt><dd>${ai.toFixed(1)}GB</dd></div>
+        <div class="ledger__row"><dt>下载</dt><dd>${dl}GB</dd></div>
+        <div class="ledger__row"><dt>对应档位</dt><dd>${tier}</dd></div>
+      </dl>
+
+      <div class="cluster" style="margin-top:0.8rem">
+        <a class="btn btn--primary btn--sm" href="/tools/plan-finder/">用这个数字去筛套餐</a>
+        <a class="btn btn--ghost btn--sm" href="/pricing/small/">小流量套餐</a>
+        <a class="btn btn--ghost btn--sm" href="/pricing/large/">大流量套餐</a>
+      </div>
+
+      <p class="tresult__note">
+        估算不是承诺。实际用量受平台压缩、是否走代理、后台更新与设备数量影响，可能偏差很大。
+        如果你经常月中流量耗尽，说明档位买小了；如果每月只用掉三成，说明档位买大了。
+      </p>
+    `;
+  }
+
+  ['tr-1080', 'tr-4k', 'tr-web', 'tr-ai', 'tr-dl'].forEach((id) => {
+    $(id)?.addEventListener('input', render);
+  });
+  render();
+</script>

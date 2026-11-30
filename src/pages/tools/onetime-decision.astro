@@ -1,0 +1,170 @@
+---
+import ToolLayout from '@layouts/ToolLayout.astro';
+import { webpageSchema, breadcrumbSchema } from '@lib/seo';
+
+const path = '/tools/onetime-decision/';
+const schema = [
+  webpageSchema({ path, name: '不限时套餐决策', description: '比较一次性流量包与月付套餐的真实成本，计算盈亏平衡点与闲置浪费。', dateModified: '2026-11-30' }),
+  breadcrumbSchema([{ label: '首页', href: '/' }, { label: '实用工具', href: '/tools/' }, { label: '不限时套餐决策' }]),
+];
+---
+
+<ToolLayout
+  title="不限时套餐决策：一次性流量包值不值"
+  description="输入一次性套餐与月付套餐的价格、流量，以及你的真实月用量，计算盈亏平衡点与闲置浪费，判断哪种付费方式更适合你。"
+  path={path}
+  h1="不限时套餐决策"
+  lede="一次性流量包的单位成本通常更高，但它不会因为「这个月没用完」而归零。值不值，取决于你的用量是否连续，而不是单价高低。"
+  keyword="不限时套餐"
+  how={[
+    '填入一次性套餐的价格与总流量。',
+    '填入同品牌或同价位月付套餐的价格与月流量。',
+    '填入你估计的真实月用量，工具会计算两种方式在你用量下的实际成本。',
+  ]}
+  basis={[
+    '一次性套餐的流量是套餐内总量，用完即止，不按月重置。',
+    '月付套餐的流量是月度额度，未用完不累积。',
+    '计算假设：你的用量在观察期内保持稳定。实际用量波动会改变结论。',
+    '资料记载价，实际价格以服务商页面为准。',
+  ]}
+  schema={schema}
+>
+  <section class="section--tight">
+    <div class="wrap wrap--wide">
+      <div class="tool-grid">
+        <form class="tpanel" id="ot-form" onsubmit="return false">
+          <div class="section-label">一次性套餐</div>
+          <div class="field">
+            <label class="field__label" for="ot-price">价格（元）</label>
+            <input type="number" id="ot-price" min="1" max="5000" step="1" value="147" inputmode="numeric" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="ot-gb">套餐内总流量（GB）</label>
+            <input type="number" id="ot-gb" min="1" max="5000" step="1" value="247" inputmode="numeric" />
+          </div>
+
+          <div class="section-label">月付套餐</div>
+          <div class="field">
+            <label class="field__label" for="ot-mprice">月付价格（元/月）</label>
+            <input type="number" id="ot-mprice" min="1" max="800" step="0.01" value="25" inputmode="decimal" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="ot-mgb">每月流量（GB）</label>
+            <input type="number" id="ot-mgb" min="1" max="5000" step="1" value="168" inputmode="numeric" />
+          </div>
+
+          <div class="section-label">你的用量</div>
+          <div class="field">
+            <label class="field__label" for="ot-use">每月实际用量（GB）</label>
+            <input type="number" id="ot-use" min="1" max="3000" step="1" value="40" inputmode="numeric" />
+          </div>
+        </form>
+
+        <div class="tresult" id="ot-result" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+</ToolLayout>
+
+<script>
+  const $ = (id: string) => document.getElementById(id) as HTMLInputElement | null;
+  const result = document.getElementById('ot-result');
+
+  function num(id: string): number {
+    const v = Number($(id)?.value ?? 0);
+    return Number.isFinite(v) && v > 0 ? v : 0;
+  }
+
+  function render() {
+    if (!result) return;
+    const otPrice = num('ot-price');
+    const otGB = num('ot-gb');
+    const mPrice = num('ot-mprice');
+    const mGB = num('ot-mgb');
+    const use = num('ot-use');
+
+    if (!otPrice || !otGB || !mPrice || !mGB || !use) {
+      result.innerHTML = '<div class="empty"><strong>五个数字都要填</strong>价格与流量需要大于 0 才能计算。</div>';
+      return;
+    }
+
+    const otUnit = otPrice / otGB;
+    const mUnit = mPrice / mGB;
+    const lastsMonths = otGB / use;
+    const monthsCoveredByOnetime = lastsMonths;
+    const otCostForWindow = otPrice;
+    const mCostForWindow = Math.ceil(otGB / mGB) * mPrice;
+    const cheaperByPeriod = mCostForWindow - otCostForWindow;
+
+    // 用月付额度衡量：覆盖同样的总流量需要几个月
+    const monthsNeeded = otGB / mGB;
+    const monthlyTotalForSameGB = monthsNeeded * mPrice;
+
+    const breakEvenMonths = otPrice / mPrice;
+
+    const verdictByUse =
+      lastsMonths >= 12
+        ? '你的用量很低，一次性套餐能撑一年以上。这种情况下单价高一点通常也划算，因为你不会为没用的月份付费。'
+        : lastsMonths >= 6
+          ? '一次性套餐大约能用半年多。如果你的用量稳定且不想每月续费，可以考虑；如果用量可能上升，月付更稳。'
+          : lastsMonths >= 3
+            ? '一次性套餐只能撑三个月左右。这个时长内两种方式差别不大，看你对续费操作的反感程度。'
+            : '用量对一次性套餐偏高，几个月就会用完。这种情况月付通常更划算，因为你可以按月调整档位。';
+
+    result.innerHTML = `
+      <div class="bigmetric">
+        <div>
+          <div class="bigmetric__v">¥${otUnit.toFixed(3)}<small>/GB</small></div>
+          <div class="bigmetric__l">一次性套餐单位成本</div>
+        </div>
+        <div>
+          <div class="bigmetric__v">¥${mUnit.toFixed(3)}<small>/GB</small></div>
+          <div class="bigmetric__l">月付套餐单位成本</div>
+        </div>
+        <div>
+          <div class="bigmetric__v">${lastsMonths.toFixed(1)}<small>个月</small></div>
+          <div class="bigmetric__l">按你的用量能撑多久</div>
+        </div>
+      </div>
+
+      <dl class="ledger" style="margin-top:0.8rem">
+        <div class="ledger__row"><dt>单位成本差</dt><dd>一次性比月付贵 ${((otUnit / mUnit - 1) * 100).toFixed(0)}%（按 GB 计算）</dd></div>
+        <div class="ledger__row"><dt>覆盖同等流量的成本</dt><dd>月付买满 ${otGB}GB 需约 ¥${monthlyTotalForSameGB.toFixed(0)}，一次性为 ¥${otPrice.toFixed(0)}</dd></div>
+        <div class="ledger__row"><dt>按每月用量计算</dt><dd>一次性套餐折合每月约 ¥${(otPrice / lastsMonths).toFixed(2)}</dd></div>
+        <div class="ledger__row"><dt>对应月付套餐</dt><dd>月付每月 ¥${(use <= mGB ? mPrice : Math.ceil(use / mGB) * mPrice).toFixed(2)}（${use <= mGB ? '一档够用' : '需多档'}）</dd></div>
+      </dl>
+
+      <div class="callout callout--info" style="margin-top:0.9rem">
+        <span class="callout__label">判断</span>
+        <p>${verdictByUse}</p>
+      </div>
+
+      <div class="callout callout--warn" style="margin-top:0.6rem">
+        <span class="callout__label">不要忽略的三件事</span>
+        <p>第一，一次性套餐用完后要继续用就得重新买，价格可能已经变了。第二，「永久不过期」是服务商承诺，实际取决于其持续运营。
+        第三，如果你的用量在增长，一次性套餐会提前用完，实际月均成本会比计算的高。</p>
+      </div>
+
+      <p class="tresult__note">
+        数据为资料记载价。不同套餐的流量口径已在上表中区分：一次性是总量，月付是月度额度。
+        完整榜单见 <a href="/pricing/onetime/">一次性流量排行榜</a>。
+      </p>
+    `;
+  }
+
+  ['ot-price', 'ot-gb', 'ot-mprice', 'ot-mgb', 'ot-use'].forEach((id) => $(id)?.addEventListener('input', render));
+  render();
+</script>
+
+<style>
+  .section-label {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted-soft);
+    padding-bottom: 0.3rem;
+    border-bottom: 1px solid var(--line);
+    margin-top: 0.2rem;
+  }
+</style>

@@ -1,0 +1,153 @@
+---
+import type { PricingPlan } from '@data/brands';
+import { brandHref } from '@data/brands';
+import { CYCLE_LABEL, DATA_PERIOD_LABEL, fmtCny, fmtGB, fmtMonthly, fmtUnitCost, rankLabel } from '@lib/format';
+
+interface Props {
+  plans: PricingPlan[];
+  /** 主排序指标的展示名，例如「月均折算价」 */
+  metric: 'monthly' | 'unit' | 'price';
+  caption: string;
+  limit?: number;
+  /** 是否展示品牌列（单品牌榜可关） */
+  showBrand?: boolean;
+  highlightBrandId?: string;
+}
+
+const { plans, metric, caption, limit, showBrand = true, highlightBrandId } = Astro.props;
+const rows = limit ? plans.slice(0, limit) : plans;
+
+function metricValue(plan: PricingPlan): string {
+  if (metric === 'unit') return fmtUnitCost(plan.unitCost);
+  if (metric === 'price') return fmtCny(plan.price);
+  return fmtMonthly(plan.monthlyEquivalent);
+}
+---
+
+<div class="ranktable">
+  <div class="table-scroll">
+    <table class="data">
+      <caption>{caption}</caption>
+      <thead>
+        <tr>
+          <th scope="col" class="num rank">#</th>
+          {showBrand && <th scope="col">品牌</th>}
+          <th scope="col">套餐</th>
+          <th scope="col">计费</th>
+          <th scope="col" class="num">应付金额</th>
+          <th scope="col">流量</th>
+          <th scope="col" class="num">{metric === 'unit' ? '单位成本' : '月均折算'}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((plan, i) => (
+            <tr class:list={[highlightBrandId === plan.brandId && 'is-highlight']}>
+              <td class="num rank">{rankLabel(i)}</td>
+              {showBrand && (
+                <th scope="row" class="ranktable__brand">
+                  <span class="ranktable__dot" style={`--acc:${plan.brand.accent}`} />
+                  <a href={brandHref(plan.brand.slug)}>{plan.brand.name}</a>
+                  {plan.brand.tier === 'primary' && <span class="ranktable__primary">主推</span>}
+                </th>
+              )}
+              <td class="ranktable__plan">{plan.name}</td>
+              <td class="ranktable__cycle">{CYCLE_LABEL[plan.cycle]}</td>
+              <td class="num">{fmtCny(plan.price)}</td>
+              <td class="ranktable__flow">
+                {fmtGB(plan.dataGB)}
+                <span class="ranktable__period">{DATA_PERIOD_LABEL[plan.dataPeriod]}</span>
+              </td>
+              <td class="num ranktable__metric">{metricValue(plan)}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  {
+    rows.length === 0 && (
+      <p class="empty">
+        <strong>没有符合条件的套餐</strong>
+        当前筛选条件下没有价格与流量都明确的套餐记录。
+      </p>
+    )
+  }
+</div>
+
+<style>
+  .rank {
+    width: 2.2rem;
+    color: var(--muted-soft);
+    font-size: 0.7rem;
+  }
+
+  .ranktable__brand {
+    font-weight: 600;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .ranktable__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 1px;
+    background: var(--acc);
+    flex: none;
+  }
+
+  .ranktable__brand a {
+    color: var(--ink);
+  }
+
+  .ranktable__brand a:hover {
+    color: var(--accent-deep);
+  }
+
+  .ranktable__primary {
+    font-size: 0.58rem;
+    font-weight: 600;
+    color: var(--accent-deep);
+    background: var(--accent-tint);
+    border-radius: 2px;
+    padding: 0 0.24rem;
+    line-height: 1.6;
+  }
+
+  .ranktable__plan {
+    font-size: 0.76rem;
+    color: var(--ink-soft);
+    min-width: 140px;
+  }
+
+  .ranktable__cycle {
+    font-size: 0.72rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .ranktable__flow {
+    font-size: 0.76rem;
+    white-space: nowrap;
+  }
+
+  .ranktable__period {
+    display: block;
+    font-size: 0.6rem;
+    color: var(--muted-soft);
+  }
+
+  .ranktable__metric {
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .is-highlight td,
+  .is-highlight th {
+    background: #f6f9ff;
+  }
+</style>

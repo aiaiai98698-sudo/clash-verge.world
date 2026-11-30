@@ -1,0 +1,146 @@
+---
+import ToolLayout from '@layouts/ToolLayout.astro';
+import { webpageSchema, breadcrumbSchema } from '@lib/seo';
+
+const path = '/tools/billing-compare/';
+const schema = [
+  webpageSchema({ path, name: '年付与月付比较', description: '把年付总额折算成月均价，计算相对月付的节省比例与锁定风险。', dateModified: '2026-11-30' }),
+  breadcrumbSchema([{ label: '首页', href: '/' }, { label: '实用工具', href: '/tools/' }, { label: '年付月付比较' }]),
+];
+---
+
+<ToolLayout
+  title="年付与月付比较：折扣够不够抵消锁定风险"
+  description="输入月付价与年付总额，计算折算月均、年节省金额与节省比例，并提示年付锁定的实际代价。"
+  path={path}
+  h1="年付与月付比较"
+  lede="年付折扣看起来总是划算，但它换走的是你的选择权。这个工具算出折扣的真实幅度，让你自己判断值不值。"
+  keyword="年付月付比较"
+  how={[
+    '填入同一档套餐的月付价与年付总额。',
+    '工具计算折算月均、全年节省金额与节省比例。',
+    '如果年付价不是月付价的 12 倍以内，说明确实有折扣；否则是「名义年付」。',
+  ]}
+  basis={[
+    '节省比例 = (月付价 × 12 − 年付总额) ÷ (月付价 × 12)。',
+    '折算月均 = 年付总额 ÷ 12，四舍五入到分。',
+    '资料中的年付套餐价格来自 2026-11-30 收录，实际价格以服务商页面为准。',
+    '锁定风险无法量化，工具只做提示，不做评分。',
+  ]}
+  schema={schema}
+>
+  <section class="section--tight">
+    <div class="wrap wrap--wide">
+      <div class="tool-grid">
+        <form class="tpanel" id="bc2-form" onsubmit="return false">
+          <div class="field">
+            <label class="field__label" for="bc2-monthly">月付价格（元/月）</label>
+            <input type="number" id="bc2-monthly" min="1" max="800" step="0.01" value="25" inputmode="decimal" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="bc2-yearly">年付总额（元/年）</label>
+            <input type="number" id="bc2-yearly" min="1" max="9000" step="0.01" value="240" inputmode="decimal" />
+            <span class="field__hint">注意是应付总额，不是折算月均乘以 12。</span>
+          </div>
+          <div class="field">
+            <label class="field__label" for="bc2-months">你预计会用几个月</label>
+            <input type="number" id="bc2-months" min="1" max="36" step="1" value="12" inputmode="numeric" />
+            <span class="field__hint">按实际使用时长比较，比按年比较更接近真实成本。</span>
+          </div>
+        </form>
+
+        <div class="tresult" id="bc2-result" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+</ToolLayout>
+
+<script>
+  const $ = (id: string) => document.getElementById(id) as HTMLInputElement | null;
+  const result = document.getElementById('bc2-result');
+
+  function num(id: string): number {
+    const v = Number($(id)?.value ?? 0);
+    return Number.isFinite(v) && v > 0 ? v : 0;
+  }
+
+  function render() {
+    if (!result) return;
+    const monthly = num('bc2-monthly');
+    const yearly = num('bc2-yearly');
+    const months = num('bc2-months') || 12;
+
+    if (!monthly || !yearly) {
+      result.innerHTML = '<div class="empty"><strong>填入两个价格</strong>月付价与年付总额都要大于 0。</div>';
+      return;
+    }
+
+    const monthlyForYear = monthly * 12;
+    const annualMonthly = yearly / 12;
+    const savings = monthlyForYear - yearly;
+    const savingsPct = (savings / monthlyForYear) * 100;
+    const breakEvenMonths = yearly / monthly;
+
+    // 按预计使用月数比较真实成本
+    const costMonthlyPath = monthly * months;
+    const costYearlyPath = yearly;
+    const betterByMonths = costMonthlyPath - costYearlyPath;
+    const isYearlyBetter = betterByMonths > 0;
+
+    const verdict =
+      savingsPct < 1
+        ? '基本没有折扣。年付唯一的作用是一次付清省去续费操作。'
+        : savingsPct < 10
+          ? '折扣幅度很小，通常不值得为它锁定一年。'
+          : savingsPct < 20
+            ? '折扣中等。如果你确定会长期使用，可以考虑；否则月付更灵活。'
+            : '折扣幅度较大，但年付的常见折扣区间也就是 10%–25%，超过这个范围要核对条款。';
+
+    result.innerHTML = `
+      <div class="bigmetric">
+        <div>
+          <div class="bigmetric__v">¥${annualMonthly.toFixed(2)}<small>/ 月</small></div>
+          <div class="bigmetric__l">年付折算月均</div>
+        </div>
+        <div>
+          <div class="bigmetric__v">${savingsPct.toFixed(1)}<small>%</small></div>
+          <div class="bigmetric__l">相对月付的节省比例</div>
+        </div>
+        <div>
+          <div class="bigmetric__v">¥${Math.max(0, savings).toFixed(2)}</div>
+          <div class="bigmetric__l">全年可省金额</div>
+        </div>
+      </div>
+
+      <dl class="ledger" style="margin-top:0.8rem">
+        <div class="ledger__row"><dt>月付 12 个月合计</dt><dd>¥${monthlyForYear.toFixed(2)}</dd></div>
+        <div class="ledger__row"><dt>年付一次付清</dt><dd>¥${yearly.toFixed(2)}</dd></div>
+        <div class="ledger__row"><dt>盈亏平衡点</dt><dd>约 ${breakEvenMonths.toFixed(1)} 个月后，年付开始比月付划算</dd></div>
+        <div class="ledger__row"><dt>按 ${months} 个月计算</dt><dd>${
+          isYearlyBetter
+            ? `年付更省 ¥${betterByMonths.toFixed(2)}`
+            : `月付更省 ¥${Math.abs(betterByMonths).toFixed(2)}（因为你不会用满一年）`
+        }</dd></div>
+      </dl>
+
+      <div class="callout ${savingsPct >= 10 ? 'callout--info' : 'callout--warn'}" style="margin-top:0.9rem">
+        <span class="callout__label">判断</span>
+        <p>${verdict}</p>
+      </div>
+
+      <div class="callout callout--warn" style="margin-top:0.6rem">
+        <span class="callout__label">年付换走了什么</span>
+        <p>年付用「一次付清」换取了折扣。代价是：服务中断时不退款、方案调整时无法止损、发现不合适时剩余时间沉没。
+        如果这是你第一次用某个品牌，先买最短周期，确认稳定再考虑年付。</p>
+      </div>
+
+      <p class="tresult__note">
+        折扣不等于优惠码。部分品牌的多年付折扣只适用于特定套餐，优惠码能否叠加也常常没有明确说明。
+        见 <a href="/pricing/coupons/">优惠码与折扣条件</a>。
+      </p>
+    `;
+  }
+
+  ['bc2-monthly', 'bc2-yearly', 'bc2-months'].forEach((id) => $(id)?.addEventListener('input', render));
+  render();
+</script>

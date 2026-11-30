@@ -1,0 +1,273 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumbs from '@components/layout/Breadcrumbs.astro';
+import BrandLogo from '@components/brand/BrandLogo.astro';
+import StatusBadge from '@components/brand/StatusBadge.astro';
+import AffiliateCTA from '@components/layout/AffiliateCTA.astro';
+import PlanTable from '@components/pricing/PlanTable.astro';
+import BenchmarkPanel from '@components/charts/BenchmarkPanel.astro';
+import AvailabilityMatrix from '@components/charts/AvailabilityMatrix.astro';
+import { brandById, brandHref } from '@data/brands';
+import { buildBrandView } from '@lib/brand-view';
+import { fmtCny, fmtGB, fmtMonthly, fmtDate } from '@lib/format';
+import { breadcrumbSchema, articleSchema, faqSchema, webpageSchema } from '@lib/seo';
+
+export async function getStaticPaths() {
+  const reviews = await getCollection('reviews');
+  return reviews
+    .map((entry) => {
+      const brand = brandById(entry.data.brand);
+      if (!brand) return null;
+      return { params: { slug: brand.slug }, props: { entry, brand } };
+    })
+    .filter((x): x is NonNullable<typeof x> => x !== null);
+}
+
+const { entry, brand } = Astro.props;
+const { Content } = await render(entry);
+const view = buildBrandView(brand);
+
+const path = `/brands/${brand.slug}/review/`;
+const crumbs = [
+  { label: '首页', href: '/' },
+  { label: '品牌实验室', href: '/brands/' },
+  { label: brand.name, href: brandHref(brand.slug) },
+  { label: '深度评测' },
+];
+
+const published = entry.data.pubDate.toISOString();
+const modified = (entry.data.updatedDate ?? entry.data.pubDate).toISOString();
+
+const schema = [
+  webpageSchema({ path, name: entry.data.title, description: entry.data.description, datePublished: published, dateModified: modified }),
+  breadcrumbSchema(crumbs),
+  articleSchema({
+    path,
+    headline: entry.data.title,
+    description: entry.data.description,
+    datePublished: published,
+    dateModified: modified,
+    section: '品牌评测',
+    keywords: [entry.data.keyword, brand.name],
+  }),
+  ...(entry.data.faq.length ? [faqSchema(entry.data.faq)] : []),
+];
+---
+
+<BaseLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  path={path}
+  schema={schema}
+  article={{ published, modified }}
+  showDataNote={true}
+>
+  <header class="rhero">
+    <div class="wrap wrap--wide">
+      <Breadcrumbs items={crumbs} />
+      <div class="rhero__grid">
+        <div>
+          <div class="rhero__id">
+            <BrandLogo name={brand.name} accent={brand.accent} size={46} tier={brand.tier} />
+            <div>
+              <span class="eyebrow">Brand Review / {entry.data.priority}</span>
+              <h1 class="rhero__title">{entry.data.title}</h1>
+            </div>
+          </div>
+          <p class="rhero__meta mono">
+            发布 {fmtDate(entry.data.pubDate)} · 核实 {fmtDate(entry.data.verifiedDate)} · 主关键词 {entry.data.keyword}
+          </p>
+        </div>
+        <div class="rhero__verdict">
+          <p class="rhero__vlabel">评测结论</p>
+          <p class="rhero__vtext">{entry.data.verdict}</p>
+          <div class="cluster">
+            <StatusBadge status={brand.dataStatus} />
+            <span class="micro">能否导入 Clash：{view.compat.label}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap wrap--wide doc" style="padding-top:1.4rem">
+    <article class="prose reviewbody">
+      <Content />
+    </article>
+
+    <aside class="doc__aside">
+      <div class="sidefacts">
+        <p class="toc__title">品牌速查</p>
+        <dl class="ledger">
+          <div class="ledger__row"><dt>Clash</dt><dd>{view.compat.label}</dd></div>
+          <div class="ledger__row"><dt>月均门槛</dt><dd>{fmtMonthly(view.cheapestMonthly?.monthlyEquivalent ?? null)}</dd></div>
+          <div class="ledger__row"><dt>月付起步</dt><dd>{view.monthlyFrom ? fmtCny(view.monthlyFrom.price) : '待核实'}</dd></div>
+          <div class="ledger__row"><dt>套餐数</dt><dd>{view.currentPlans.length} 档</dd></div>
+          <div class="ledger__row"><dt>待核实</dt><dd>{brand.pending.length} 项</dd></div>
+        </dl>
+        <a class="btn btn--ghost btn--sm btn--block" href={brandHref(brand.slug)}>品牌档案</a>
+      </div>
+      <div style="margin-top:0.9rem">
+        <AffiliateCTA brand={brand} variant="panel" />
+      </div>
+    </aside>
+  </div>
+
+  <section class="section--tight">
+    <div class="wrap wrap--wide">
+      <h2 class="rsec">套餐与价格（资料记载）</h2>
+      <PlanTable plans={brand.plans.filter((p) => p.status !== 'historical')} brandName={brand.name} showRaw={false} />
+
+      <div class="grid g2" style="margin-top:1.2rem">
+        {
+          brand.benchmark && (
+            <BenchmarkPanel benchmark={brand.benchmark} brandName={brand.name} accent={brand.accent} compact />
+          )
+        }
+        <AvailabilityMatrix rows={brand.services} brandName={brand.name} accent={brand.accent} compact />
+      </div>
+
+      {
+        entry.data.faq.length > 0 && (
+          <>
+            <h2 class="rsec">常见问题</h2>
+            <div class="faqlist">
+              {entry.data.faq.map((f) => (
+                <details class="faqitem">
+                  <summary>{f.q}</summary>
+                  <p>{f.a}</p>
+                </details>
+              ))}
+            </div>
+          </>
+        )
+      }
+
+      <h2 class="rsec">继续阅读</h2>
+      <ul class="rel">
+        <li><a href={brandHref(brand.slug)}>{brand.name}完整品牌档案</a></li>
+        <li><a href="/brands/compare/">品牌对比</a></li>
+        <li><a href="/pricing/">套餐价格中心</a></li>
+        <li><a href="/lab/benchmarks/">机场测速报告</a></li>
+        <li><a href="/guides/check-compatibility-before-buying/">购买前如何确认兼容性</a></li>
+        <li><a href="/disclosure/">商业推广披露</a></li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .rhero {
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding-block: 1rem clamp(1.4rem, 3vw, 2.2rem);
+  }
+
+  .rhero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.8fr);
+    gap: clamp(1.2rem, 3vw, 2.6rem);
+    margin-top: 1rem;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .rhero__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .rhero__id {
+    display: flex;
+    gap: 0.8rem;
+    align-items: flex-start;
+  }
+
+  .rhero__title {
+    font-size: clamp(1.5rem, 2.8vw, 2rem);
+    margin-top: 0.4rem;
+    max-width: 28ch;
+  }
+
+  .rhero__meta {
+    font-size: 0.66rem;
+    color: var(--muted);
+    margin-top: 0.8rem;
+    letter-spacing: 0.02em;
+  }
+
+  .rhero__verdict {
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--r-sm) var(--r-sm) 0;
+    background: var(--surface-alt);
+    padding: 0.8rem 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .rhero__vlabel {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted-soft);
+  }
+
+  .rhero__vtext {
+    font-size: 0.84rem;
+    line-height: 1.8;
+    color: var(--ink-soft);
+  }
+
+  .reviewbody :global(h2) {
+    margin-top: 2rem;
+  }
+
+  .rsec {
+    font-size: 1.15rem;
+    margin-block: 1.6rem 0.8rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 2px solid var(--ink);
+    display: inline-block;
+  }
+
+  .faqlist {
+    border-top: 1px solid var(--line);
+  }
+
+  .faqitem {
+    border-bottom: 1px solid var(--line-faint);
+  }
+
+  .faqitem summary {
+    padding: 0.65rem 0.1rem;
+    font-size: 0.86rem;
+    font-weight: 650;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faqitem summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faqitem p {
+    padding: 0 0.1rem 0.7rem;
+    font-size: 0.82rem;
+    line-height: 1.85;
+    color: var(--ink-soft);
+  }
+
+  .rel {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.25rem 1rem;
+  }
+
+  .rel li a {
+    font-size: 0.8rem;
+  }
+</style>

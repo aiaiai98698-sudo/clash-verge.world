@@ -1,0 +1,40 @@
+{
+  "name": "clash-verge-world",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Clash订阅 — 中文 Clash 订阅知识库与网络服务决策中心 (clash-verge.world)",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build && pagefind --site dist",
+    "preview": "astro preview",
+    "check": "astro check",
+    "validate:data": "node scripts/validation/validate-data.mjs",
+    "validate:links": "node scripts/validation/check-internal-links.mjs",
+    "topics:normalize": "node scripts/validation/normalize-topics.mjs",
+    "audit:urls": "node scripts/audit/check-official-urls.mjs",
+    "audit:seo": "node scripts/seo/audit-dist.mjs",
+    "seo:maps": "node scripts/seo/generate-maps.mjs",
+    "qa": "npm run topics:normalize && npm run validate:data && npm run build && npm run validate:links && npm run audit:seo && npm run seo:maps",
+    "qa:responsive": "node scripts/qa/shoot.mjs --base http://127.0.0.1:4321",
+    "qa:functional": "node scripts/qa/functional.mjs --base http://127.0.0.1:4321",
+    "qa:assets": "node scripts/qa/check-brand-assets.mjs",
+    "make:logo": "python scripts/seo/make-logo.py",
+    "make:og": "python scripts/seo/make-og-image.py",
+    "qa:batch-a": "node scripts/qa/check-batch-a.mjs"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^4.3.6",
+    "@astrojs/rss": "^4.0.12",
+    "@astrojs/sitemap": "^3.6.0",
+    "astro": "^5.18.2",
+    "pagefind": "^1.4.0",
+    "puppeteer-core": "^25.19.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "typescript": "^5.9.3",
+    "puppeteer-core": "^25.19.0"
+  }
+}

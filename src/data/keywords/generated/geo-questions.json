@@ -1,0 +1,2922 @@
+[
+  {
+    "question": "安卓上有没有官方 Clash 客户端？",
+    "answer": "没有。Clash 本身是内核与规则项目，图形客户端由不同社区维护。资料特别说明 Clash Meta for Android 与旧版 Clash for Android 不是同一项目。",
+    "url": "/guides/android-clash-client/",
+    "pageTitle": "安卓 Clash 客户端怎么选",
+    "type": "tutorial",
+    "keyword": "安卓 Clash 客户端"
+  },
+  {
+    "question": "机场只给 Clash YAML 订阅，安卓该装哪个？",
+    "answer": "优先选 Mihomo 系客户端，例如 Clash Meta for Android、FlClash 或 Clash Mi，它们都在订阅格式里列出了 Clash YAML。",
+    "url": "/guides/android-clash-client/",
+    "pageTitle": "安卓 Clash 客户端怎么选",
+    "type": "tutorial",
+    "keyword": "安卓 Clash 客户端"
+  },
+  {
+    "question": "为什么不能在第三方应用市场下载 APK？",
+    "answer": "同名应用可能被二次打包。资料明确提示 NekoBox 的 Google Play 同名版本已被第三方控制，安装 APK 应只从项目 Releases 获取并核对签名。",
+    "url": "/guides/android-clash-client/",
+    "pageTitle": "安卓 Clash 客户端怎么选",
+    "type": "tutorial",
+    "keyword": "安卓 Clash 客户端"
+  },
+  {
+    "question": "年付一定比月付便宜吗？",
+    "answer": "从折算月均看通常更便宜，但前提是你能用满周期。用不满时，省下的差价会被浪费掉，实际成本可能高于月付。",
+    "url": "/guides/annual-vs-monthly-plan/",
+    "pageTitle": "机场年付还是月付",
+    "type": "tutorial",
+    "keyword": "机场年付还是月付"
+  },
+  {
+    "question": "年付套餐的流量是每月重置还是全年总量？",
+    "answer": "要看条款。常见写法是每月 X GB，年付总流量为 X 乘以 12。写成套餐内总量或永久的，是一次性总量，不按月重置。",
+    "url": "/guides/annual-vs-monthly-plan/",
+    "pageTitle": "机场年付还是月付",
+    "type": "tutorial",
+    "keyword": "机场年付还是月付"
+  },
+  {
+    "question": "新机场第一次买，建议年付吗？",
+    "answer": "不建议。首次使用缺少对晚高峰、稳定性与售后响应的观察，先用月付或短期档验证，用满一个周期再考虑年付。",
+    "url": "/guides/annual-vs-monthly-plan/",
+    "pageTitle": "机场年付还是月付",
+    "type": "tutorial",
+    "keyword": "机场年付还是月付"
+  },
+  {
+    "question": "机场页面写着支持 Clash，就一定能导入 Clash Verge Rev 吗？",
+    "answer": "不能这样推断。这句话可能指提供第三方订阅，也可能只是支持 Clash 规则或另有专属客户端。买之前要确认能否拿到可导入的订阅地址。",
+    "url": "/guides/check-compatibility-before-buying/",
+    "pageTitle": "购买机场前如何确认客户端兼容性",
+    "type": "tutorial",
+    "keyword": "机场 Clash 兼容性"
+  },
+  {
+    "question": "专属客户端的机场，Clash 用户完全用不了吗？",
+    "answer": "多数情况下如此。专属客户端以账号登录下发节点，不提供可导入第三方客户端的订阅地址，交不交付订阅要以服务商说明为准。",
+    "url": "/guides/check-compatibility-before-buying/",
+    "pageTitle": "购买机场前如何确认客户端兼容性",
+    "type": "tutorial",
+    "keyword": "机场 Clash 兼容性"
+  },
+  {
+    "question": "本站兼容性表里的 recorded 状态是什么意思？",
+    "answer": "表示资料记载支持，但本站没有独立核实。它可以当作线索，不能当作已经证实的保证。",
+    "url": "/guides/check-compatibility-before-buying/",
+    "pageTitle": "购买机场前如何确认客户端兼容性",
+    "type": "tutorial",
+    "keyword": "机场 Clash 兼容性"
+  },
+  {
+    "question": "Clash for Windows 还能继续用吗？",
+    "answer": "它可以继续运行，但已经停止维护，内核与协议支持停留在旧状态，也不再获得安全更新。继续使用需要自己承担兼容与安全上的风险。",
+    "url": "/guides/clash-for-windows-history/",
+    "pageTitle": "Clash for Windows 停止维护后怎么迁移",
+    "type": "tutorial",
+    "keyword": "Clash for Windows"
+  },
+  {
+    "question": "迁移后订阅要重新买吗？",
+    "answer": "不需要。订阅由机场发放，与客户端无关，把订阅地址导入新客户端即可；需要重建的是本地改过的规则与策略组。",
+    "url": "/guides/clash-for-windows-history/",
+    "pageTitle": "Clash for Windows 停止维护后怎么迁移",
+    "type": "tutorial",
+    "keyword": "Clash for Windows"
+  },
+  {
+    "question": "迁移后两个客户端能同时开吗？",
+    "answer": "不建议。两个客户端会争抢系统代理设置与本地端口，表现为新客户端不生效。迁移完成后关闭并卸载旧客户端。",
+    "url": "/guides/clash-for-windows-history/",
+    "pageTitle": "Clash for Windows 停止维护后怎么迁移",
+    "type": "tutorial",
+    "keyword": "Clash for Windows"
+  },
+  {
+    "question": "Clash 规则是从上往下匹配吗？",
+    "answer": "是。从上到下逐条匹配，第一条命中的规则生效，后面的不再检查。所以顺序比数量重要，宽泛的规则不能放在具体规则前面。",
+    "url": "/guides/clash-rule-policy-group/",
+    "pageTitle": "Clash 规则与策略组基础",
+    "type": "tutorial",
+    "keyword": "Clash 策略组"
+  },
+  {
+    "question": "策略组里的 url-test 和 fallback 有什么区别？",
+    "answer": "url-test 按测试延迟自动选一个最优节点并定期复测；fallback 按列表顺序选第一个可用的节点，前一个可用时不会切换到延迟更低的节点。",
+    "url": "/guides/clash-rule-policy-group/",
+    "pageTitle": "Clash 规则与策略组基础",
+    "type": "tutorial",
+    "keyword": "Clash 策略组"
+  },
+  {
+    "question": "为什么改了规则没有生效？",
+    "answer": "常见原因是订阅更新把修改覆盖了，或者改的那条规则排在更宽泛的规则后面。修改应通过客户端覆写机制完成，并确认命中顺序。",
+    "url": "/guides/clash-rule-policy-group/",
+    "pageTitle": "Clash 规则与策略组基础",
+    "type": "tutorial",
+    "keyword": "Clash 策略组"
+  },
+  {
+    "question": "Clash Verge Rev 是官方客户端吗？",
+    "answer": "不是。它是社区维护的 Mihomo 图形界面项目，与 Clash 项目本身没有隶属关系，本站也不是它的官方网站。",
+    "url": "/guides/clash-verge-rev-install/",
+    "pageTitle": "Clash Verge Rev 下载安装完整教程",
+    "type": "tutorial",
+    "keyword": "Clash Verge Rev 下载"
+  },
+  {
+    "question": "Windows 应该下载 x64 还是 arm64 安装包？",
+    "answer": "绝大多数 Windows 电脑是 x64；只有确认系统类型为 ARM 版 Windows 时才选 arm64。具体版本与文件名以项目 Releases 页面为准。",
+    "url": "/guides/clash-verge-rev-install/",
+    "pageTitle": "Clash Verge Rev 下载安装完整教程",
+    "type": "tutorial",
+    "keyword": "Clash Verge Rev 下载"
+  },
+  {
+    "question": "安装完成后第一步做什么？",
+    "answer": "先确认内核已经加载，再选择系统代理或 TUN 模式，最后导入订阅地址验证连通性。",
+    "url": "/guides/clash-verge-rev-install/",
+    "pageTitle": "Clash Verge Rev 下载安装完整教程",
+    "type": "tutorial",
+    "keyword": "Clash Verge Rev 下载"
+  },
+  {
+    "question": "Clash Verge Rev 可以导入通用 Base64 订阅吗？",
+    "answer": "可以。客户端的订阅格式一栏列出 Clash YAML、通用订阅链接与节点链接三种形态，通用链接会由客户端转换成配置，转换后部分字段可能丢失。",
+    "url": "/guides/clash-verge-rev-subscription/",
+    "pageTitle": "Clash Verge Rev 订阅导入与更新方法",
+    "type": "tutorial",
+    "keyword": "Clash Verge Rev 订阅"
+  },
+  {
+    "question": "订阅更新后节点没有变化是什么原因？",
+    "answer": "常见原因是没有选中新配置、客户端仍在用缓存，或者机场后台并没有实际改动。先确认当前激活的是哪一份配置。",
+    "url": "/guides/clash-verge-rev-subscription/",
+    "pageTitle": "Clash Verge Rev 订阅导入与更新方法",
+    "type": "tutorial",
+    "keyword": "Clash Verge Rev 订阅"
+  },
+  {
+    "question": "多个订阅可以同时使用吗？",
+    "answer": "不能同时生效。客户端里可以保存多份配置，但同一时间只有一份处于激活状态，切换后策略组会随新配置变化。",
+    "url": "/guides/clash-verge-rev-subscription/",
+    "pageTitle": "Clash Verge Rev 订阅导入与更新方法",
+    "type": "tutorial",
+    "keyword": "Clash Verge Rev 订阅"
+  },
+  {
+    "question": "只浏览网页需要开 TUN 模式吗？",
+    "answer": "不需要。浏览器一般遵循系统代理设置，系统代理就能覆盖。TUN 适合程序不读系统代理、需要接管命令行或游戏流量的场景。",
+    "url": "/guides/clash-verge-rev-tun/",
+    "pageTitle": "Clash Verge Rev TUN 模式什么时候需要开",
+    "type": "tutorial",
+    "keyword": "Clash Verge Rev TUN 模式"
+  },
+  {
+    "question": "TUN 模式和系统代理可以同时开吗？",
+    "answer": "多数客户端允许两者同时开启，但故障时会互相掩盖问题。排查阶段建议只保留一种，确认生效后再调整。",
+    "url": "/guides/clash-verge-rev-tun/",
+    "pageTitle": "Clash Verge Rev TUN 模式什么时候需要开",
+    "type": "tutorial",
+    "keyword": "Clash Verge Rev TUN 模式"
+  },
+  {
+    "question": "开了 TUN 但部分程序还是不走代理，是什么原因？",
+    "answer": "先看分流规则是否把该域名或 IP 匹配到了直连，再看客户端连接记录里有没有对应请求，最后检查虚拟网卡与权限是否正常。",
+    "url": "/guides/clash-verge-rev-tun/",
+    "pageTitle": "Clash Verge Rev TUN 模式什么时候需要开",
+    "type": "tutorial",
+    "keyword": "Clash Verge Rev TUN 模式"
+  },
+  {
+    "question": "Mihomo 和 Clash 是同一个东西吗？",
+    "answer": "不是。Mihomo 是在 Clash 配置结构上继续演进的内核分支，支持的协议与字段比旧内核多。兼容指的是配置结构相似，不代表能力等同。",
+    "url": "/guides/clash-vs-mihomo-config/",
+    "pageTitle": "Clash 配置与 Mihomo 配置的区别",
+    "type": "tutorial",
+    "keyword": "Clash 与 Mihomo 区别"
+  },
+  {
+    "question": "Clash 配置文件能直接给 Mihomo 用吗？",
+    "answer": "只用旧版通用字段写的配置通常能读。反过来，用了 Mihomo 专有字段的配置，旧内核可能报错，也可能静默忽略，两种结果都出现过。",
+    "url": "/guides/clash-vs-mihomo-config/",
+    "pageTitle": "Clash 配置与 Mihomo 配置的区别",
+    "type": "tutorial",
+    "keyword": "Clash 与 Mihomo 区别"
+  },
+  {
+    "question": "为什么同一份订阅在不同客户端里一个能用一个报错？",
+    "answer": "常见原因是内核不同。Clash Verge Rev 与 Clash Meta for Android 用 Mihomo，v2rayN 用 Xray，sing-box 系用 sing-box，对同一份 YAML 的支持范围不一样。",
+    "url": "/guides/clash-vs-mihomo-config/",
+    "pageTitle": "Clash 配置与 Mihomo 配置的区别",
+    "type": "tutorial",
+    "keyword": "Clash 与 Mihomo 区别"
+  },
+  {
+    "question": "怎么估算自己一个月要用多少机场流量？",
+    "answer": "最可靠的做法是记录一周的实际用量，再按工作日与周末的比例外推。没有记录时，按视频清晰度与使用时长粗算，并留出三成余量。",
+    "url": "/guides/estimate-monthly-traffic/",
+    "pageTitle": "机场月流量怎么估算",
+    "type": "tutorial",
+    "keyword": "机场流量估算"
+  },
+  {
+    "question": "机场套餐写 69GB 是一个月还是一年？",
+    "answer": "要看流量周期字段。写「每月」的是每月重置，年付套餐的总量要乘以月数。写「永久」或「套餐内总量」的是一次性总量，不按月重置。",
+    "url": "/guides/estimate-monthly-traffic/",
+    "pageTitle": "机场月流量怎么估算",
+    "type": "tutorial",
+    "keyword": "机场流量估算"
+  },
+  {
+    "question": "为什么实际用量比客户端显示的少？",
+    "answer": "可能因为机场按倍率扣减，也可能因为部分节点计费方式不同。以服务商后台的已用流量为准，客户端统计只能作参考。",
+    "url": "/guides/estimate-monthly-traffic/",
+    "pageTitle": "机场月流量怎么估算",
+    "type": "tutorial",
+    "keyword": "机场流量估算"
+  },
+  {
+    "question": "免费 Clash 订阅一定能用吗？",
+    "answer": "不一定，而且通常不能长期用。免费节点的带宽与生命周期都没有保障，随时可能消失、限速或清空列表。",
+    "url": "/guides/free-subscription-risks/",
+    "pageTitle": "免费 Clash 订阅的风险有哪些",
+    "type": "tutorial",
+    "keyword": "免费 Clash 订阅"
+  },
+  {
+    "question": "用免费订阅上网，内容会被看到吗？",
+    "answer": "HTTPS 站点的正文在代理侧不可见，但连接的域名、时间、流量大小与对端地址可见。HTTP 站点没有加密，内容完全暴露。",
+    "url": "/guides/free-subscription-risks/",
+    "pageTitle": "免费 Clash 订阅的风险有哪些",
+    "type": "tutorial",
+    "keyword": "免费 Clash 订阅"
+  },
+  {
+    "question": "免费订阅的配置文件有什么需要注意的？",
+    "answer": "配置里的规则、DNS、hosts 与规则提供者都能控制流量走向。导入前建议打开文件，确认没有指向陌生地址的规则或外部引用。",
+    "url": "/guides/free-subscription-risks/",
+    "pageTitle": "免费 Clash 订阅的风险有哪些",
+    "type": "tutorial",
+    "keyword": "免费 Clash 订阅"
+  },
+  {
+    "question": "iOS 上哪个客户端可以直接用 Clash 订阅？",
+    "answer": "Stash 与 Shadowrocket 的订阅格式里都列出了 Clash YAML。Stash 以 Clash 风格配置为核心，Shadowrocket 更偏通用型，高级字段的识别程度以实际导入结果为准。",
+    "url": "/guides/ios-proxy-client-selection/",
+    "pageTitle": "iOS 代理客户端怎么选",
+    "type": "tutorial",
+    "keyword": "iOS Clash 客户端"
+  },
+  {
+    "question": "Quantumult X 能导入 Clash 配置吗？",
+    "answer": "不能直接导入。资料说明它使用自有的 QX 配置格式，与 Clash YAML 不通用，需要先转换。",
+    "url": "/guides/ios-proxy-client-selection/",
+    "pageTitle": "iOS 代理客户端怎么选",
+    "type": "tutorial",
+    "keyword": "iOS Clash 客户端"
+  },
+  {
+    "question": "iOS 客户端要在哪里买？",
+    "answer": "Shadowrocket、Stash、Quantumult X 以 App Store 分发，Surge 的 iOS 版走 App Store、Mac 版从官网获取。价格以所在地区商店与官网为准，本站不提供共享账号。",
+    "url": "/guides/ios-proxy-client-selection/",
+    "pageTitle": "iOS 代理客户端怎么选",
+    "type": "tutorial",
+    "keyword": "iOS Clash 客户端"
+  },
+  {
+    "question": "Linux 服务器没有桌面，怎么用 Clash 订阅？",
+    "answer": "可以用 v2rayA 的 Web 控制界面，在浏览器里配置订阅与代理；也可以使用 sing-box 官方客户端按原生配置运行。两者都要注意面板与配置文件里的凭据安全。",
+    "url": "/guides/linux-client-install/",
+    "pageTitle": "Linux 客户端安装方式对比",
+    "type": "tutorial",
+    "keyword": "Linux Clash 客户端"
+  },
+  {
+    "question": "DEB 包和 AppImage 该选哪个？",
+    "answer": "DEB 或 RPM 交给系统包管理器，依赖与卸载更规范；AppImage 不依赖发行版仓库，适合不想改动系统的场景。具体提供的格式以项目 Releases 为准。",
+    "url": "/guides/linux-client-install/",
+    "pageTitle": "Linux 客户端安装方式对比",
+    "type": "tutorial",
+    "keyword": "Linux Clash 客户端"
+  },
+  {
+    "question": "Linux 上 TUN 模式为什么起不来？",
+    "answer": "TUN 需要创建虚拟网卡，通常要求 root 或相应网络权限。权限不足、内核模块缺失或被安全策略限制时，TUN 会启动失败。",
+    "url": "/guides/linux-client-install/",
+    "pageTitle": "Linux 客户端安装方式对比",
+    "type": "tutorial",
+    "keyword": "Linux Clash 客户端"
+  },
+  {
+    "question": "Apple Silicon 的 Mac 可以装 Intel 版本吗？",
+    "answer": "能装，但代理客户端涉及网络扩展与系统服务，转译运行可能带来兼容问题。优先选与系统架构一致的 arm64 安装包。",
+    "url": "/guides/macos-client-install/",
+    "pageTitle": "macOS 客户端安装与架构选择",
+    "type": "tutorial",
+    "keyword": "macOS Clash 客户端"
+  },
+  {
+    "question": "macOS 提示无法验证开发者怎么办？",
+    "answer": "先确认安装包来自项目 Releases 或官网，再在系统设置的隐私与安全性里放行本次打开，不要整体关闭系统安全检查。",
+    "url": "/guides/macos-client-install/",
+    "pageTitle": "macOS 客户端安装与架构选择",
+    "type": "tutorial",
+    "keyword": "macOS Clash 客户端"
+  },
+  {
+    "question": "macOS 上装完客户端还需要额外授权吗？",
+    "answer": "系统代理需要修改网络设置，开启 TUN 通常还要安装辅助服务或系统扩展。具体提示以客户端实际弹窗为准。",
+    "url": "/guides/macos-client-install/",
+    "pageTitle": "macOS 客户端安装与架构选择",
+    "type": "tutorial",
+    "keyword": "macOS Clash 客户端"
+  },
+  {
+    "question": "订阅链接泄露了会有什么后果？",
+    "answer": "最直接的是流量被别人消耗、设备数被占、自己被挤下线。服务商检测到并发异常时还可能限流或直接重置订阅地址，导致所有设备同时失效。",
+    "url": "/guides/manage-subscription-credentials/",
+    "pageTitle": "订阅凭据的安全管理",
+    "type": "tutorial",
+    "keyword": "订阅链接安全"
+  },
+  {
+    "question": "把订阅链接发给别人帮我看一下，有问题吗？",
+    "answer": "有风险。对方能直接使用你的订阅，也能看到你的节点全貌。需要别人帮排查时，发截图并打码，或者只描述现象，不要发完整链接。",
+    "url": "/guides/manage-subscription-credentials/",
+    "pageTitle": "订阅凭据的安全管理",
+    "type": "tutorial",
+    "keyword": "订阅链接安全"
+  },
+  {
+    "question": "订阅地址多久需要轮换一次？",
+    "answer": "没有统一标准。可以在更换设备、修改密码、怀疑泄露时主动重置。日常使用中没有异常的话，不必频繁轮换，频繁重置反而增加更新成本。",
+    "url": "/guides/manage-subscription-credentials/",
+    "pageTitle": "订阅凭据的安全管理",
+    "type": "tutorial",
+    "keyword": "订阅链接安全"
+  },
+  {
+    "question": "Mihomo Party 现在还值得用吗？",
+    "answer": "判断依据是项目最近的发布与提交活跃度，而不是界面能不能打开。资料明确要求单独关注它的维护状态，未经核实不宜把它当作持续更新的首选客户端。",
+    "url": "/guides/mihomo-party-status/",
+    "pageTitle": "Mihomo Party 维护状态与迁移思路",
+    "type": "tutorial",
+    "keyword": "Mihomo Party"
+  },
+  {
+    "question": "Mihomo Party 的订阅可以迁移到别的客户端吗？",
+    "answer": "可以。订阅地址是机场发放的，与客户端无关，把同一地址导入其它 Mihomo 系客户端就能继续使用，需要重建的是本地改过的规则与策略组。",
+    "url": "/guides/mihomo-party-status/",
+    "pageTitle": "Mihomo Party 维护状态与迁移思路",
+    "type": "tutorial",
+    "keyword": "Mihomo Party"
+  },
+  {
+    "question": "迁移客户端要注意什么？",
+    "answer": "先关闭旧客户端再启动新客户端，避免系统代理与端口冲突；迁移后核对节点、策略组与规则集，确认无误再卸载旧客户端。",
+    "url": "/guides/mihomo-party-status/",
+    "pageTitle": "Mihomo Party 维护状态与迁移思路",
+    "type": "tutorial",
+    "keyword": "Mihomo Party"
+  },
+  {
+    "question": "一条订阅能同时装在几台设备上？",
+    "answer": "取决于套餐条款。资料里常见「不限设备」的写法，但实际执行可能受同时在线 IP 数、并发连接数或订阅拉取频率限制，条款没写细时按未知处理。",
+    "url": "/guides/multi-device-subscription/",
+    "pageTitle": "多设备订阅怎么管理",
+    "type": "tutorial",
+    "keyword": "多设备机场订阅"
+  },
+  {
+    "question": "多台设备用同一条订阅，流量会重复计算吗？",
+    "answer": "不会重复，所有设备共用同一份额度。所以设备越多，每个人能用的流量越少，同时在线还会争抢带宽。",
+    "url": "/guides/multi-device-subscription/",
+    "pageTitle": "多设备订阅怎么管理",
+    "type": "tutorial",
+    "keyword": "多设备机场订阅"
+  },
+  {
+    "question": "家里设备多，用什么方案最省事？",
+    "answer": "在 OpenWrt 路由器上做透明代理，终端不用装客户端。代价是路由器性能、固件兼容性与单点故障都需要提前考虑。",
+    "url": "/guides/multi-device-subscription/",
+    "pageTitle": "多设备订阅怎么管理",
+    "type": "tutorial",
+    "keyword": "多设备机场订阅"
+  },
+  {
+    "question": "OpenWrt 装透明代理插件后没有流量，先查什么？",
+    "answer": "先确认对应内核包已经安装并且插件在运行，再看防火墙规则与 DNS 设置有没有接上。内核缺失时插件会启动失败或秒退，日志里能看到报错。",
+    "url": "/guides/openwrt-transparent-proxy/",
+    "pageTitle": "OpenWrt 透明代理配置要点",
+    "type": "tutorial",
+    "keyword": "OpenWrt 透明代理"
+  },
+  {
+    "question": "Nikki 对 OpenWrt 版本有要求吗？",
+    "answer": "资料明确记载它要求 OpenWrt 24.10 及以上版本，旧版本固件无法直接安装。其余插件的版本要求以项目说明为准。",
+    "url": "/guides/openwrt-transparent-proxy/",
+    "pageTitle": "OpenWrt 透明代理配置要点",
+    "type": "tutorial",
+    "keyword": "OpenWrt 透明代理"
+  },
+  {
+    "question": "主路由和旁路由做透明代理有什么区别？",
+    "answer": "主路由影响全部设备，出问题整网断网；旁路由只影响网关或 DNS 指向它的设备，可以随时回退。建议先在旁路由验证。",
+    "url": "/guides/openwrt-transparent-proxy/",
+    "pageTitle": "OpenWrt 透明代理配置要点",
+    "type": "tutorial",
+    "keyword": "OpenWrt 透明代理"
+  },
+  {
+    "question": "专属客户端的机场，Clash 一定用不了吗？",
+    "answer": "多数情况下用不了。专属客户端以账号登录下发节点，不提供可导入第三方客户端的订阅地址，实际是否交付订阅要以服务商说明为准。",
+    "url": "/guides/proprietary-vs-third-party/",
+    "pageTitle": "专属客户端与第三方订阅的区别",
+    "type": "tutorial",
+    "keyword": "专属客户端"
+  },
+  {
+    "question": "第三方订阅和专属客户端哪个更好？",
+    "answer": "没有绝对答案。已经在用 Clash 且配置成熟的人适合第三方订阅，只求省事、不打算折腾客户端的人可以接受专属客户端，代价是被绑定。",
+    "url": "/guides/proprietary-vs-third-party/",
+    "pageTitle": "专属客户端与第三方订阅的区别",
+    "type": "tutorial",
+    "keyword": "专属客户端"
+  },
+  {
+    "question": "换机场时原来的规则能带走吗？",
+    "answer": "自己维护的规则、覆写和 DNS 设置通常能保留，保存在服务商客户端或与账号绑定的部分带不走。换之前先把可迁移的内容备份出来。",
+    "url": "/guides/proprietary-vs-third-party/",
+    "pageTitle": "专属客户端与第三方订阅的区别",
+    "type": "tutorial",
+    "keyword": "专属客户端"
+  },
+  {
+    "question": "Shadowrocket 能直接导入 Clash YAML 订阅吗？",
+    "answer": "可以导入。但 Clash 配置里的策略组、规则集等高级字段不一定被完整识别，导入后需要核对节点数量与规则表现。",
+    "url": "/guides/shadowrocket-subscription/",
+    "pageTitle": "Shadowrocket 导入 Clash 订阅教程",
+    "type": "tutorial",
+    "keyword": "Shadowrocket 导入订阅"
+  },
+  {
+    "question": "Shadowrocket 在哪里下载？",
+    "answer": "它只通过 App Store 分发，没有独立的官方下载网站。本站不提供共享账号、企业签名或第三方安装包。",
+    "url": "/guides/shadowrocket-subscription/",
+    "pageTitle": "Shadowrocket 导入 Clash 订阅教程",
+    "type": "tutorial",
+    "keyword": "Shadowrocket 导入订阅"
+  },
+  {
+    "question": "导入订阅后节点显示为空怎么办？",
+    "answer": "先确认订阅地址在浏览器里能返回内容，再确认机场给的是 Base64 还是 Clash 格式。地址正常但节点为空，通常是格式不匹配。",
+    "url": "/guides/shadowrocket-subscription/",
+    "pageTitle": "Shadowrocket 导入 Clash 订阅教程",
+    "type": "tutorial",
+    "keyword": "Shadowrocket 导入订阅"
+  },
+  {
+    "question": "Clash 订阅链接是 YAML 文件吗？",
+    "answer": "不一定。链接只是地址，返回内容可能是完整 Clash YAML 配置，也可能是 Base64 编码的节点列表，或者一行行的节点链接。",
+    "url": "/guides/subscription-format-basics/",
+    "pageTitle": "Clash 订阅链接是什么格式",
+    "type": "tutorial",
+    "keyword": "Clash 订阅链接格式"
+  },
+  {
+    "question": "同一条订阅能同时导入 v2rayN 和 Clash Verge Rev 吗？",
+    "answer": "取决于服务商下发的形态。只返回 Clash YAML 的订阅无法被 v2rayN 直接读取；只返回 Base64 节点列表的订阅，Clash 客户端需要先自行转换成配置。",
+    "url": "/guides/subscription-format-basics/",
+    "pageTitle": "Clash 订阅链接是什么格式",
+    "type": "tutorial",
+    "keyword": "Clash 订阅链接格式"
+  },
+  {
+    "question": "怎么快速判断一条订阅属于哪种形态？",
+    "answer": "复制链接在浏览器里打开看返回内容。出现 proxies、proxy-groups 这类配置键的是 Clash YAML，只有一段无意义字符的是 Base64，以 vless:// 等协议头开头的是节点链接。",
+    "url": "/guides/subscription-format-basics/",
+    "pageTitle": "Clash 订阅链接是什么格式",
+    "type": "tutorial",
+    "keyword": "Clash 订阅链接格式"
+  },
+  {
+    "question": "订阅链接打不开就是机场跑了吗？",
+    "answer": "不能这样判断。链接打不开更常见的原因是到期、流量耗尽、域名变更或本地网络拦截。先登录后台看账号状态，再下结论。",
+    "url": "/guides/subscription-link-failure/",
+    "pageTitle": "订阅链接失效的原因与处理",
+    "type": "tutorial",
+    "keyword": "Clash 订阅失效"
+  },
+  {
+    "question": "订阅更新成功但节点全部超时，是订阅链接的问题吗？",
+    "answer": "多数情况下不是。订阅已经成功拉取，说明链接可用，问题在节点、规则或本地网络。这时应该去查节点连通性，而不是反复重置订阅。",
+    "url": "/guides/subscription-link-failure/",
+    "pageTitle": "订阅链接失效的原因与处理",
+    "type": "tutorial",
+    "keyword": "Clash 订阅失效"
+  },
+  {
+    "question": "换了订阅地址以后旧链接还能用吗？",
+    "answer": "以服务商实际行为为准。有的服务商会保留旧地址一段时间，有的会立即失效。重置后应当把所有设备都更新到新地址。",
+    "url": "/guides/subscription-link-failure/",
+    "pageTitle": "订阅链接失效的原因与处理",
+    "type": "tutorial",
+    "keyword": "Clash 订阅失效"
+  },
+  {
+    "question": "带宽和延迟哪个更重要？",
+    "answer": "取决于用途。网页、聊天、游戏更在意延迟与稳定性，大文件下载、视频更在意带宽。两者不是同一维度的指标，不能用其中一个替代另一个。",
+    "url": "/knowledge/bandwidth-and-latency/",
+    "pageTitle": "机场带宽延迟：两个指标分别意味着什么",
+    "type": "knowledge",
+    "keyword": "机场带宽延迟"
+  },
+  {
+    "question": "机场标注的带宽是每人独享的吗？",
+    "answer": "通常不是。标注值多为线路容量或单节点上限，实际带宽由同时在线用户共享。资料未明确说明独享时，应按共享理解。",
+    "url": "/knowledge/bandwidth-and-latency/",
+    "pageTitle": "机场带宽延迟：两个指标分别意味着什么",
+    "type": "knowledge",
+    "keyword": "机场带宽延迟"
+  },
+  {
+    "question": "为什么延迟很低但下载很慢？",
+    "answer": "延迟低只说明往返快，下载速度还受带宽上限、丢包、服务端限速和落地质量影响。两者可以同时出现，互不矛盾。",
+    "url": "/knowledge/bandwidth-and-latency/",
+    "pageTitle": "机场带宽延迟：两个指标分别意味着什么",
+    "type": "knowledge",
+    "keyword": "机场带宽延迟"
+  },
+  {
+    "question": "测速表里的数值能直接横向比较吗？",
+    "answer": "不能直接比。测试时间、条件、工具、设备都不一定相同。本站测速资料为用户提供的文字记录，状态 reported 与 unverified，不构成排名依据。",
+    "url": "/knowledge/bandwidth-and-latency/",
+    "pageTitle": "机场带宽延迟：两个指标分别意味着什么",
+    "type": "knowledge",
+    "keyword": "机场带宽延迟"
+  },
+  {
+    "question": "开了代理之后，域名是在本地还是远端解析？",
+    "answer": "取决于客户端配置。可能由本地系统解析、由客户端内核按 DNS 配置解析，也可能把域名交给远端节点解析，三种方式的分流准确性和泄漏风险不同。",
+    "url": "/knowledge/dns-in-proxy/",
+    "pageTitle": "代理 DNS 是怎么解析的",
+    "type": "knowledge",
+    "keyword": "代理 DNS"
+  },
+  {
+    "question": "fake-ip 模式有什么副作用？",
+    "answer": "客户端返回虚拟 IP 代替真实解析结果，部分不识别该机制的程序会连不上，ping 结果也不代表真实延迟。网络诊断类工具受影响最明显。",
+    "url": "/knowledge/dns-in-proxy/",
+    "pageTitle": "代理 DNS 是怎么解析的",
+    "type": "knowledge",
+    "keyword": "代理 DNS"
+  },
+  {
+    "question": "怎么判断有没有 DNS 泄漏？",
+    "answer": "看解析请求最终发往哪个服务器。可以用客户端日志观察解析过程，或在开启代理后访问 DNS 检测页面，确认解析服务器归属与代理出口是否一致。",
+    "url": "/knowledge/dns-in-proxy/",
+    "pageTitle": "代理 DNS 是怎么解析的",
+    "type": "knowledge",
+    "keyword": "代理 DNS"
+  },
+  {
+    "question": "nameserver 和 fallback 有什么区别？",
+    "answer": "nameserver 是默认解析服务器，fallback 用于在结果疑似被污染时补充解析。前者决定常态，后者是补救手段，配置顺序与过滤规则会影响最终结果。",
+    "url": "/knowledge/dns-in-proxy/",
+    "pageTitle": "代理 DNS 是怎么解析的",
+    "type": "knowledge",
+    "keyword": "代理 DNS"
+  },
+  {
+    "question": "Hysteria 2 为什么在高丢包网络下表现更好？",
+    "answer": "它基于 QUIC 和 UDP，采用针对高丢包链路设计的拥塞控制，能在丢包频繁时维持吞吐。代价是对 UDP 的依赖更强，遇到 UDP 受限的网络反而不可用。",
+    "url": "/knowledge/hysteria2-protocol/",
+    "pageTitle": "Hysteria 2 协议是什么：用 QUIC 对抗丢包",
+    "type": "knowledge",
+    "keyword": "Hysteria 2"
+  },
+  {
+    "question": "Hysteria 2 走 TCP 还是 UDP？",
+    "answer": "走 UDP，底层是 QUIC。因此它的可用性高度依赖网络是否允许 UDP 通行，部分校园网、企业网和运营商会对 UDP 限速或阻断。",
+    "url": "/knowledge/hysteria2-protocol/",
+    "pageTitle": "Hysteria 2 协议是什么：用 QUIC 对抗丢包",
+    "type": "knowledge",
+    "keyword": "Hysteria 2"
+  },
+  {
+    "question": "为什么同一个节点在手机上能用，在电脑上连不上？",
+    "answer": "可能是客户端内核版本或协议支持不同，也可能是两条网络的 UDP 策略不同。先确认客户端是否支持该协议与参数，再判断是不是网络侧限制。",
+    "url": "/knowledge/hysteria2-protocol/",
+    "pageTitle": "Hysteria 2 协议是什么：用 QUIC 对抗丢包",
+    "type": "knowledge",
+    "keyword": "Hysteria 2"
+  },
+  {
+    "question": "客户端不支持 Hysteria 2 怎么办？",
+    "answer": "换用支持该协议的内核或客户端，或者让服务商提供其它协议的订阅。不要在客户端里强行套用不支持的字段，导入后也无法连接。",
+    "url": "/knowledge/hysteria2-protocol/",
+    "pageTitle": "Hysteria 2 协议是什么：用 QUIC 对抗丢包",
+    "type": "knowledge",
+    "keyword": "Hysteria 2"
+  },
+  {
+    "question": "IEPL 和 IPLC 哪个更快？",
+    "answer": "没有统一答案。两者都是专线技术，实际表现取决于供应商的线路质量、带宽配置和落地资源，名称本身不构成速度承诺。",
+    "url": "/knowledge/iepl-ipld-difference/",
+    "pageTitle": "IEPL 与 IPLC 专线的区别",
+    "type": "knowledge",
+    "keyword": "IEPL IPLC 区别"
+  },
+  {
+    "question": "机场标注 IEPL 就代表全程专线吗？",
+    "answer": "不一定。常见做法是跨境段使用专线，落地后仍走公网。具体覆盖哪一段，要看服务商的拓扑说明，本站按资料原文记录并标注待核实项。",
+    "url": "/knowledge/iepl-ipld-difference/",
+    "pageTitle": "IEPL 与 IPLC 专线的区别",
+    "type": "knowledge",
+    "keyword": "IEPL IPLC 区别"
+  },
+  {
+    "question": "专线一定比普通中转稳定吗？",
+    "answer": "通常拥塞更少、延迟更稳定，但并不绝对。共享带宽、落地质量、上游线路都会影响结果，专线只是其中一个条件。",
+    "url": "/knowledge/iepl-ipld-difference/",
+    "pageTitle": "IEPL 与 IPLC 专线的区别",
+    "type": "knowledge",
+    "keyword": "IEPL IPLC 区别"
+  },
+  {
+    "question": "为什么同一家机场有的套餐标 IPLC，有的标 IEPL？",
+    "answer": "不同套餐可能走不同线路，也可能是服务商对不同线路类型的表述不一致。以套餐页原文为准，本站不替服务商做推断。",
+    "url": "/knowledge/iepl-ipld-difference/",
+    "pageTitle": "IEPL 与 IPLC 专线的区别",
+    "type": "knowledge",
+    "keyword": "IEPL IPLC 区别"
+  },
+  {
+    "question": "节点地区越多越好吗？",
+    "answer": "不是。地区多意味着可用选择多，但常用地区只有几个。地区数量不能替代单条线路的质量，也没法保证每个地区都稳定。",
+    "url": "/knowledge/node-region-selection/",
+    "pageTitle": "机场节点地区怎么选",
+    "type": "knowledge",
+    "keyword": "机场节点地区"
+  },
+  {
+    "question": "香港、日本、新加坡怎么选？",
+    "answer": "看用途与本地网络到入口的路由。追求低延迟可以从邻近地区试起；需要特定内容库或 AI 服务时，再按平台对出口 IP 的要求调整。没有通用的最优地区。",
+    "url": "/knowledge/node-region-selection/",
+    "pageTitle": "机场节点地区怎么选",
+    "type": "knowledge",
+    "keyword": "机场节点地区"
+  },
+  {
+    "question": "原生 IP 和广播 IP 有什么区别？",
+    "answer": "原生 IP 通常指由当地运营商分配给本地网络的地址段，广播 IP 指别处申请后宣告到该地区的地址段。平台对两者的识别与风控策略不同，具体以平台规则为准。",
+    "url": "/knowledge/node-region-selection/",
+    "pageTitle": "机场节点地区怎么选",
+    "type": "knowledge",
+    "keyword": "机场节点地区"
+  },
+  {
+    "question": "同一地区不同节点速度为什么差很多？",
+    "answer": "地区只说明落地位置，不说明线路类型、带宽分配和同时在线人数。这些因素叠加，才会出现同地区节点表现差异明显。",
+    "url": "/knowledge/node-region-selection/",
+    "pageTitle": "机场节点地区怎么选",
+    "type": "knowledge",
+    "keyword": "机场节点地区"
+  },
+  {
+    "question": "Clash 策略组一共有几种类型？",
+    "answer": "常用的是 select、url-test、fallback、load-balance、relay 五类，分别对应手动选择、自动测速选择、故障切换、负载均衡和串行链路。",
+    "url": "/knowledge/proxy-group-types/",
+    "pageTitle": "Clash 策略组有哪些类型",
+    "type": "knowledge",
+    "keyword": "Clash 策略组类型"
+  },
+  {
+    "question": "url-test 和 fallback 有什么区别？",
+    "answer": "url-test 按测速结果选延迟最低的节点并持续切换；fallback 按列表顺序取第一个可用节点，不比较速度。前者追求快，后者追求稳。",
+    "url": "/knowledge/proxy-group-types/",
+    "pageTitle": "Clash 策略组有哪些类型",
+    "type": "knowledge",
+    "keyword": "Clash 策略组类型"
+  },
+  {
+    "question": "策略组里的节点全部超时是什么原因？",
+    "answer": "可能是节点本身不可用、测速地址被拦截、客户端无法访问测速目标，或本地网络异常。先确认手动切到某个节点能否连通，再判断是否测速环节的问题。",
+    "url": "/knowledge/proxy-group-types/",
+    "pageTitle": "Clash 策略组有哪些类型",
+    "type": "knowledge",
+    "keyword": "Clash 策略组类型"
+  },
+  {
+    "question": "策略组可以套策略组吗？",
+    "answer": "可以。规则指向外层组，外层组再引用内层组，形成两层或更多层结构。嵌套能复用配置，但层数太多会让排错变复杂。",
+    "url": "/knowledge/proxy-group-types/",
+    "pageTitle": "Clash 策略组有哪些类型",
+    "type": "knowledge",
+    "keyword": "Clash 策略组类型"
+  },
+  {
+    "question": "有 Clash 订阅链接就说明这家机场质量好吗？",
+    "answer": "不能。订阅只解决交付方式，线路类型、带宽、落地质量是另一层问题。能导入 Clash 只说明客户端兼容，不说明速度或稳定性。",
+    "url": "/knowledge/subscription-and-airport/",
+    "pageTitle": "Clash 订阅与机场是什么关系",
+    "type": "knowledge",
+    "keyword": "Clash 订阅与机场"
+  },
+  {
+    "question": "机场只提供专属客户端，还能配合 Clash 使用吗？",
+    "answer": "通常不能。专属客户端走账号登录和私有协议，拿不到可供 Clash 使用的订阅地址，除非服务商另外提供第三方订阅。",
+    "url": "/knowledge/subscription-and-airport/",
+    "pageTitle": "Clash 订阅与机场是什么关系",
+    "type": "knowledge",
+    "keyword": "Clash 订阅与机场"
+  },
+  {
+    "question": "同一家机场的订阅和专属客户端有什么区别？",
+    "answer": "订阅让你自己选客户端并保留规则控制权，专属客户端省去配置但把选择权交给服务商，两种方式的迁移成本和退出成本不同。",
+    "url": "/knowledge/subscription-and-airport/",
+    "pageTitle": "Clash 订阅与机场是什么关系",
+    "type": "knowledge",
+    "keyword": "Clash 订阅与机场"
+  },
+  {
+    "question": "订阅转换会泄露哪些信息？",
+    "answer": "转换服务能看到完整的订阅地址，也就是你的账号凭据，还能看到订阅里的节点参数与出口信息。部分服务会记录请求日志，留存时间不明。",
+    "url": "/knowledge/subscription-conversion-risks/",
+    "pageTitle": "订阅转换的风险",
+    "type": "knowledge",
+    "keyword": "订阅转换"
+  },
+  {
+    "question": "有没有办法不把订阅交给第三方？",
+    "answer": "有。可以在本地运行转换工具，或使用支持直接导入的服务商订阅。本地转换需要自己维护环境，但凭据不出本机。",
+    "url": "/knowledge/subscription-conversion-risks/",
+    "pageTitle": "订阅转换的风险",
+    "type": "knowledge",
+    "keyword": "订阅转换"
+  },
+  {
+    "question": "转换后的配置怎么检查有没有被改动？",
+    "answer": "对比节点数量与名称、检查策略组和规则是否被替换、确认 DNS 设置未被改写，并留意出现陌生节点或推广域名。",
+    "url": "/knowledge/subscription-conversion-risks/",
+    "pageTitle": "订阅转换的风险",
+    "type": "knowledge",
+    "keyword": "订阅转换"
+  },
+  {
+    "question": "用开源的转换工具就一定安全吗？",
+    "answer": "开源降低了后门风险，但不等于没有风险。部署方式、运行环境、日志与访问权限同样决定安全程度，在线公开实例尤其要谨慎。",
+    "url": "/knowledge/subscription-conversion-risks/",
+    "pageTitle": "订阅转换的风险",
+    "type": "knowledge",
+    "keyword": "订阅转换"
+  },
+  {
+    "question": "怎么一眼判断手里的订阅是 YAML 还是 Base64？",
+    "answer": "看开头。以 --- 或 proxies: 开头、带缩进结构的通常是 Clash YAML；一长串没有空格和换行的字母数字通常是 Base64，解码后会出现多行节点链接。",
+    "url": "/knowledge/subscription-formats-compare/",
+    "pageTitle": "Clash 订阅格式：YAML、Base64 与节点链接的区别",
+    "type": "knowledge",
+    "keyword": "Clash YAML 与 Base64 区别"
+  },
+  {
+    "question": "Base64 订阅能直接导入 Clash 客户端吗？",
+    "answer": "部分客户端可以，它会自动识别并转换，但转换出来的策略组和规则由客户端模板决定，不是订阅本身携带的。",
+    "url": "/knowledge/subscription-formats-compare/",
+    "pageTitle": "Clash 订阅格式：YAML、Base64 与节点链接的区别",
+    "type": "knowledge",
+    "keyword": "Clash YAML 与 Base64 区别"
+  },
+  {
+    "question": "把节点链接拼成 Clash 配置，需要注意什么？",
+    "answer": "节点只是配置的一部分，还需要补策略组、规则和 DNS，否则容易退回全局代理。拼接后先确认规则顺序和兜底策略。",
+    "url": "/knowledge/subscription-formats-compare/",
+    "pageTitle": "Clash 订阅格式：YAML、Base64 与节点链接的区别",
+    "type": "knowledge",
+    "keyword": "Clash YAML 与 Base64 区别"
+  },
+  {
+    "question": "为什么转换后节点还在，规则却变了？",
+    "answer": "转换过程通常只保留节点，规则由转换方用默认模板重建。原始订阅里的规则、策略组和 DNS 设置不会原样保留。",
+    "url": "/knowledge/subscription-formats-compare/",
+    "pageTitle": "Clash 订阅格式：YAML、Base64 与节点链接的区别",
+    "type": "knowledge",
+    "keyword": "Clash YAML 与 Base64 区别"
+  },
+  {
+    "question": "Trojan 和普通 HTTPS 网站有什么区别？",
+    "answer": "表面上都走 TLS 和 443 端口。区别在于 TLS 之后的内容，Trojan 用密码验证代理身份，验证失败时通常断开或回落到普通站点，而 HTTPS 服务器返回网页内容。",
+    "url": "/knowledge/trojan-protocol/",
+    "pageTitle": "Trojan 协议是什么：把代理藏进 TLS 流量",
+    "type": "knowledge",
+    "keyword": "Trojan 协议"
+  },
+  {
+    "question": "Trojan 一定要有自己的域名和证书吗？",
+    "answer": "主流部署方式需要域名和有效证书，这样握手才像正常网站。用自签证书也能连，但客户端必须跳过证书校验，安全性和伪装效果都会下降。",
+    "url": "/knowledge/trojan-protocol/",
+    "pageTitle": "Trojan 协议是什么：把代理藏进 TLS 流量",
+    "type": "knowledge",
+    "keyword": "Trojan 协议"
+  },
+  {
+    "question": "Trojan 节点连不上，先查什么？",
+    "answer": "先核对密码、SNI、端口是否与服务端一致，再确认证书是否过期或域名不匹配。这几项都正常时，才去怀疑线路与网络封锁。",
+    "url": "/knowledge/trojan-protocol/",
+    "pageTitle": "Trojan 协议是什么：把代理藏进 TLS 流量",
+    "type": "knowledge",
+    "keyword": "Trojan 协议"
+  },
+  {
+    "question": "Trojan 和 VLESS 应该选哪个？",
+    "answer": "客户端较老、只支持基础 TLS 时 Trojan 兼容面更广；需要 REALITY 这类较新伪装方案时选 VLESS 更合适。两者都依赖 TLS，差别在认证方式与部署条件。",
+    "url": "/knowledge/trojan-protocol/",
+    "pageTitle": "Trojan 协议是什么：把代理藏进 TLS 流量",
+    "type": "knowledge",
+    "keyword": "Trojan 协议"
+  },
+  {
+    "question": "TUN 模式和系统代理有什么区别？",
+    "answer": "系统代理只对读取系统代理设置的程序生效；TUN 模式创建虚拟网卡，从网络层接管流量，覆盖范围更大，也能处理 UDP。",
+    "url": "/knowledge/tun-mode-explained/",
+    "pageTitle": "TUN 模式是什么、怎么工作",
+    "type": "knowledge",
+    "keyword": "TUN 模式"
+  },
+  {
+    "question": "开 TUN 模式会不会让网速变慢？",
+    "answer": "会多一层用户态转发和加密开销，但通常不是主要瓶颈。真正影响速度的是线路与节点，TUN 本身的影响相对有限。",
+    "url": "/knowledge/tun-mode-explained/",
+    "pageTitle": "TUN 模式是什么、怎么工作",
+    "type": "knowledge",
+    "keyword": "TUN 模式"
+  },
+  {
+    "question": "开了 TUN，为什么还有程序不走代理？",
+    "answer": "常见原因是程序绕过了虚拟网卡、规则命中了直连，或者 TUN 的路由与 DNS 配置不完整。需要按规则、路由、DNS 三层分别检查。",
+    "url": "/knowledge/tun-mode-explained/",
+    "pageTitle": "TUN 模式是什么、怎么工作",
+    "type": "knowledge",
+    "keyword": "TUN 模式"
+  },
+  {
+    "question": "TUN 模式需要管理员权限吗？",
+    "answer": "通常需要。创建虚拟网卡、修改路由表属于系统级操作，权限不足时客户端会提示开启失败或直接退出。",
+    "url": "/knowledge/tun-mode-explained/",
+    "pageTitle": "TUN 模式是什么、怎么工作",
+    "type": "knowledge",
+    "keyword": "TUN 模式"
+  },
+  {
+    "question": "VLESS 本身是加密协议吗？",
+    "answer": "不是。VLESS 的设计不含内置加密，它把加密和伪装交给外层传输层，常见组合是 TCP 加 TLS，或 TCP 加 REALITY。没有传输层保护时，内容可以被观察。",
+    "url": "/knowledge/vless-protocol/",
+    "pageTitle": "VLESS 协议是什么：轻量外壳与传输层组合",
+    "type": "knowledge",
+    "keyword": "VLESS 协议"
+  },
+  {
+    "question": "VLESS 和 VMess 的主要区别是什么？",
+    "answer": "VMess 自带加密与时间校验，参数更复杂；VLESS 去掉这些内置机制，只保留轻量认证，把安全交给 TLS，因此结构更简单，但依赖传输层配置正确。",
+    "url": "/knowledge/vless-protocol/",
+    "pageTitle": "VLESS 协议是什么：轻量外壳与传输层组合",
+    "type": "knowledge",
+    "keyword": "VLESS 协议"
+  },
+  {
+    "question": "REALITY 是什么，和普通 TLS 有什么区别？",
+    "answer": "REALITY 是一种传输层方案，借用真实站点的 TLS 握手，服务端不需要自己维护域名证书，客户端通过公钥和 short id 验证身份。它与普通 TLS 都能被 VLESS 使用，配置字段不同。",
+    "url": "/knowledge/vless-protocol/",
+    "pageTitle": "VLESS 协议是什么：轻量外壳与传输层组合",
+    "type": "knowledge",
+    "keyword": "VLESS 协议"
+  },
+  {
+    "question": "导入 VLESS 节点后连不上，常见原因有哪些？",
+    "answer": "常见原因是 flow、传输网络、TLS 或 REALITY 字段与服务器不一致，或客户端内核不支持对应组合。先用服务商给出的参数逐项核对，再怀疑线路。",
+    "url": "/knowledge/vless-protocol/",
+    "pageTitle": "VLESS 协议是什么：轻量外壳与传输层组合",
+    "type": "knowledge",
+    "keyword": "VLESS 协议"
+  },
+  {
+    "question": "Clash 订阅地址和单个节点链接有什么区别？",
+    "answer": "订阅地址返回的是一整份配置，包含多个节点、策略组和规则；单节点链接只描述一台服务器，导入后没有分流结构，需要客户端自己补规则。",
+    "url": "/knowledge/what-is-clash-subscription/",
+    "pageTitle": "Clash 订阅是什么：一条 URL 如何变成完整配置",
+    "type": "knowledge",
+    "keyword": "Clash 订阅是什么"
+  },
+  {
+    "question": "订阅需要多久更新一次？",
+    "answer": "没有统一标准。服务商换节点后需要重新拉取才能看到变化，按天更新是常见做法，间隔太短可能被服务端判为异常请求。",
+    "url": "/knowledge/what-is-clash-subscription/",
+    "pageTitle": "Clash 订阅是什么：一条 URL 如何变成完整配置",
+    "type": "knowledge",
+    "keyword": "Clash 订阅是什么"
+  },
+  {
+    "question": "同一个订阅能同时用在多个客户端吗？",
+    "answer": "技术上可以，订阅地址不绑定客户端。但多设备同时在线可能触发服务商的并发限制，实际能否多端使用取决于套餐条款。",
+    "url": "/knowledge/what-is-clash-subscription/",
+    "pageTitle": "Clash 订阅是什么：一条 URL 如何变成完整配置",
+    "type": "knowledge",
+    "keyword": "Clash 订阅是什么"
+  },
+  {
+    "question": "订阅面板看不到流量信息，是不是订阅有问题？",
+    "answer": "不一定。流量与到期信息来自服务端写入的响应头，服务商不提供就没有显示，需要到服务商自己的用户面板确认。",
+    "url": "/knowledge/what-is-clash-subscription/",
+    "pageTitle": "Clash 订阅是什么：一条 URL 如何变成完整配置",
+    "type": "knowledge",
+    "keyword": "Clash 订阅是什么"
+  },
+  {
+    "question": "Clash 和 Clash Verge Rev 是一回事吗？",
+    "answer": "不是。Clash 指按规则分流的代理方案与配置格式，Clash Verge Rev 是社区维护的图形界面客户端，使用 Mihomo 内核，与 Clash 原项目没有隶属关系，本站也不是它的官方网站。",
+    "url": "/knowledge/what-is-clash/",
+    "pageTitle": "Clash 是什么：从规则代理到订阅生态",
+    "type": "knowledge",
+    "keyword": "Clash 是什么"
+  },
+  {
+    "question": "只用订阅、不自己写配置文件，算不算在用 Clash？",
+    "answer": "算。订阅拉取下来的仍然是 Clash 配置，只是节点、策略组和规则由服务商生成，你省掉了手写 YAML 这一步。",
+    "url": "/knowledge/what-is-clash/",
+    "pageTitle": "Clash 是什么：从规则代理到订阅生态",
+    "type": "knowledge",
+    "keyword": "Clash 是什么"
+  },
+  {
+    "question": "Clash 能接管所有程序的流量吗？",
+    "answer": "取决于接管方式。系统代理只对遵循系统代理设置的程序生效，需要覆盖全部流量时通常要启用 TUN 模式。",
+    "url": "/knowledge/what-is-clash/",
+    "pageTitle": "Clash 是什么：从规则代理到订阅生态",
+    "type": "knowledge",
+    "keyword": "Clash 是什么"
+  },
+  {
+    "question": "看到官网打不开，是不是就代表跑路了？",
+    "answer": "不能这样判断。域名迁移、维护、网络问题都会导致官网暂时无法访问。需要结合公告渠道、订阅地址是否仍可用、客服是否仍有回应等信息综合看。",
+    "url": "/diagnostics/airport-risk-signals/",
+    "pageTitle": "机场跑路征兆怎么识别：可观察的信号与判断边界",
+    "type": "diagnostic",
+    "keyword": "机场跑路征兆"
+  },
+  {
+    "question": "怎么降低服务突然中断带来的损失？",
+    "answer": "控制预付周期与金额，保留订单与付款记录，不要把长期使用完全依赖单一服务。订阅凭据与配置做好备份，但备份只能应急，不能替代服务本身。",
+    "url": "/diagnostics/airport-risk-signals/",
+    "pageTitle": "机场跑路征兆怎么识别：可观察的信号与判断边界",
+    "type": "diagnostic",
+    "keyword": "机场跑路征兆"
+  },
+  {
+    "question": "用户群里的负面反馈可信吗？",
+    "answer": "它是有用的线索，但不能直接当证据。同类问题可能来自线路波动、维护或大范围网络故障。看反馈时关注是否有多人、多地区、多客户端同时出现。",
+    "url": "/diagnostics/airport-risk-signals/",
+    "pageTitle": "机场跑路征兆怎么识别：可观察的信号与判断边界",
+    "type": "diagnostic",
+    "keyword": "机场跑路征兆"
+  },
+  {
+    "question": "客户端双击没反应，重装能解决吗？",
+    "answer": "重装能解决安装不完整、组件被删除的情况，但如果原因是端口占用或配置损坏，重装后仍然会复现。先看进程和日志，再决定是否重装。",
+    "url": "/diagnostics/client-cannot-start/",
+    "pageTitle": "Clash 客户端打不开怎么排查：闪退、端口占用与权限问题",
+    "type": "diagnostic",
+    "keyword": "Clash 客户端打不开"
+  },
+  {
+    "question": "提示端口被占用，是不是必须改端口？",
+    "answer": "不一定。先确认占用端口的程序是什么，能结束就结束；如果占用方是必须常驻的服务，再改客户端端口，并同步检查系统代理设置是否仍指向旧端口。",
+    "url": "/diagnostics/client-cannot-start/",
+    "pageTitle": "Clash 客户端打不开怎么排查：闪退、端口占用与权限问题",
+    "type": "diagnostic",
+    "keyword": "Clash 客户端打不开"
+  },
+  {
+    "question": "重置配置会不会丢订阅？",
+    "answer": "会。重置前先备份配置目录，记下订阅地址并在安全位置保存。恢复时按订阅为单位逐条添加，比一次性还原整个目录更容易定位问题。",
+    "url": "/diagnostics/client-cannot-start/",
+    "pageTitle": "Clash 客户端打不开怎么排查：闪退、端口占用与权限问题",
+    "type": "diagnostic",
+    "keyword": "Clash 客户端打不开"
+  },
+  {
+    "question": "配置解析失败是订阅损坏了吗？",
+    "answer": "不一定。先看客户端拿到的是不是完整 YAML：如果返回的是 Base64 通用订阅或 HTML 页面，解析必然失败。内容确实是 YAML 时，再查缩进、重复键和内核不支持的字段。",
+    "url": "/diagnostics/config-parse-error/",
+    "pageTitle": "Clash 配置解析失败怎么处理：YAML 语法与字段错误的定位方法",
+    "type": "diagnostic",
+    "keyword": "Clash 配置解析失败"
+  },
+  {
+    "question": "为什么同一个配置在别的客户端能用，在这里报错？",
+    "answer": "不同客户端使用的内核与字段校验策略不同，对扩展字段、字段类型的容忍度也不一样。以客户端与内核文档列出的字段为准，比反复改配置更有效。",
+    "url": "/diagnostics/config-parse-error/",
+    "pageTitle": "Clash 配置解析失败怎么处理：YAML 语法与字段错误的定位方法",
+    "type": "diagnostic",
+    "keyword": "Clash 配置解析失败"
+  },
+  {
+    "question": "删掉报错字段就能修好吗？",
+    "answer": "不一定。字段删除后可能让配置能启动，但分流、DNS 或代理组会静默失效。先确认字段属于哪个内核版本、作用是什么，再决定删除还是替换。",
+    "url": "/diagnostics/config-parse-error/",
+    "pageTitle": "Clash 配置解析失败怎么处理：YAML 语法与字段错误的定位方法",
+    "type": "diagnostic",
+    "keyword": "Clash 配置解析失败"
+  },
+  {
+    "question": "能打开 IP 地址但打不开域名，一定是 DNS 问题吗？",
+    "answer": "这是最典型的 DNS 特征，但仍要确认。先用命令查询域名解析结果，再把结果与客户端日志里的解析记录对照，才能排除分流规则和代理链路的影响。",
+    "url": "/diagnostics/dns-resolution-failed/",
+    "pageTitle": "代理 DNS 解析失败怎么办：能连通却打不开网页的排查路径",
+    "type": "diagnostic",
+    "keyword": "代理 DNS 解析失败"
+  },
+  {
+    "question": "改了 DNS 服务器还是打不开，为什么？",
+    "answer": "可能查询根本没有走你设置的 DNS。TUN 模式、应用自带的加密 DNS、以及客户端的 DNS 劫持设置，都可能让查询绕开系统 DNS 配置。",
+    "url": "/diagnostics/dns-resolution-failed/",
+    "pageTitle": "代理 DNS 解析失败怎么办：能连通却打不开网页的排查路径",
+    "type": "diagnostic",
+    "keyword": "代理 DNS 解析失败"
+  },
+  {
+    "question": "刷新 DNS 缓存有用吗？",
+    "answer": "在解析结果刚变更、或者应用缓存了旧地址时有用。如果查询链路本身不通，刷新缓存不会改善，需要先解决查询能否到达 DNS 服务器。",
+    "url": "/diagnostics/dns-resolution-failed/",
+    "pageTitle": "代理 DNS 解析失败怎么办：能连通却打不开网页的排查路径",
+    "type": "diagnostic",
+    "keyword": "代理 DNS 解析失败"
+  },
+  {
+    "question": "所有节点都超时，是机场跑路了吗？",
+    "answer": "不能直接下结论。订阅拉取失败、本地网络异常、系统时间偏差、测速目标不可达，都会让全部节点显示超时。先换网络并在另一台设备上验证同一订阅，再判断是否为服务端问题。",
+    "url": "/diagnostics/node-timeout/",
+    "pageTitle": "Clash 节点超时怎么一步步定位：先看范围，再做对照",
+    "type": "diagnostic",
+    "keyword": "Clash 节点超时"
+  },
+  {
+    "question": "延迟测试有数值，但打开网页很慢，算节点超时吗？",
+    "answer": "不算。延迟只反映一次握手往返，下载速度取决于线路带宽、拥塞程度和协议特性。延迟数值正常而下载慢，属于另一类问题，排查方法不同。",
+    "url": "/diagnostics/node-timeout/",
+    "pageTitle": "Clash 节点超时怎么一步步定位：先看范围，再做对照",
+    "type": "diagnostic",
+    "keyword": "Clash 节点超时"
+  },
+  {
+    "question": "换节点能解决所有超时吗？",
+    "answer": "只能解决节点侧的问题。如果超时来自本地网络、时间偏差或订阅内容失效，换节点不会改善，反而会掩盖真正的故障点。",
+    "url": "/diagnostics/node-timeout/",
+    "pageTitle": "Clash 节点超时怎么一步步定位：先看范围，再做对照",
+    "type": "diagnostic",
+    "keyword": "Clash 节点超时"
+  },
+  {
+    "question": "机场一定可以退款吗？",
+    "answer": "没有统一规则。是否可退、按什么比例退，取决于购买时服务商页面上的条款与支付渠道的规则。本站无法代述任何商家的政策，也不承诺处理结果。",
+    "url": "/diagnostics/refund-and-support/",
+    "pageTitle": "机场退款与售后沟通怎么做：留证据、走渠道、控预期",
+    "type": "diagnostic",
+    "keyword": "机场退款"
+  },
+  {
+    "question": "沟通时需要提供订阅链接吗？",
+    "answer": "不需要，也不建议。订阅链接等同于账号凭据，泄露后可能被他人使用。需要核验时提供订单号、账号标识与报错截图即可。",
+    "url": "/diagnostics/refund-and-support/",
+    "pageTitle": "机场退款与售后沟通怎么做：留证据、走渠道、控预期",
+    "type": "diagnostic",
+    "keyword": "机场退款"
+  },
+  {
+    "question": "支付渠道的争议处理一定能拿回钱吗？",
+    "answer": "不能保证。争议处理按各平台现行规则与时限执行，结果由平台判断。保留完整证据能提高说明的清晰度，但不构成结果承诺。",
+    "url": "/diagnostics/refund-and-support/",
+    "pageTitle": "机场退款与售后沟通怎么做：留证据、走渠道、控预期",
+    "type": "diagnostic",
+    "keyword": "机场退款"
+  },
+  {
+    "question": "延迟低是不是就代表速度快？",
+    "answer": "不代表。延迟只反映一次往返的耗时，下载速度取决于线路带宽、拥塞程度、协议开销和本地设备。延迟正常而下载慢，是很常见的组合。",
+    "url": "/diagnostics/slow-speed/",
+    "pageTitle": "机场速度慢怎么判断原因：延迟正常时先查带宽与本地瓶颈",
+    "type": "diagnostic",
+    "keyword": "机场速度慢"
+  },
+  {
+    "question": "同一个机场，为什么有人快有人慢？",
+    "answer": "线路质量、所在地区、接入运营商、使用时段、设备性能都不同。同一个订阅在不同网络下表现差异很大，所以单次结果不能作为整体评价。",
+    "url": "/diagnostics/slow-speed/",
+    "pageTitle": "机场速度慢怎么判断原因：延迟正常时先查带宽与本地瓶颈",
+    "type": "diagnostic",
+    "keyword": "机场速度慢"
+  },
+  {
+    "question": "换节点之后变快，说明原节点坏了吗？",
+    "answer": "只能说明当前时段该节点的可用带宽更充足。节点负载、线路拥塞会随时间变化，需要多时段对照，才能判断是节点问题还是线路整体波动。",
+    "url": "/diagnostics/slow-speed/",
+    "pageTitle": "机场速度慢怎么判断原因：延迟正常时先查带宽与本地瓶颈",
+    "type": "diagnostic",
+    "keyword": "机场速度慢"
+  },
+  {
+    "question": "客户端提示到期，就一定是套餐到期吗？",
+    "answer": "不一定。客户端看到的是服务商接口或订阅内容返回的结果，地址失效、凭据被重置、请求被限制，都可能让客户端显示类似提示。以服务商面板的套餐状态为准。",
+    "url": "/diagnostics/subscription-expired/",
+    "pageTitle": "机场订阅到期与流量耗尽怎么确认：先分清三种提示",
+    "type": "diagnostic",
+    "keyword": "机场订阅到期"
+  },
+  {
+    "question": "流量用尽和套餐到期有什么区别？",
+    "answer": "到期是时间周期结束，流量用尽是周期内流量额度用完。前者需要续费，后者可能等到下个重置日恢复，也可能需要加购或换套餐，取决于套餐规则。",
+    "url": "/diagnostics/subscription-expired/",
+    "pageTitle": "机场订阅到期与流量耗尽怎么确认：先分清三种提示",
+    "type": "diagnostic",
+    "keyword": "机场订阅到期"
+  },
+  {
+    "question": "续费后还要做什么？",
+    "answer": "续费后通常需要在客户端重新更新订阅，让配置与套餐状态同步。如果更新后仍提示到期，先确认是不是订阅地址已经更换。",
+    "url": "/diagnostics/subscription-expired/",
+    "pageTitle": "机场订阅到期与流量耗尽怎么确认：先分清三种提示",
+    "type": "diagnostic",
+    "keyword": "机场订阅到期"
+  },
+  {
+    "question": "订阅拉取失败一定是机场的问题吗？",
+    "answer": "不一定。地址被截断、客户端下载请求被代理环路影响、系统时间偏差、DNS 解析异常，都可能产生同一类报错。先看客户端有没有拿到 HTTP 响应，再决定往哪边查。",
+    "url": "/diagnostics/subscription-fetch-failed/",
+    "pageTitle": "Clash 订阅拉取失败怎么排查：从地址到客户端的完整顺序",
+    "type": "diagnostic",
+    "keyword": "Clash 订阅拉取失败"
+  },
+  {
+    "question": "更新订阅时应该开着代理还是关掉？",
+    "answer": "不同客户端对订阅更新请求的走法并不统一，最稳的做法是两种状态各试一次，用结果差异判断问题是否出在本地代理链路。",
+    "url": "/diagnostics/subscription-fetch-failed/",
+    "pageTitle": "Clash 订阅拉取失败怎么排查：从地址到客户端的完整顺序",
+    "type": "diagnostic",
+    "keyword": "Clash 订阅拉取失败"
+  },
+  {
+    "question": "报 403 或 429 是不是订阅到期了？",
+    "answer": "不是同一件事。403 多与凭据、IP 或请求头限制有关，429 通常是请求过于频繁，都不等于套餐到期。到期与流量耗尽要看服务商面板的套餐状态。",
+    "url": "/diagnostics/subscription-fetch-failed/",
+    "pageTitle": "Clash 订阅拉取失败怎么排查：从地址到客户端的完整顺序",
+    "type": "diagnostic",
+    "keyword": "Clash 订阅拉取失败"
+  },
+  {
+    "question": "开了 TUN 是不是所有程序都会走代理？",
+    "answer": "不是。TUN 接管网络层流量，但分流规则仍然可以把部分流量设为直连，应用也可以用自己的加密 DNS 或其他代理设置绕开。TUN 生效不等于所有请求都经过代理。",
+    "url": "/diagnostics/tun-not-working/",
+    "pageTitle": "Clash TUN 不生效怎么检查：虚拟网卡、权限与分流规则",
+    "type": "diagnostic",
+    "keyword": "Clash TUN 不生效"
+  },
+  {
+    "question": "TUN 和系统代理应该同时开吗？",
+    "answer": "通常不需要。同时开启时两者的优先级和例外规则更容易互相干扰。先用其中一种方式验证，确认行为符合预期后再决定是否叠加。",
+    "url": "/diagnostics/tun-not-working/",
+    "pageTitle": "Clash TUN 不生效怎么检查：虚拟网卡、权限与分流规则",
+    "type": "diagnostic",
+    "keyword": "Clash TUN 不生效"
+  },
+  {
+    "question": "为什么只有某些应用不走 TUN？",
+    "answer": "常见原因是应用使用自己的网络栈、绑定了指定网卡、运行在虚拟机或容器里，或者流量命中了直连规则。逐项确认后再决定是调整规则还是改用系统代理。",
+    "url": "/diagnostics/tun-not-working/",
+    "pageTitle": "Clash TUN 不生效怎么检查：虚拟网卡、权限与分流规则",
+    "type": "diagnostic",
+    "keyword": "Clash TUN 不生效"
+  },
+  {
+    "question": "5.6 元/月是真的吗？",
+    "answer": "它是资料里的折算值，不是应付总额。五个品牌的资料都只写了「年付约 5.6 元/月」，没有写年付要付多少钱，所以这五条记录价格一栏为空，也不进入已确认价格排行榜。",
+    "url": "/brands/compare/budget-5-6-yuan-group/",
+    "pageTitle": "5.6 元折算档横评：五个规格几乎相同的品牌怎么区分",
+    "type": "comparison",
+    "keyword": "低预算机场横评"
+  },
+  {
+    "question": "这五家到底有什么区别？",
+    "answer": "价格、流量、折扣、客户端记载完全一致。能区分的只有协议标注（榴莲云未标注）、推广入口状态（云界线有两个候选待确认，环球梯的链接不带 Hash），以及站内展示层级（大佬云是重点展示，其余四家在品牌库）。",
+    "url": "/brands/compare/budget-5-6-yuan-group/",
+    "pageTitle": "5.6 元折算档横评：五个规格几乎相同的品牌怎么区分",
+    "type": "comparison",
+    "keyword": "低预算机场横评"
+  },
+  {
+    "question": "五家里哪家更快？",
+    "answer": "无法判断。五家都没有任何测速记录，节点地区与数量也没有列出。IEPL 是线路类型的资料标签，不能从标签推出实际速度，更不能据此排名。",
+    "url": "/brands/compare/budget-5-6-yuan-group/",
+    "pageTitle": "5.6 元折算档横评：五个规格几乎相同的品牌怎么区分",
+    "type": "comparison",
+    "keyword": "低预算机场横评"
+  },
+  {
+    "question": "季付及以上 7 折能不能和 5.6 元/月叠加？",
+    "answer": "资料没有说明两者的计算关系，也没有说明折扣基准、能否与优惠码叠加、年付是否同样适用。下单前需要向服务商确认，本文不按折扣反推价格。",
+    "url": "/brands/compare/budget-5-6-yuan-group/",
+    "pageTitle": "5.6 元折算档横评：五个规格几乎相同的品牌怎么区分",
+    "type": "comparison",
+    "keyword": "低预算机场横评"
+  },
+  {
+    "question": "为什么说选机场要先看退出成本？",
+    "answer": "专属客户端机场不提供订阅链接，换客户端或换服务商都要重新配置，已付的套餐无法迁移；Clash 兼容机场的订阅可以导入同类客户端，退出时只要换订阅地址。",
+    "url": "/brands/compare/clash-ready-vs-proprietary/",
+    "pageTitle": "Clash 兼容机场与专属客户端机场对比：选型先看退出成本",
+    "type": "comparison",
+    "keyword": "Clash 兼容机场"
+  },
+  {
+    "question": "隐形人能用 Clash 吗？",
+    "answer": "不能。资料明确隐形人是专属客户端，下载登录即用，不提供订阅链接，Clash、Mihomo、Shadowrocket、sing-box 的兼容状态都是仅专属客户端。",
+    "url": "/brands/compare/clash-ready-vs-proprietary/",
+    "pageTitle": "Clash 兼容机场与专属客户端机场对比：选型先看退出成本",
+    "type": "comparison",
+    "keyword": "Clash 兼容机场"
+  },
+  {
+    "question": "两家的性能数据能比较吗？",
+    "answer": "不能。隐形人的测速表五个地区延迟与下载列均为空，资料没有提供任何数值；光速云的数值来自用户提供的文字记录，状态为 reported / unverified，只能说有记录，不能说更快。",
+    "url": "/brands/compare/clash-ready-vs-proprietary/",
+    "pageTitle": "Clash 兼容机场与专属客户端机场对比：选型先看退出成本",
+    "type": "comparison",
+    "keyword": "Clash 兼容机场"
+  },
+  {
+    "question": "飞猫云能用 Clash 吗？",
+    "answer": "资料显示飞猫云是专属客户端形态，下载登录即用，第三方订阅政策未确认，因此不能当作支持 Clash。使用 Clash 的用户应先向服务商确认能否导出订阅。",
+    "url": "/brands/compare/guangsuyun-vs-feimao/",
+    "pageTitle": "光速云与飞猫云对比：第三方订阅还是专属客户端",
+    "type": "comparison",
+    "keyword": "光速云 飞猫云 对比"
+  },
+  {
+    "question": "两家的 25 元档哪个流量更多？",
+    "answer": "光速云极速版 25 元 / 168GB，飞猫云星耀版 25 元 / 150GB，光速云多 18GB；但飞猫云走专属客户端，Clash 兼容性未确认。",
+    "url": "/brands/compare/guangsuyun-vs-feimao/",
+    "pageTitle": "光速云与飞猫云对比：第三方订阅还是专属客户端",
+    "type": "comparison",
+    "keyword": "光速云 飞猫云 对比"
+  },
+  {
+    "question": "专属客户端和第三方订阅的退出成本差在哪？",
+    "answer": "专属客户端不提供订阅链接，换客户端或换服务商都要重新配置；光速云的订阅可以导入同类客户端，迁移时不用重买。",
+    "url": "/brands/compare/guangsuyun-vs-feimao/",
+    "pageTitle": "光速云与飞猫云对比：第三方订阅还是专属客户端",
+    "type": "comparison",
+    "keyword": "光速云 飞猫云 对比"
+  },
+  {
+    "question": "暮光加速支持 Clash 吗？",
+    "answer": "资料未说明客户端形式，兼容状态只能标为待核实，既不能当作支持，也不能当作不支持。购买前应向服务商确认是否提供可导入 Clash 的订阅链接。",
+    "url": "/brands/compare/guangsuyun-vs-muguang/",
+    "pageTitle": "光速云与暮光加速对比：兼容性、套餐与线路",
+    "type": "comparison",
+    "keyword": "光速云 暮光加速 对比"
+  },
+  {
+    "question": "两家的单位流量成本差多少？",
+    "answer": "月付入门档接近，光速云极速版约 0.149 元/GB，暮光基础版约 0.167 元/GB。一次性流量包差距更大，光速云 147 元 247GB 约 0.595 元/GB，暮光三档不限时包约 1.20 至 1.46 元/GB。",
+    "url": "/brands/compare/guangsuyun-vs-muguang/",
+    "pageTitle": "光速云与暮光加速对比：兼容性、套餐与线路",
+    "type": "comparison",
+    "keyword": "光速云 暮光加速 对比"
+  },
+  {
+    "question": "资料里的测速数值能说明哪家更快吗？",
+    "answer": "不能。数值来自用户提供的文字记录，原文标注非晚高峰，测试工具、设备与丢包率均未提供，状态为 reported / unverified，只能作为资料还原，不能当作性能结论。",
+    "url": "/brands/compare/guangsuyun-vs-muguang/",
+    "pageTitle": "光速云与暮光加速对比：兼容性、套餐与线路",
+    "type": "comparison",
+    "keyword": "光速云 暮光加速 对比"
+  },
+  {
+    "question": "光速云和小明 Cloud 哪个更适合 Clash 用户？",
+    "answer": "两家资料都记载支持 Clash 第三方订阅，光速云额外提供自研客户端，小明 Cloud 以低价大流量为主；两家的 sing-box 支持状态都未确认，下单前应先在账户内确认下发的订阅格式。",
+    "url": "/brands/compare/guangsuyun-vs-xiaoming/",
+    "pageTitle": "光速云与小明 Cloud 对比：价格结构与兼容性差异",
+    "type": "comparison",
+    "keyword": "光速云 小明Cloud 对比"
+  },
+  {
+    "question": "小明 Cloud 的 365 天套餐是每月 600GB 吗？",
+    "answer": "不是，600GB 是全年总流量，不按月重置，均匀使用大约相当于每月 50GB。",
+    "url": "/brands/compare/guangsuyun-vs-xiaoming/",
+    "pageTitle": "光速云与小明 Cloud 对比：价格结构与兼容性差异",
+    "type": "comparison",
+    "keyword": "光速云 小明Cloud 对比"
+  },
+  {
+    "question": "两家的测速数值可以直接用来比性能吗？",
+    "answer": "不能直接比。数值来自用户提供的文字记录，原文标注非晚高峰，测试工具、设备与丢包率均未提供，状态为 reported / unverified，不构成性能排名。",
+    "url": "/brands/compare/guangsuyun-vs-xiaoming/",
+    "pageTitle": "光速云与小明 Cloud 对比：价格结构与兼容性差异",
+    "type": "comparison",
+    "keyword": "光速云 小明Cloud 对比"
+  },
+  {
+    "question": "IEPL 和 BGP 哪个更快？",
+    "answer": "这个问题没有答案，因为两者不是同一层的东西。IEPL/IPLC 描述流量走什么样的通道，BGP 描述路由怎么选。一个产品可以同时有专线出口和 BGP 调度。实际速度取决于带宽、共享程度、本地网络与跨境拥塞，资料里的标签推不出来。",
+    "url": "/brands/compare/iepl-vs-bgp-selection/",
+    "pageTitle": "IEPL 与 BGP 线路怎么选：从资料口径到实际取舍",
+    "type": "comparison",
+    "keyword": "IEPL BGP 区别"
+  },
+  {
+    "question": "光速云的 IEPL 和暮光加速的 BGP 能直接比吗？",
+    "answer": "不能。两家的资料口径不同，光速云写的是线路类型并标注了套餐级差异，暮光加速写的是选路机制且明确标为品牌口径，没有提供线路供应商与拓扑。要做取舍只能按用途问具体问题，不能按标签投票。",
+    "url": "/brands/compare/iepl-vs-bgp-selection/",
+    "pageTitle": "IEPL 与 BGP 线路怎么选：从资料口径到实际取舍",
+    "type": "comparison",
+    "keyword": "IEPL BGP 区别"
+  },
+  {
+    "question": "标了 IEPL 就一定不卡吗？",
+    "answer": "不保证。专线说明的是传输路径不经过公共互联网国际出口，理论上受公网拥塞影响更小。它不承诺你的入口带宽、出口共享程度、倍率与晚高峰表现，这些资料都没有提供，也没有本站实测。",
+    "url": "/brands/compare/iepl-vs-bgp-selection/",
+    "pageTitle": "IEPL 与 BGP 线路怎么选：从资料口径到实际取舍",
+    "type": "comparison",
+    "keyword": "IEPL BGP 区别"
+  },
+  {
+    "question": "BGP 智能调度对普通用户有意义吗？",
+    "answer": "取决于你的网络环境。如果你经常换网络、跨运营商访问，选路机制与需求更相关；如果只是固定宽带下看网页，它不构成比专线更值得付费的理由。调度效果还取决于服务商接入的运营商与实现方式，资料没有说明。",
+    "url": "/brands/compare/iepl-vs-bgp-selection/",
+    "pageTitle": "IEPL 与 BGP 线路怎么选：从资料口径到实际取舍",
+    "type": "comparison",
+    "keyword": "IEPL BGP 区别"
+  },
+  {
+    "question": "年付一定比月付便宜吗？",
+    "answer": "不一定。是否便宜取决于服务商有没有多年付折扣条款。光速云在极速版和定制版上记录了年付 8 折等规则；暮光加速资料没有折扣规则，年付档与月付档流量不同，无法直接算出折扣率。",
+    "url": "/brands/compare/monthly-vs-yearly-airport/",
+    "pageTitle": "月付机场与年付机场对比：折算、锁定与流量语义",
+    "type": "comparison",
+    "keyword": "月付机场 年付机场"
+  },
+  {
+    "question": "每月重置流量和套餐内总流量怎么区分？",
+    "answer": "每月重置是每月给一次额度，用不完不结转；套餐内总量是整份套餐的额度，用一点少一点。判断时看套餐说明写的是每月还是永久、不限时或总量。",
+    "url": "/brands/compare/monthly-vs-yearly-airport/",
+    "pageTitle": "月付机场与年付机场对比：折算、锁定与流量语义",
+    "type": "comparison",
+    "keyword": "月付机场 年付机场"
+  },
+  {
+    "question": "一次性买断流量包比年付划算吗？",
+    "answer": "名义单价通常更高。光速云 147 元 247GB 折合 0.595 元/GB，而它的年付轻量版折合 0.120 元/GB。一次性包买的是不过期和低总价，不是最低单价。",
+    "url": "/brands/compare/monthly-vs-yearly-airport/",
+    "pageTitle": "月付机场与年付机场对比：折算、锁定与流量语义",
+    "type": "comparison",
+    "keyword": "月付机场 年付机场"
+  },
+  {
+    "question": "暮光加速和飞猫云哪个能用在 Clash 上？",
+    "answer": "两家都不能被当作 Clash 已确认兼容品牌。飞猫云明确是专属客户端形态，第三方订阅未确认；暮光加速资料没有说明客户端形式，兼容状态待核实。使用 Clash 前必须向服务商确认订阅链接。",
+    "url": "/brands/compare/muguang-vs-feimao/",
+    "pageTitle": "暮光加速与飞猫云对比：信息完整度与套餐结构",
+    "type": "comparison",
+    "keyword": "暮光加速 飞猫云"
+  },
+  {
+    "question": "两家的套餐结构有什么不同？",
+    "answer": "暮光加速有九档套餐，包含三档一次性不限时流量包；飞猫云有七档，一次性流量包只有 680 元 1000GB 一档，年付学生版 84 元是最低门槛。",
+    "url": "/brands/compare/muguang-vs-feimao/",
+    "pageTitle": "暮光加速与飞猫云对比：信息完整度与套餐结构",
+    "type": "comparison",
+    "keyword": "暮光加速 飞猫云"
+  },
+  {
+    "question": "两家的测速记录可以比较吗？",
+    "answer": "不能直接比较。数值来自用户提供的文字记录，原文标注非晚高峰，测试工具、设备与丢包率未提供，状态为 reported / unverified。",
+    "url": "/brands/compare/muguang-vs-feimao/",
+    "pageTitle": "暮光加速与飞猫云对比：信息完整度与套餐结构",
+    "type": "comparison",
+    "keyword": "暮光加速 飞猫云"
+  },
+  {
+    "question": "一次性流量包和月付套餐到底差在哪？",
+    "answer": "差在流量的周期语义。一次性包的 GB 是套餐内总流量，不按月重置，用完即止；月付套餐的 GB 是每月重置的额度，用不完不会累积到下个月。两者不能直接比 GB 数量。",
+    "url": "/brands/compare/onetime-packs-compared/",
+    "pageTitle": "一次性流量包横评：六家的总价、总量与单位成本",
+    "type": "comparison",
+    "keyword": "一次性流量包对比"
+  },
+  {
+    "question": "哪家的一次性包最便宜？",
+    "answer": "按元/GB 算，光速云 147 元 247GB 约 0.595 元/GB 最低，星岛梦 600 元 1000GB 约 0.60 元/GB 次之，飞猫云与唯兔云的大容量档约 0.68 元/GB。单价最低不等于适合按月使用的用户，后文会把这笔账摊开。",
+    "url": "/brands/compare/onetime-packs-compared/",
+    "pageTitle": "一次性流量包横评：六家的总价、总量与单位成本",
+    "type": "comparison",
+    "keyword": "一次性流量包对比"
+  },
+  {
+    "question": "这六家的一次性套餐能用在 Clash 里吗？",
+    "answer": "只有光速云的资料明确记载支持第三方订阅导入。飞猫云资料写明是专属客户端，第三方订阅未确认。暮光加速、星岛梦、唯兔云的客户端形态资料未说明，无忧链接的第三方订阅政策存在资料冲突。而且兼容性是品牌层面的记录，一次性档是否同样下发订阅，资料没有说明。",
+    "url": "/brands/compare/onetime-packs-compared/",
+    "pageTitle": "一次性流量包横评：六家的总价、总量与单位成本",
+    "type": "comparison",
+    "keyword": "一次性流量包对比"
+  },
+  {
+    "question": "为什么一次性包的单位成本比月付高？",
+    "answer": "月付流量按月清零，用不完的部分归服务商；一次性包不重置，等于服务商要为一段可能持续很久的余量保留容量，起售总价也更高。这属于商品结构差异，不能用来推断线路质量或速度。",
+    "url": "/brands/compare/onetime-packs-compared/",
+    "pageTitle": "一次性流量包横评：六家的总价、总量与单位成本",
+    "type": "comparison",
+    "keyword": "一次性流量包对比"
+  },
+  {
+    "question": "大佬云的 5.6 元/月可以直接当成年付价吗？",
+    "answer": "不能。5.6 元是资料给出的折算值，资料没有提供年付应付总额，也没有写这个折算对应哪个计费周期。品牌库因此把价格字段留空，不参与价格排行榜。付款前必须在服务商页面确认年付总金额，再自己除 12，才是真实月均。",
+    "url": "/brands/dalao/review/",
+    "pageTitle": "大佬云评测：5.6 元折算价的口径陷阱与五家雷同规格",
+    "type": "review",
+    "keyword": "大佬云评测"
+  },
+  {
+    "question": "大佬云和闪电鼠、云界线、榴莲云、环球梯有什么区别？",
+    "answer": "资料层面几乎没有区别。五家都是 2024 年开始运营、年付折算约 5.6 元/月、60GB 每月、IEPL 专线、季付及以上 7 折、自研客户端加第三方订阅。可核实的差异集中在三件事上：云界线的推广入口有两个候选版本且未确认，榴莲云的协议类型未标注，环球梯的原始推广链接不带 Hash；此外五家的优惠码各不相同，且都待核实。",
+    "url": "/brands/dalao/review/",
+    "pageTitle": "大佬云评测：5.6 元折算价的口径陷阱与五家雷同规格",
+    "type": "review",
+    "keyword": "大佬云评测"
+  },
+  {
+    "question": "季付及以上 7 折，是不是意味着年付折扣更深？",
+    "answer": "资料没有说更长周期有更低折扣。条款写的是季付及以上 7 折，按字面理解，季付已经拿到这一档折扣，年付的折扣不会更深。如果这一条成立，选季付可以用三个月的锁定换同样的折扣，比年付灵活。前提是 5.6 元折算价与 7 折的关系能先问清楚。",
+    "url": "/brands/dalao/review/",
+    "pageTitle": "大佬云评测：5.6 元折算价的口径陷阱与五家雷同规格",
+    "type": "review",
+    "keyword": "大佬云评测"
+  },
+  {
+    "question": "大佬云支持 Clash 吗？",
+    "answer": "资料记载自研客户端加第三方订阅导入双支持，品牌库把 Clash、Mihomo、Shadowrocket 记为 recorded，sing-box 未确认。这是资料口径的支持，本站没有逐客户端验证订阅格式，付款前仍应索取测试订阅导入一次。",
+    "url": "/brands/dalao/review/",
+    "pageTitle": "大佬云评测：5.6 元折算价的口径陷阱与五家雷同规格",
+    "type": "review",
+    "keyword": "大佬云评测"
+  },
+  {
+    "question": "飞猫云能用 Clash 吗？",
+    "answer": "资料把飞猫云写成专属客户端形态，站内的兼容判断为不能导入，Clash、Mihomo、Shadowrocket、sing-box 四个字段都是资料未提及，不能当作支持。下单前要问清后台能不能生成可导入的订阅地址，以及格式是 Clash YAML 还是通用链接，问不到就当用不了。",
+    "url": "/brands/feimao/review/",
+    "pageTitle": "飞猫云深度评测，84 元年付与专属客户端的取舍",
+    "type": "review",
+    "keyword": "飞猫云评测"
+  },
+  {
+    "question": "飞猫云学生版 84 元/年值得买吗？",
+    "answer": "每月 50GB、折合 7 元/月，适合月用量在 50GB 以内的轻度用户。资料没有说明是否核验学生身份，这一点要先问。用量超过 50GB 或需要多台设备同时在线的人，这一档不合适。",
+    "url": "/brands/feimao/review/",
+    "pageTitle": "飞猫云深度评测，84 元年付与专属客户端的取舍",
+    "type": "review",
+    "keyword": "飞猫云评测"
+  },
+  {
+    "question": "飞猫云的测速数据能作为性能参考吗？",
+    "answer": "只能作为资料内部的横向记录。那是用户提供的文字记录，日期 2026-10-19，原文标注非晚高峰，状态 reported / unverified，不是本站实测，测试工具、设备、丢包率与测试次数都没有提供。",
+    "url": "/brands/feimao/review/",
+    "pageTitle": "飞猫云深度评测，84 元年付与专属客户端的取舍",
+    "type": "review",
+    "keyword": "飞猫云评测"
+  },
+  {
+    "question": "飞猫云和光速云 25 元档怎么选？",
+    "answer": "光速云极速版 25 元 168GB，资料明确有第三方订阅导入。飞猫云星耀版 25 元 150GB，第三方订阅未确认。Clash 是硬需求就看光速云，只需要官方客户端、图省事，再看飞猫云的年付门槛。",
+    "url": "/brands/feimao/review/",
+    "pageTitle": "飞猫云深度评测，84 元年付与专属客户端的取舍",
+    "type": "review",
+    "keyword": "飞猫云评测"
+  },
+  {
+    "question": "光速云值得买吗？",
+    "answer": "取决于你的判断条件。如果你需要 Clash 能直接导入、又想保留自研客户端这条退路，光速云是资料中少数双支持的品牌；如果你只看单位流量成本，月付 5 元档的品牌更便宜。需要注意它流光版、量子版、无界版缺线路与折扣资料，测速记录也不是本站实测。",
+    "url": "/brands/guangsuyun/review/",
+    "pageTitle": "光速云深度评测：七档套餐、IEPL 线路上限与真实资料边界",
+    "type": "review",
+    "keyword": "光速云评测"
+  },
+  {
+    "question": "光速云的七档套餐里哪一档最适合日常使用？",
+    "answer": "月用量在 100–168GB 的用户，极速版 25 元/月 168GB 是最直接的起点，而且它是资料中明确有多年付折扣条款的两档之一。用量更大再考虑流光版或量子版，但这两档没有折扣条款资料。",
+    "url": "/brands/guangsuyun/review/",
+    "pageTitle": "光速云深度评测：七档套餐、IEPL 线路上限与真实资料边界",
+    "type": "review",
+    "keyword": "光速云评测"
+  },
+  {
+    "question": "光速云的运营商线路资料可信吗？",
+    "answer": "香港与新加坡标注 Gomami 三网精品线路、美国标注 DMIT、台湾与日本标注 NEBURST，这些都是品牌资料的说法，本站未获独立核实。它们可以作为了解定位的参考，但不能当作已验证的架构事实。",
+    "url": "/brands/guangsuyun/review/",
+    "pageTitle": "光速云深度评测：七档套餐、IEPL 线路上限与真实资料边界",
+    "type": "review",
+    "keyword": "光速云评测"
+  },
+  {
+    "question": "为什么说它的测速数据不能代表当前表现？",
+    "answer": "因为那是用户提供的文字记录，资料日期 2026-10-19，原文标注非晚高峰，测速工具、测试设备、丢包率与测试次数都没有提供。它只能在同一份资料内部做横向参考。",
+    "url": "/brands/guangsuyun/review/",
+    "pageTitle": "光速云深度评测：七档套餐、IEPL 线路上限与真实资料边界",
+    "type": "review",
+    "keyword": "光速云评测"
+  },
+  {
+    "question": "暮光加速支持 Clash 订阅导入吗？",
+    "answer": "资料没有回答这个问题。资料只写了覆盖 Windows、macOS、iOS、Android、Linux 全平台，没有说明是自研客户端还是第三方订阅。品牌库把兼容性四项都记为待核实，所以暮光加速不进 Clash 已确认兼容榜。下单前应当直接问客服是否提供可导入 Clash 或 Mihomo 的订阅链接。",
+    "url": "/brands/muguang/review/",
+    "pageTitle": "暮光加速深度评测：BGP 智能调度、九档套餐与未确认的客户端形式",
+    "type": "review",
+    "keyword": "暮光加速评测"
+  },
+  {
+    "question": "暮光加速九档套餐里哪一档单位成本最低？",
+    "answer": "按资料记载价折算，常规档里暮光·至尊版 180 元 / 1500GB 约 0.120 元/GB 最低，年付轻量版约 0.130 元/GB 次之，基础版与标准版都是约 0.167 元/GB。独享私人定制节点 600 元 / 500GB 是 1.2 元/GB，不能用流量逻辑衡量。单位成本最低不等于最适合，至尊版的绝对支出是每月 180 元。",
+    "url": "/brands/muguang/review/",
+    "pageTitle": "暮光加速深度评测：BGP 智能调度、九档套餐与未确认的客户端形式",
+    "type": "review",
+    "keyword": "暮光加速评测"
+  },
+  {
+    "question": "三档一次性不限时流量包值得买吗？",
+    "answer": "按资料价算，三档一次性包折合 1.20–1.46 元/GB，是月付档的七到十二倍。只有月用量低到大约 14–17GB 以下、月付额度大量作废时，它才可能比 20 元月付档更省。月用量 30GB 的人买 150GB 轻量包，五个月用完，折合每月 43.8 元，比标准版还贵。它买的是不过期，不是便宜。",
+    "url": "/brands/muguang/review/",
+    "pageTitle": "暮光加速深度评测：BGP 智能调度、九档套餐与未确认的客户端形式",
+    "type": "review",
+    "keyword": "暮光加速评测"
+  },
+  {
+    "question": "暮光加速的测速数据能作为性能依据吗？",
+    "answer": "不能。那是用户提供的文字记录，日期 2026-10-19，原文标注非晚高峰，状态 reported / unverified，不是本站实测。测速工具与版本、测试设备与带宽环境、具体测试时间、丢包率、单地区测试次数五项都缺失，因此只能在同一份资料内部作参考，不能用于品牌间性能排名。",
+    "url": "/brands/muguang/review/",
+    "pageTitle": "暮光加速深度评测：BGP 智能调度、九档套餐与未确认的客户端形式",
+    "type": "review",
+    "keyword": "暮光加速评测"
+  },
+  {
+    "question": "微风网络值得买吗？",
+    "answer": "看你是否愿意先核对。它的月付主档 27 元 / 200GB 单 GB 约 0.135 元，在重点推荐品牌里偏低，六档结构也完整。但客户端形式、套餐倍率、线路供应商三项资料都空着，旧摘要还留着一个 7 元 / 50GB 的价格。必须先向服务商确认当前价格与订阅能否导入 Clash，再决定付款周期。",
+    "url": "/brands/weifeng/review/",
+    "pageTitle": "微风网络评测：27 元 200GB 的单价结构与 7 元旧摘要冲突",
+    "type": "review",
+    "keyword": "微风网络评测"
+  },
+  {
+    "question": "旧摘要写的 7 元 / 50GB 是不是真的？",
+    "answer": "资料存在两个版本，详细表记的是 27 元 / 200GB，旧摘要记的是 7 元 / 50GB，本站以详细表为准并保留旧摘要。两个数字折算成单位成本分别是 0.135 元和 0.14 元每 GB，几乎一致，所以更像是不同档位或不同时期的快照，而不是同一档的两种售价。下单前应该以服务商页面当前标价为准。",
+    "url": "/brands/weifeng/review/",
+    "pageTitle": "微风网络评测：27 元 200GB 的单价结构与 7 元旧摘要冲突",
+    "type": "review",
+    "keyword": "微风网络评测"
+  },
+  {
+    "question": "微风网络的 Clash 兼容性确认了吗？",
+    "answer": "没有确认。资料没有说明是自研客户端还是第三方订阅导入，品牌库把 Clash、Mihomo、Shadowrocket、sing-box 四项都记为待核实，因此它不进入 Clash 已确认兼容榜。付款前应当向客服索取一条测试订阅，粘进 Clash Verge Rev 看能否解析出策略组。",
+    "url": "/brands/weifeng/review/",
+    "pageTitle": "微风网络评测：27 元 200GB 的单价结构与 7 元旧摘要冲突",
+    "type": "review",
+    "keyword": "微风网络评测"
+  },
+  {
+    "question": "它的年付比月付便宜多少？",
+    "answer": "清风档 137 元 / 年，每月 100GB，折合 11.42 元/月，全年总量 1200GB，单位成本约 0.114 元/GB，比乘风的 0.135 元/GB 低约 15%。但清风每月只有 100GB，用量稳定在 200GB 的人无法用它替代乘风，这不是同一容量的折扣比较。",
+    "url": "/brands/weifeng/review/",
+    "pageTitle": "微风网络评测：27 元 200GB 的单价结构与 7 元旧摘要冲突",
+    "type": "review",
+    "keyword": "微风网络评测"
+  },
+  {
+    "question": "唯兔云能在 Clash 里用吗？",
+    "answer": "目前无法确认。资料只提到 Trojan 协议，没有写客户端形式与第三方订阅政策，本站兼容性四个字段都保持待核实。Trojan 协议本身能被 Mihomo 等内核解析，卡点在能不能拿到订阅地址。下单前向客服要一个 Clash 可导入的订阅链接，拿不到就不适合 Clash 用户。",
+    "url": "/brands/weitu/review/",
+    "pageTitle": "唯兔云评测：十档套餐里哪几档才是常规在售",
+    "type": "review",
+    "keyword": "唯兔云评测"
+  },
+  {
+    "question": "14.9 元的节假日档值得买吗？",
+    "answer": "按资料价算，14.9 元 100GB 的单位成本是 0.149 元每 GB，比常规普通版 19.90 元 150GB 的约 0.133 元每 GB 还高。它便宜的是绝对门槛。而且这档标注节假日限时开启，不能当长期在售价格使用。",
+    "url": "/brands/weitu/review/",
+    "pageTitle": "唯兔云评测：十档套餐里哪几档才是常规在售",
+    "type": "review",
+    "keyword": "唯兔云评测"
+  },
+  {
+    "question": "十档套餐里哪几档才是常规在售？",
+    "answer": "四档月付（普通版、进阶版、专业版、至尊版）与一档年付加强专线属于常规档，共五档，可以横向比较。三档永久不限时流量包自成一组。节假日限时开启与年付版限量款属于限时或限量供给，不能当长期价格。",
+    "url": "/brands/weitu/review/",
+    "pageTitle": "唯兔云评测：十档套餐里哪几档才是常规在售",
+    "type": "review",
+    "keyword": "唯兔云评测"
+  },
+  {
+    "question": "美国方向 179ms 会影响什么？",
+    "answer": "如果这个数值接近你的真实体验，影响的是美区服务的响应速度，包括部分 AI 工具与美区流媒体，17Mbps 的下载值也偏低。不过那是用户提供的文字记录，日期 2026-10-19，原文标注非晚高峰，状态 reported / unverified，不能当性能结论。",
+    "url": "/brands/weitu/review/",
+    "pageTitle": "唯兔云评测：十档套餐里哪几档才是常规在售",
+    "type": "review",
+    "keyword": "唯兔云评测"
+  },
+  {
+    "question": "无忧链接支持 Clash 订阅导入吗？",
+    "answer": "资料没有给出确定答案。正文写的是专属客户端下载登录即用，旧汇总写的是订阅无需转换，两种说法互相矛盾，本站把它记为 conflict，兼容性四字段保持待核实，不归入 Clash 兼容榜。下单前必须向服务商要一个能在 Clash 里导入并更新成功的地址。",
+    "url": "/brands/wuyou/review/",
+    "pageTitle": "无忧链接评测：19 元档与第三方订阅的资料冲突",
+    "type": "review",
+    "keyword": "无忧链接评测"
+  },
+  {
+    "question": "19 元 100GB 是最划算的档位吗？",
+    "answer": "不是。按资料价算，19 元档是 0.19 元每 GB，是四档月付里单价最高的一档。它的价值在绝对门槛低。200GB 档是 0.165 元每 GB，1000GB 档降到 0.117 元每 GB，用量上去之后单价才下来。",
+    "url": "/brands/wuyou/review/",
+    "pageTitle": "无忧链接评测：19 元档与第三方订阅的资料冲突",
+    "type": "review",
+    "keyword": "无忧链接评测"
+  },
+  {
+    "question": "2025 年才开始的品牌能买吗？",
+    "answer": "可以买，但要按风险定价。资料记载它 2025 年开始运营，到 2026 年 11 月收录时，按这个年份起算最长不到两年，没有完整续费周期，也没有跨年价格调整记录。月付试用的风险可控，年付和一次性永久包建议先确认订阅可用再说。",
+    "url": "/brands/wuyou/review/",
+    "pageTitle": "无忧链接评测：19 元档与第三方订阅的资料冲突",
+    "type": "review",
+    "keyword": "无忧链接评测"
+  },
+  {
+    "question": "香港 531Mbps 能说明它速度快吗？",
+    "answer": "不能作为性能结论。那是用户提供的文字记录，日期 2026-10-19，原文标注非晚高峰，状态 reported / unverified，测速工具、设备、丢包率和测试次数都没有提供。531Mbps 只代表那位用户在当时环境下的单次结果。",
+    "url": "/brands/wuyou/review/",
+    "pageTitle": "无忧链接评测：19 元档与第三方订阅的资料冲突",
+    "type": "review",
+    "keyword": "无忧链接评测"
+  },
+  {
+    "question": "小明 Cloud 的 365 天 600G 是每月 600GB 吗？",
+    "answer": "不是。600GB 是全年总流量，不按月重置，均摊约每月 50GB；40 元 2000GB 那档同理，均摊约每月 167GB。想要每月 600GB，应看月付 5 元档，那一档的流量按月重置。",
+    "url": "/brands/xiaoming/review/",
+    "pageTitle": "小明 Cloud 深度评测：5 元 600GB 的流量口径与低价风险",
+    "type": "review",
+    "keyword": "小明 Cloud 评测"
+  },
+  {
+    "question": "小明 Cloud 能在 Clash 里用吗？",
+    "answer": "资料明确支持第三方订阅导入，点名 Clash 与 Shadowrocket，本站兼容状态记为 recorded，属品牌资料记载而非本站实测。sing-box 未获得确认，导入前先在账户里确认下发的是 Clash YAML 还是 Base64 节点列表。",
+    "url": "/brands/xiaoming/review/",
+    "pageTitle": "小明 Cloud 深度评测：5 元 600GB 的流量口径与低价风险",
+    "type": "review",
+    "keyword": "小明 Cloud 评测"
+  },
+  {
+    "question": "这么便宜有什么风险？",
+    "answer": "资料没有说明是否限速、是否限制 IP 并发，线路供应商归属未核实，也没有 SLA 或售后条款，365 天包的流量语义需要在下单页面再次确认。价格显著低于同类品牌，长期可持续性与服务质量要自行评估。",
+    "url": "/brands/xiaoming/review/",
+    "pageTitle": "小明 Cloud 深度评测：5 元 600GB 的流量口径与低价风险",
+    "type": "review",
+    "keyword": "小明 Cloud 评测"
+  },
+  {
+    "question": "5 元 600GB 适合当主力吗？",
+    "answer": "以 Clash 订阅为主要需求的学生或轻度用户，可以先用月付档试一个月；如果这条线路要承担工作、考试或重要会议，建议只作备用。资料里的测速是 2026-10-19 的用户文字记录，不能作为稳定性担保。",
+    "url": "/brands/xiaoming/review/",
+    "pageTitle": "小明 Cloud 深度评测：5 元 600GB 的流量口径与低价风险",
+    "type": "review",
+    "keyword": "小明 Cloud 评测"
+  },
+  {
+    "question": "星岛梦的 2020 年运营记录可靠吗？",
+    "answer": "这是资料记载值，品牌库标记为 recorded，不是本站核实过的营业执照或运营证明。能确认的只是：在本批 32 个品牌里，标注 2020 年开始运营的只有光速云与星岛梦两家，其余多在 2023 至 2025 年。运营时间长说明套餐经历过更多轮调整，但不等于线路质量更好。",
+    "url": "/brands/xingdaomeng/review/",
+    "pageTitle": "星岛梦评测：2020 年运营、1 倍流量与三档永久流量包",
+    "type": "review",
+    "keyword": "星岛梦评测"
+  },
+  {
+    "question": "1 倍流量和不限设备到底省了什么？",
+    "answer": "1 倍流量意味着没有倍率折算，名义 150GB 就是可用 150GB；如果存在 2 倍率节点，同样套餐的实际可用量会减半。不限设备意味着多台设备共用一个订阅时不会被按台加价。两条都是资料口径，没有独立验证，也不代表流量可以无限用。",
+    "url": "/brands/xingdaomeng/review/",
+    "pageTitle": "星岛梦评测：2020 年运营、1 倍流量与三档永久流量包",
+    "type": "review",
+    "keyword": "星岛梦评测"
+  },
+  {
+    "question": "三档永久不限时流量包哪一档最划算？",
+    "answer": "按资料价算，100 元 / 100GB 与 300 元 / 300GB 都是 1 元/GB，1TB 档 600 元 / 1000GB 是 0.6 元/GB，三档里只有 1TB 档有容量折扣。但永久包的单价比月付档高约六倍，它买的是不过期，不是便宜。月用量稳定的人买它只会更贵。",
+    "url": "/brands/xingdaomeng/review/",
+    "pageTitle": "星岛梦评测：2020 年运营、1 倍流量与三档永久流量包",
+    "type": "review",
+    "keyword": "星岛梦评测"
+  },
+  {
+    "question": "星岛梦支持 Clash 吗？",
+    "answer": "资料没有回答。协议类型未标注，客户端形式也未说明，品牌库把 Clash、Mihomo、Shadowrocket、sing-box 四项都记为待核实，因此它不进入 Clash 已确认兼容榜。付款前应索取测试订阅，导入 Clash Verge Rev 验证能否解析出策略组。",
+    "url": "/brands/xingdaomeng/review/",
+    "pageTitle": "星岛梦评测：2020 年运营、1 倍流量与三档永久流量包",
+    "type": "review",
+    "keyword": "星岛梦评测"
+  },
+  {
+    "question": "隐形人能在 Clash 里用吗？",
+    "answer": "不能。资料明确写的是专属客户端、下载登录即用，不提供订阅链接。没有订阅地址，Clash Verge Rev、Mihomo、Shadowrocket 都拿不到节点，本站兼容性字段记为 proprietary_only。这来自产品形态，与资料完整度无关。",
+    "url": "/brands/yinxingren/review/",
+    "pageTitle": "隐形人评测：企业级 IPLC 与专属客户端的 Clash 断层",
+    "type": "review",
+    "keyword": "隐形人评测"
+  },
+  {
+    "question": "测速表全是「—」是不是说明它速度很差？",
+    "answer": "不是。那是资料没有提供数值，既不能读成慢，也不能读成快。五个地区行的延迟与下载列都是空的，没有任何可比较的数字，这一项在你的决策里权重应当为零，性能判断只能靠品牌宣传，而宣传没有数据支撑。",
+    "url": "/brands/yinxingren/review/",
+    "pageTitle": "隐形人评测：企业级 IPLC 与专属客户端的 Clash 断层",
+    "type": "review",
+    "keyword": "隐形人评测"
+  },
+  {
+    "question": "为什么会有两个优惠码和两套流量记录？",
+    "answer": "资料记了 yxr888 与 moon80 两个候选优惠码，前者只写候选之一，后者标了 8 折但没写适用套餐，两者有效性都待核实。旧摘要称月付档 100GB，详细表为 144GB，本站以详细表为准，旧值只作为历史痕迹保留，不参与成本计算。",
+    "url": "/brands/yinxingren/review/",
+    "pageTitle": "隐形人评测：企业级 IPLC 与专属客户端的 Clash 断层",
+    "type": "review",
+    "keyword": "隐形人评测"
+  },
+  {
+    "question": "它的一次性流量包值得买吗？",
+    "answer": "按资料价折算，三档一次性包是 1.17 到 1.43 元每 GB，约为月付大档的七到十二倍，买的是不过期。只有用量极低、又不想每月续费的人才划算，常规月用量在几十 GB 以上的用户，月付档更合适。",
+    "url": "/brands/yinxingren/review/",
+    "pageTitle": "隐形人评测：企业级 IPLC 与专属客户端的 Clash 断层",
+    "type": "review",
+    "keyword": "隐形人评测"
+  },
+  {
+    "question": "官网打不开就说明机场跑路了吗？",
+    "answer": "不能。域名迁移、维护窗口、支付通道调整和本地网络问题都会造成同样的现象。要看公告渠道是否同步异常、订阅还能不能拉取、多设备多网络是否同时受限。",
+    "url": "/diagnostics/airport-risk/",
+    "pageTitle": "机场跑路信号怎么判断：哪些是事实，哪些是猜测",
+    "type": "topic",
+    "keyword": "机场跑路"
+  },
+  {
+    "question": "群里很多人说不能用了，可信吗？",
+    "answer": "可以当线索，不能当结论。群反馈存在采样偏差，同一时段的大范围网络波动也会让很多人同时报障。要看是否跨地区、跨运营商、跨客户端同时出现，以及持续了多久。",
+    "url": "/diagnostics/airport-risk/",
+    "pageTitle": "机场跑路信号怎么判断：哪些是事实，哪些是猜测",
+    "type": "topic",
+    "keyword": "机场跑路"
+  },
+  {
+    "question": "看到风险信号后最该做什么？",
+    "answer": "停止追加长期付款，按渠道逐项核实，把观察和凭证记录下来，同时准备可以切换的替代方案。观察本身有成本，信号累积到一定程度就该止损。",
+    "url": "/diagnostics/airport-risk/",
+    "pageTitle": "机场跑路信号怎么判断：哪些是事实，哪些是猜测",
+    "type": "topic",
+    "keyword": "机场跑路"
+  },
+  {
+    "question": "为什么本页不给跑路预测？",
+    "answer": "本站没有独立监测，也不掌握服务商的经营数据。品牌档案只记录资料记载与公开渠道信息，证据强度逐条标注。把猜测写成结论会误导读者，也会误伤正常经营的服务商。",
+    "url": "/diagnostics/airport-risk/",
+    "pageTitle": "机场跑路信号怎么判断：哪些是事实，哪些是猜测",
+    "type": "topic",
+    "keyword": "机场跑路"
+  },
+  {
+    "question": "机场退款有统一标准吗？",
+    "answer": "没有。是否可退、按什么比例退，取决于购买时服务商页面上的条款与支付渠道的规则。本站不代述任何商家的政策，也不承诺处理结果。",
+    "url": "/diagnostics/consumer-rights/",
+    "pageTitle": "机场退款与消费者权益：能主张什么，怎么留证",
+    "type": "topic",
+    "keyword": "机场售后与消费者权益"
+  },
+  {
+    "question": "沟通时需要提供订阅链接吗？",
+    "answer": "不需要，也不建议。订阅链接等同于账号凭据，泄露后可能被他人使用。需要核验时提供订单号、账号标识与报错截图即可。",
+    "url": "/diagnostics/consumer-rights/",
+    "pageTitle": "机场退款与消费者权益：能主张什么，怎么留证",
+    "type": "topic",
+    "keyword": "机场售后与消费者权益"
+  },
+  {
+    "question": "支付渠道的争议处理一定能拿回钱吗？",
+    "answer": "不能保证。争议处理按各平台现行规则与时限执行，结果由平台判断。完整证据能提高说明的清晰度，但不构成结果承诺。",
+    "url": "/diagnostics/consumer-rights/",
+    "pageTitle": "机场退款与消费者权益：能主张什么，怎么留证",
+    "type": "topic",
+    "keyword": "机场售后与消费者权益"
+  },
+  {
+    "question": "服务商已经联系不上了还能做什么？",
+    "answer": "先确认支付渠道的争议处理时限是否还在，按该渠道现行规则提交材料。同时把每次尝试沟通的时间与结果记录下来，作为后续说明的依据。",
+    "url": "/diagnostics/consumer-rights/",
+    "pageTitle": "机场退款与消费者权益：能主张什么，怎么留证",
+    "type": "topic",
+    "keyword": "机场售后与消费者权益"
+  },
+  {
+    "question": "客户端显示已连接，但网页打不开，是机场的问题吗？",
+    "answer": "不一定。显示已连接说明客户端与内核建立起来了，打不开网页更常见的原因是 DNS 解析、分流规则或 TUN 模式配置。先换节点、换规则模式、检查 DNS 设置，再判断是不是服务商侧的问题。",
+    "url": "/diagnostics/service-status/",
+    "pageTitle": "机场服务异常怎么判断：是自己的网络还是机场的问题",
+    "type": "topic",
+    "keyword": "机场服务异常"
+  },
+  {
+    "question": "换手机热点就恢复正常，说明什么？",
+    "answer": "说明问题更可能出在原网络环境，比如运营商路由、单位或校园网限制、DNS 污染。这不能证明服务商没问题，只能说明在当前条件下可以绕开，仍需用另一台设备交叉验证。",
+    "url": "/diagnostics/service-status/",
+    "pageTitle": "机场服务异常怎么判断：是自己的网络还是机场的问题",
+    "type": "topic",
+    "keyword": "机场服务异常"
+  },
+  {
+    "question": "订阅还能更新，但节点全部超时，怎么回事？",
+    "answer": "订阅能更新说明账号与订阅地址有效，问题集中在节点连接或本地网络。换网络、换设备各测一次，仍然全部超时，才更可能是节点或线路侧异常。",
+    "url": "/diagnostics/service-status/",
+    "pageTitle": "机场服务异常怎么判断：是自己的网络还是机场的问题",
+    "type": "topic",
+    "keyword": "机场服务异常"
+  },
+  {
+    "question": "为什么不能用测速数值判断机场此刻是否异常？",
+    "answer": "本站没有独立测速。引用的数值来自用户提供的文字记录，资料日期 2026-10-19，原文标注非晚高峰，状态为 reported/unverified，原始工具、设备与丢包率都没有提供。它只能当线索，不能用来判定某一刻的服务状态。",
+    "url": "/diagnostics/service-status/",
+    "pageTitle": "机场服务异常怎么判断：是自己的网络还是机场的问题",
+    "type": "topic",
+    "keyword": "机场服务异常"
+  },
+  {
+    "question": "矩阵里标「可用」就一定能用吗？",
+    "answer": "不能这样理解。标注表示资料里写了可用，属于服务商或第三方记录，本站没有独立验证。实际能否访问还取决于你的账号、当前 IP 与平台当时的规则，不构成稳定可用承诺。",
+    "url": "/lab/ai-availability/",
+    "pageTitle": "AI 可用性资料矩阵：资料口径与平台现实",
+    "type": "topic",
+    "keyword": "AI 可用性"
+  },
+  {
+    "question": "为什么同一节点昨天能用今天不行？",
+    "answer": "常见原因是出口 IP 被平台标记、平台调整了地区策略，或该 IP 段的使用者行为触发了风控。矩阵不会记录这类实时变化，隔一段时间状态就可能不同。",
+    "url": "/lab/ai-availability/",
+    "pageTitle": "AI 可用性资料矩阵：资料口径与平台现实",
+    "type": "topic",
+    "keyword": "AI 可用性"
+  },
+  {
+    "question": "换地区能解决 AI 平台访问问题吗？",
+    "answer": "不一定。地区只是变量之一，账号归属、登录环境、设备指纹与使用行为同样参与判定。换地区有时有效，有时反而触发额外验证。",
+    "url": "/lab/ai-availability/",
+    "pageTitle": "AI 可用性资料矩阵：资料口径与平台现实",
+    "type": "topic",
+    "keyword": "AI 可用性"
+  },
+  {
+    "question": "本站测过这些平台吗？",
+    "answer": "没有。本站没有任何独立测试，矩阵内容来自用户提供的资料文件。缺少验证记录的位置标注待核实，不做补写。",
+    "url": "/lab/ai-availability/",
+    "pageTitle": "AI 可用性资料矩阵：资料口径与平台现实",
+    "type": "topic",
+    "keyword": "AI 可用性"
+  },
+  {
+    "question": "本站的测速数值是自己测的吗？",
+    "answer": "不是。数值来自用户提供的文字记录，资料日期 2026-10-19，原文标注非晚高峰，状态 reported / unverified，原始测试工具、设备与丢包率均未提供。本站没有独立测速，这些数字只作为资料还原。",
+    "url": "/lab/benchmarks/",
+    "pageTitle": "机场测速报告：这些数值能说明什么、不能说明什么",
+    "type": "topic",
+    "keyword": "机场测速"
+  },
+  {
+    "question": "两份测速报告的数字能直接比大小吗？",
+    "answer": "通常不能。测试时间、所在地、宽带运营商、客户端与测试目标不同，数值就没有可比性。条件接近时，单次结果也可能被瞬时拥塞影响，需要多次记录才能看出区间。",
+    "url": "/lab/benchmarks/",
+    "pageTitle": "机场测速报告：这些数值能说明什么、不能说明什么",
+    "type": "topic",
+    "keyword": "机场测速"
+  },
+  {
+    "question": "为什么测速表里有的品牌是空的？",
+    "answer": "资料没有提供对应数值。本站对缺失项标注资料未提供，不用推算或参照同行的方式填补，空白本身也是信息。",
+    "url": "/lab/benchmarks/",
+    "pageTitle": "机场测速报告：这些数值能说明什么、不能说明什么",
+    "type": "topic",
+    "keyword": "机场测速"
+  },
+  {
+    "question": "延迟低就代表用起来快吗？",
+    "answer": "不能这样推。延迟只说明往返耗时，下载吞吐、丢包、抖动与目标站点响应共同决定体验。延迟低但带宽拥堵或丢包严重的链路，实际使用会更难受。",
+    "url": "/lab/benchmarks/",
+    "pageTitle": "机场测速报告：这些数值能说明什么、不能说明什么",
+    "type": "topic",
+    "keyword": "机场测速"
+  },
+  {
+    "question": "本站的数据是怎么来的？",
+    "answer": "来自用户提供的资料文件，2026-11-30 收录。文件里包含品牌信息、套餐表、测速表与 AI／流媒体记录。本站不做独立测试，也不把这些资料当成已核实事实。",
+    "url": "/lab/methodology/",
+    "pageTitle": "测试方法：本站如何标注数据与证据强度",
+    "type": "topic",
+    "keyword": "测速方法"
+  },
+  {
+    "question": "reported 和 unverified 有什么区别？",
+    "answer": "reported 指这是被报告上来的数值或状态，unverified 指本站没有独立核验过。两个标记一起出现，表示这条记录保留原始写法，读者应按参考信息使用。",
+    "url": "/lab/methodology/",
+    "pageTitle": "测试方法：本站如何标注数据与证据强度",
+    "type": "topic",
+    "keyword": "测速方法"
+  },
+  {
+    "question": "为什么不做品牌性能排名？",
+    "answer": "排名需要统一的测量条件与可复现的方法。现有资料的时间、设备、工具与测试目标都不统一，缺项又多，拼成排名会把不可比的数据伪装成可比。",
+    "url": "/lab/methodology/",
+    "pageTitle": "测试方法：本站如何标注数据与证据强度",
+    "type": "topic",
+    "keyword": "测速方法"
+  },
+  {
+    "question": "数据页面会更新吗？",
+    "answer": "资料更新后页面会重新复核，并更新标注日期。单条记录的测试日期不会改动，它对应原始文件里的时点，改掉就失去了时间参照。",
+    "url": "/lab/methodology/",
+    "pageTitle": "测试方法：本站如何标注数据与证据强度",
+    "type": "topic",
+    "keyword": "测速方法"
+  },
+  {
+    "question": "延迟、带宽、丢包看哪个最重要？",
+    "answer": "取决于用途。实时交互看延迟与抖动，下载与视频看带宽，稳定性看丢包。任何单项都不能代表整体体验，四项需要组合阅读。",
+    "url": "/lab/metrics/",
+    "pageTitle": "网络性能指标：延迟、带宽、丢包与抖动",
+    "type": "topic",
+    "keyword": "延迟 带宽 丢包"
+  },
+  {
+    "question": "为什么标称带宽跑不满？",
+    "answer": "标称值通常是链路容量或节点上限，由同时在线用户共享。加上单线程限制、设备性能与目标服务器带宽，实际测得的吞吐低于标称值属于常见情况。",
+    "url": "/lab/metrics/",
+    "pageTitle": "网络性能指标：延迟、带宽、丢包与抖动",
+    "type": "topic",
+    "keyword": "延迟 带宽 丢包"
+  },
+  {
+    "question": "丢包率多少算严重？",
+    "answer": "没有统一阈值。少量丢包对网页影响有限，对实时音视频就很明显。判断时看丢包是否持续、是否集中在高峰时段，单次数值不足以定论。",
+    "url": "/lab/metrics/",
+    "pageTitle": "网络性能指标：延迟、带宽、丢包与抖动",
+    "type": "topic",
+    "keyword": "延迟 带宽 丢包"
+  },
+  {
+    "question": "本站有丢包和抖动数据吗？",
+    "answer": "没有。资料未提供这两项，页面对应位置标注未提供。原始记录只有延迟与上下行吞吐，状态为 reported / unverified。",
+    "url": "/lab/metrics/",
+    "pageTitle": "网络性能指标：延迟、带宽、丢包与抖动",
+    "type": "topic",
+    "keyword": "延迟 带宽 丢包"
+  },
+  {
+    "question": "地区越多的机场越好吗？",
+    "answer": "不是。地区多只说明可选入口多，常用地区通常只有两三个。地区数量替代不了单条线路的质量，也没法保证每个地区都稳定。",
+    "url": "/lab/regions/",
+    "pageTitle": "节点地区知识：香港、日本、新加坡、美国的实际差异",
+    "type": "topic",
+    "keyword": "节点地区覆盖"
+  },
+  {
+    "question": "香港、日本、新加坡怎么选？",
+    "answer": "看用途与本地网络到入口的路由。追求低延迟可从邻近地区试起，需要特定内容库时再按平台对出口的要求调整。没有通用的最优地区。",
+    "url": "/lab/regions/",
+    "pageTitle": "节点地区知识：香港、日本、新加坡、美国的实际差异",
+    "type": "topic",
+    "keyword": "节点地区覆盖"
+  },
+  {
+    "question": "节点写着美国，落地一定在美国吗？",
+    "answer": "不能确认。节点名由服务商命名，表示配置意图。资料没有提供注册信息或核验记录，本站按原文记录并标注待核实。",
+    "url": "/lab/regions/",
+    "pageTitle": "节点地区知识：香港、日本、新加坡、美国的实际差异",
+    "type": "topic",
+    "keyword": "节点地区覆盖"
+  },
+  {
+    "question": "同一地区不同节点速度为什么差很多？",
+    "answer": "地区只说明落地位置，不说明线路类型、带宽分配与同时在线人数。几项因素叠加，同地区节点表现就会出现明显差异。",
+    "url": "/lab/regions/",
+    "pageTitle": "节点地区知识：香港、日本、新加坡、美国的实际差异",
+    "type": "topic",
+    "keyword": "节点地区覆盖"
+  },
+  {
+    "question": "VLESS 和 IEPL 哪个更快？",
+    "answer": "这两个词不在同一层，无法比较。IEPL 描述跨境链路怎么铺，VLESS 描述流量怎么封装。速度取决于链路质量、带宽分配与同时在线人数，协议名称本身不构成速度承诺。",
+    "url": "/lab/routes/",
+    "pageTitle": "线路与协议百科：IEPL、IPLC、BGP 与 VLESS",
+    "type": "topic",
+    "keyword": "IEPL IPLC 专线"
+  },
+  {
+    "question": "机场标注 BGP 中转，是专线吗？",
+    "answer": "不是同一个概念。BGP 指边界网关协议，用来说明入口侧的多线接入与路由宣告能力；专线指点对点的私有链路。中转线路的跨境段可能仍走公网，具体要看服务商的拓扑说明。",
+    "url": "/lab/routes/",
+    "pageTitle": "线路与协议百科：IEPL、IPLC、BGP 与 VLESS",
+    "type": "topic",
+    "keyword": "IEPL IPLC 专线"
+  },
+  {
+    "question": "宣传页写「全线 IPLC」能信吗？",
+    "answer": "无法从宣传词验证。专线成本高，常见做法是只在跨境段租用，落地后走当地公网。本站按资料原文记录这类描述，同时标注资料未写明的部分，读者应把它当作服务商的定位说明。",
+    "url": "/lab/routes/",
+    "pageTitle": "线路与协议百科：IEPL、IPLC、BGP 与 VLESS",
+    "type": "topic",
+    "keyword": "IEPL IPLC 专线"
+  },
+  {
+    "question": "协议越新越好吗？",
+    "answer": "不一定。新协议通常更轻量或更难被识别，但也要求客户端与内核支持。选协议先看你的客户端能不能加载，再看线路质量，协议本身不是体验的决定因素。",
+    "url": "/lab/routes/",
+    "pageTitle": "线路与协议百科：IEPL、IPLC、BGP 与 VLESS",
+    "type": "topic",
+    "keyword": "IEPL IPLC 专线"
+  },
+  {
+    "question": "站内的品牌数据是从哪里抓取的？",
+    "answer": "不是抓取的。全部来自用户提供的本地资料文件，2026-11-30 收录，包含品牌清单、品牌独立详情、客户端清单与内容矩阵。文件不假设在线可访问，因此按文件来源记录，不给可能失效的链接。",
+    "url": "/lab/sources/",
+    "pageTitle": "数据来源与证据：每条数据的出处与限制",
+    "type": "topic",
+    "keyword": "数据来源"
+  },
+  {
+    "question": "为什么有的字段写待核实？",
+    "answer": "通常有两种情况：原始资料本身标注不清，或者两处资料互相冲突。本站不做取舍，把两种状态都保留，并注明待核实，读者可以据此判断这条信息的可信度。",
+    "url": "/lab/sources/",
+    "pageTitle": "数据来源与证据：每条数据的出处与限制",
+    "type": "topic",
+    "keyword": "数据来源"
+  },
+  {
+    "question": "资料日期 2026-10-19 是什么意思？",
+    "answer": "指测速记录的原始时点，来自资料原文标注。原文同时标注了非晚高峰，说明测试避开了链路最拥挤的时段，记录状态为 reported / unverified。",
+    "url": "/lab/sources/",
+    "pageTitle": "数据来源与证据：每条数据的出处与限制",
+    "type": "topic",
+    "keyword": "数据来源"
+  },
+  {
+    "question": "站内的价格是实时价吗？",
+    "answer": "不是。资料本身标注现行价格待核实，页面上的价格属于资料记载价。下单前须在服务商页面复核，本站不承诺价格、套餐内容与售后条款。",
+    "url": "/lab/sources/",
+    "pageTitle": "数据来源与证据：每条数据的出处与限制",
+    "type": "topic",
+    "keyword": "数据来源"
+  },
+  {
+    "question": "资料写着解锁，就一定能看吗？",
+    "answer": "不能这样理解。标注表示资料里记录了当时可用，状态为 reported / unverified，本站没有独立验证。实际能否观看还取决于账号区、平台当时的规则与出口 IP 状态。",
+    "url": "/lab/streaming/",
+    "pageTitle": "流媒体可用性资料：解锁状态怎么读",
+    "type": "topic",
+    "keyword": "流媒体解锁"
+  },
+  {
+    "question": "为什么同一个节点有的平台能看有的不能？",
+    "answer": "各平台的地区名单与代理识别策略不同。同一出口在一个平台被接受，在另一个平台可能被判为代理。结果取决于平台，不取决于线路本身。",
+    "url": "/lab/streaming/",
+    "pageTitle": "流媒体可用性资料：解锁状态怎么读",
+    "type": "topic",
+    "keyword": "流媒体解锁"
+  },
+  {
+    "question": "解锁等于能看高清吗？",
+    "answer": "两件事没有必然关系。解锁指内容库可访问，画质取决于带宽、平台码率策略与账号档位。解锁成功但带宽不足时，仍会自动降码率。",
+    "url": "/lab/streaming/",
+    "pageTitle": "流媒体可用性资料：解锁状态怎么读",
+    "type": "topic",
+    "keyword": "流媒体解锁"
+  },
+  {
+    "question": "本站验证过这些解锁结果吗？",
+    "answer": "没有。本站没有独立测试，解锁资料来自用户提供的文件，未覆盖的位置标注待核实，不补写结论。",
+    "url": "/lab/streaming/",
+    "pageTitle": "流媒体可用性资料：解锁状态怎么读",
+    "type": "topic",
+    "keyword": "流媒体解锁"
+  },
+  {
+    "question": "资料里记录的优惠码能直接用吗？",
+    "answer": "不能直接当成有效。资料记录的码是线索，折扣幅度、有效期、适用套餐、是否可叠加多数标注待核实。是否生效要看结算页金额有没有真的减少，本站不承诺任何码当前有效。",
+    "url": "/pricing/coupons/",
+    "pageTitle": "机场优惠码与折扣条件：哪些条款真的适用",
+    "type": "topic",
+    "keyword": "机场优惠码"
+  },
+  {
+    "question": "年付折扣和优惠码可以一起用吗？",
+    "answer": "资料多数没有写明两者的叠加规则，默认按不叠加处理。结算页实际减了多少才算多少。把折扣率与优惠码折扣相乘属于重复计算，算出来的月均会偏低。",
+    "url": "/pricing/coupons/",
+    "pageTitle": "机场优惠码与折扣条件：哪些条款真的适用",
+    "type": "topic",
+    "keyword": "机场优惠码"
+  },
+  {
+    "question": "为什么按照七折算出来的价格和结算页不一样？",
+    "answer": "折扣的基数可能不同。条款通常按标价计算，而页面展示价可能已经包含活动价；也可能该码只对特定档位或新用户生效。以结算页实际支付金额为准，不要用折扣率反推应付价。",
+    "url": "/pricing/coupons/",
+    "pageTitle": "机场优惠码与折扣条件：哪些条款真的适用",
+    "type": "topic",
+    "keyword": "机场优惠码"
+  },
+  {
+    "question": "为了用优惠码升级到更高档位值得吗？",
+    "answer": "看结算总额而不是折扣百分比。为了用码而升级，总支出可能反而更高。判断标准是优惠后金额是否低于你原本计划购买的那一档，以及多出来的额度你是否真的会用掉。",
+    "url": "/pricing/coupons/",
+    "pageTitle": "机场优惠码与折扣条件：哪些条款真的适用",
+    "type": "topic",
+    "keyword": "机场优惠码"
+  },
+  {
+    "question": "页面上的价格是实时价格吗？",
+    "answer": "不是。价格来自用户提供的资料，资料本身标注现行价格待核实，收录时间 2026-11-30。服务商调价不会实时同步，结算页显示的价格才是当期唯一有效口径。本站展示资料记载价，用于横向比较与历史对照。",
+    "url": "/pricing/history/",
+    "pageTitle": "机场价格历史与资料差异：新旧版本怎么处理",
+    "type": "topic",
+    "keyword": "机场价格历史"
+  },
+  {
+    "question": "同一档位出现两个价格，哪个是对的？",
+    "answer": "不能直接用后出现的那个覆盖前者。先对齐套餐名、计费周期、流量与设备限制四项，四项一致而价格不同，说明是调价；四项里有变化，说明是两个不同的套餐。前者保留两条并标日期，后者拆开记录。",
+    "url": "/pricing/history/",
+    "pageTitle": "机场价格历史与资料差异：新旧版本怎么处理",
+    "type": "topic",
+    "keyword": "机场价格历史"
+  },
+  {
+    "question": "为什么旧价格不直接删掉？",
+    "answer": "旧价格有三个用途：判断服务商调价幅度、识别套餐结构变化、给已购买的读者留一份对照。前提是旧记录必须标清历史状态，不参与当前排行，也不进入推荐结论。",
+    "url": "/pricing/history/",
+    "pageTitle": "机场价格历史与资料差异：新旧版本怎么处理",
+    "type": "topic",
+    "keyword": "机场价格历史"
+  },
+  {
+    "question": "资料里两个来源互相矛盾时怎么处理？",
+    "answer": "标注冲突字段与两个来源，状态写成待核实，不取平均也不挑看起来更合理的那个。冲突出现在价格、周期、流量上时，该条记录不参与排行，等核实之后再更新。",
+    "url": "/pricing/history/",
+    "pageTitle": "机场价格历史与资料差异：新旧版本怎么处理",
+    "type": "topic",
+    "keyword": "机场价格历史"
+  },
+  {
+    "question": "700GB 这条线是谁定的，有行业意义吗？",
+    "answer": "是本站为了把高用量场景单独讨论而设的分界，不是行业标准。线以上的套餐在比较时更看重单位成本与设备限制，线以下的低价套餐另有一套读法。换一个分界线也能讨论同一批问题，重点在口径一致。",
+    "url": "/pricing/large/",
+    "pageTitle": "大流量机场套餐：700GB 以上的档位怎么比",
+    "type": "topic",
+    "keyword": "大流量机场套餐"
+  },
+  {
+    "question": "大流量套餐是不是速度更快？",
+    "answer": "不是。流量额度与可用带宽是两个独立字段，额度决定能用多少，带宽取决于线路、节点负载、本地网络与时段。本站没有独立测速，实验室页面的数值来自用户提供的文字记录，资料日期 2026-10-19，原文标注非晚高峰，状态 reported/unverified，不能作为速度承诺。",
+    "url": "/pricing/large/",
+    "pageTitle": "大流量机场套餐：700GB 以上的档位怎么比",
+    "type": "topic",
+    "keyword": "大流量机场套餐"
+  },
+  {
+    "question": "为什么一次性大流量包不进入大流量榜？",
+    "answer": "一次性包的流量不过期，按月额度比较会失真。大流量榜限定每月重置的套餐，是为了让月均、单位成本这些按月口径的数字放在一起有意义。一次性包归入一次性榜单单独排序。",
+    "url": "/pricing/large/",
+    "pageTitle": "大流量机场套餐：700GB 以上的档位怎么比",
+    "type": "topic",
+    "keyword": "大流量机场套餐"
+  },
+  {
+    "question": "买大流量档之前应该先做什么？",
+    "answer": "先估月消耗区间，再确认设备限制与倍率。额度买多了是沉没成本，尤其年付。合理顺序是月付试用一到两个月，用客户端流量统计确认实际消耗，再决定要不要升档或转年付。",
+    "url": "/pricing/large/",
+    "pageTitle": "大流量机场套餐：700GB 以上的档位怎么比",
+    "type": "topic",
+    "keyword": "大流量机场套餐"
+  },
+  {
+    "question": "排在月付榜第一的套餐就是最划算的吗？",
+    "answer": "不是。榜单只按每月应付金额排序，不衡量流量额度、单位成本、设备限制与线路表现。第一名的准确含义是当前可比较套餐里月付金额最低，是否划算要回到自己的月流量需求与单位成本去算。",
+    "url": "/pricing/monthly/",
+    "pageTitle": "月付套餐价格排行榜：口径、排序与读法",
+    "type": "topic",
+    "keyword": "月付套餐"
+  },
+  {
+    "question": "为什么有些低价套餐没有出现在榜上？",
+    "answer": "常见原因是价格或流量字段缺失、套餐处于待确认状态，或者记录来自历史档案。本站的榜单只收当前在售、价格与流量都明确、且允许进入排行的套餐，其余记录单独放在待核实区域。",
+    "url": "/pricing/monthly/",
+    "pageTitle": "月付套餐价格排行榜：口径、排序与读法",
+    "type": "topic",
+    "keyword": "月付套餐"
+  },
+  {
+    "question": "月付榜和年付榜可以直接对着名次比吗？",
+    "answer": "不能。月付榜按每月应付金额排序，年付榜按折合月均排序，两者筛选池与排序键都不同。要横向比较，得先把年付总额除以十二，再与月付金额放到同一列上比。",
+    "url": "/pricing/monthly/",
+    "pageTitle": "月付套餐价格排行榜：口径、排序与读法",
+    "type": "topic",
+    "keyword": "月付套餐"
+  },
+  {
+    "question": "榜上的价格为什么和官网看到的不一样？",
+    "answer": "榜上显示的是用户提供资料里的记载价，资料本身标注现行价格待核实。服务商调价、改套餐名、改流量额度都不会实时同步到资料里，结算页显示的价格才是当期唯一有效口径。",
+    "url": "/pricing/monthly/",
+    "pageTitle": "月付套餐价格排行榜：口径、排序与读法",
+    "type": "topic",
+    "keyword": "月付套餐"
+  },
+  {
+    "question": "一次性套餐的单位成本比月付高，是不是就不划算？",
+    "answer": "不能这样下结论。一次性买的是流量不清零与低总价，月付买的是每月稳定额度。如果一年只用掉很少流量，月付里没用完的额度白白浪费，一次性的每 GB 名义成本更高，实际总支出反而更低。要用全年总消耗来判断。",
+    "url": "/pricing/onetime/",
+    "pageTitle": "一次性流量套餐排行榜：按每 GB 成本排序",
+    "type": "topic",
+    "keyword": "一次性流量套餐"
+  },
+  {
+    "question": "写永久、不过期的套餐是不是可以一直用？",
+    "answer": "这是服务商对有效期的单方面表述，本站不作担保。实际可用性取决于服务商是否持续运营，服务停止时剩余流量同样无法使用。本站把它记录为套餐内总量，不写成永久可用。",
+    "url": "/pricing/onetime/",
+    "pageTitle": "一次性流量套餐排行榜：按每 GB 成本排序",
+    "type": "topic",
+    "keyword": "一次性流量套餐"
+  },
+  {
+    "question": "一次性套餐能替代月付当主力吗？",
+    "answer": "要看日均消耗。把总量除以预计使用天数，如果日均消耗偏高，套餐很快用完，续费频率上升，全年支出未必低于月付。主力线路更适合按月重置的结构，一次性更适合低频备用。",
+    "url": "/pricing/onetime/",
+    "pageTitle": "一次性流量套餐排行榜：按每 GB 成本排序",
+    "type": "topic",
+    "keyword": "一次性流量套餐"
+  },
+  {
+    "question": "为什么一次性榜没有月均这一列？",
+    "answer": "月均的前提是按月计费。一次性套餐只付一次，不存在每月应付金额，硬算月均会引入一个假设，比如假设用十二个月来摊，这个假设没有依据，会让不同套餐之间的比较失真。",
+    "url": "/pricing/onetime/",
+    "pageTitle": "一次性流量套餐排行榜：按每 GB 成本排序",
+    "type": "topic",
+    "keyword": "一次性流量套餐"
+  },
+  {
+    "question": "100GB 以内的套餐能当主力用吗？",
+    "answer": "取决于日常用量。重度视频或下载用户会迅速超出额度，超出后的处理政策各家资料未提供，不能假设会自动补量。小流量档更适合备用、应急与低频使用，主力线路建议选额度能覆盖月均消耗的档位。",
+    "url": "/pricing/small/",
+    "pageTitle": "小流量机场套餐：100GB 以内的备用方案",
+    "type": "topic",
+    "keyword": "小流量机场套餐"
+  },
+  {
+    "question": "年付小包月均更低，为什么不直接买年付？",
+    "answer": "年付小包要把全年费用一次付清，中途换服务商的退出成本更高。备用线路的使用频次低，一年可能只用掉几成额度，锁定一年的意义不如随时可停。月均低是账面数字，预期使用时长才是决定因素。",
+    "url": "/pricing/small/",
+    "pageTitle": "小流量机场套餐：100GB 以内的备用方案",
+    "type": "topic",
+    "keyword": "小流量机场套餐"
+  },
+  {
+    "question": "小流量榜为什么不收录一次性流量包？",
+    "answer": "一次性包的流量是套餐内总量，不过期也不按月清零，与每月重置的小包不是同一口径。把两者放在一张按月排序的表里，会让读数失真。一次性包归入一次性榜单单独排序。",
+    "url": "/pricing/small/",
+    "pageTitle": "小流量机场套餐：100GB 以内的备用方案",
+    "type": "topic",
+    "keyword": "小流量机场套餐"
+  },
+  {
+    "question": "低价小包是不是最省钱的备用方案？",
+    "answer": "不一定。额度越小，每份额度的固定成本越难摊开，单位成本可能反而更高。还要看设备限制与倍率，受限的套餐实际可用额度更低。比较时先确认口径，再算每 GB 成本。",
+    "url": "/pricing/small/",
+    "pageTitle": "小流量机场套餐：100GB 以内的备用方案",
+    "type": "topic",
+    "keyword": "小流量机场套餐"
+  },
+  {
+    "question": "单位流量成本越低就越划算吗？",
+    "answer": "只在同一口径、并且额度会被用满的前提下成立。月付额度用不满时，真实成本是标价除以实际用量，比表里的数字高。单位成本是筛选工具，不是最终结论。",
+    "url": "/pricing/unit-cost/",
+    "pageTitle": "单位流量成本比较：三种口径与常见误算",
+    "type": "topic",
+    "keyword": "单位流量成本"
+  },
+  {
+    "question": "年付套餐的单位成本怎么算？",
+    "answer": "先把年付总额除以十二得到折合月均，再用月均除以每月流量。等价于年付总额除以十二个月流量的总和。直接把年付总额除以单月流量会高估约十二倍。",
+    "url": "/pricing/unit-cost/",
+    "pageTitle": "单位流量成本比较：三种口径与常见误算",
+    "type": "topic",
+    "keyword": "单位流量成本"
+  },
+  {
+    "question": "一次性套餐能和月付套餐比单位成本吗？",
+    "answer": "可以算，但不能直接下结论。一次性按套餐总量算，月付按每月流量算，两个分母的时间尺度不同。只有在你有明确的年消耗量时，才能用这个消耗量去检验两种结构谁的总支出更低。",
+    "url": "/pricing/unit-cost/",
+    "pageTitle": "单位流量成本比较：三种口径与常见误算",
+    "type": "topic",
+    "keyword": "单位流量成本"
+  },
+  {
+    "question": "折扣和优惠码要不要算进单位成本？",
+    "answer": "按结算页实际支付金额算，而且只算一次。折扣条款与优惠码能否叠加，资料多数没有写明，默认按不叠加处理。把两种优惠相乘属于重复计算，算出来的单位成本会偏低。",
+    "url": "/pricing/unit-cost/",
+    "pageTitle": "单位流量成本比较：三种口径与常见误算",
+    "type": "topic",
+    "keyword": "单位流量成本"
+  },
+  {
+    "question": "年付一定比月付便宜吗？",
+    "answer": "不一定。年付便宜的来源只有套餐上的多年付折扣条款。没有折扣条款的品牌，年付总额只是把十二个月的月付一次付清，折合月均与月付相同。是否有折扣、折扣适用于哪些套餐，都要看条款原文。",
+    "url": "/pricing/yearly/",
+    "pageTitle": "年付套餐价格排行榜：月均折算与锁定成本",
+    "type": "topic",
+    "keyword": "年付套餐"
+  },
+  {
+    "question": "资料写约多少元每月，为什么不进年付榜？",
+    "answer": "这类记录没有给出应付总额，折合价可能是含了未写明折扣的宣传值，也可能只对新用户成立，无法反推真实支出。本站把它单独列在待核实区域，不参与月均排名。",
+    "url": "/pricing/yearly/",
+    "pageTitle": "年付套餐价格排行榜：月均折算与锁定成本",
+    "type": "topic",
+    "keyword": "年付套餐"
+  },
+  {
+    "question": "年付和两年付比，看哪个数字？",
+    "answer": "先看总额决定一次性能不能拿出来，再看折合月均做横向比较。两年付的月均通常更低，但锁定期翻倍，预付金额也更大，两个数字要一起看，不能只看月均。",
+    "url": "/pricing/yearly/",
+    "pageTitle": "年付套餐价格排行榜：月均折算与锁定成本",
+    "type": "topic",
+    "keyword": "年付套餐"
+  },
+  {
+    "question": "年付套餐的流量是每月给还是给全年总量？",
+    "answer": "两种都有。资料里流量周期字段写每月重置的，额度按月发放；写套餐内总量的，等于一次性给足，用一点少一点。后者本质上是一次性套餐，不应按月均比较，本站会在表格里标注周期。",
+    "url": "/pricing/yearly/",
+    "pageTitle": "年付套餐价格排行榜：月均折算与锁定成本",
+    "type": "topic",
+    "keyword": "年付套餐"
+  },
+  {
+    "question": "机场写着支持 ChatGPT，是不是就能稳定使用？",
+    "answer": "不能这样理解。这类表述多为品牌自述或视节点而定，实际可用性会随节点地区、出口 IP 与平台风控规则变化。本站不对任何品牌的 AI 平台可用性作承诺。",
+    "url": "/recommend/ai/",
+    "pageTitle": "AI 办公机场：AI 工具可用性不能只看宣传",
+    "type": "topic",
+    "keyword": "AI 办公机场"
+  },
+  {
+    "question": "为什么同一个机场，有人说能用有人说不能用？",
+    "answer": "差异来自多个变量：连的节点地区不同、出口 IP 的干净程度不同、账号注册地区不同、平台当天的风控策略不同。单次体验不能推广成整体结论。",
+    "url": "/recommend/ai/",
+    "pageTitle": "AI 办公机场：AI 工具可用性不能只看宣传",
+    "type": "topic",
+    "keyword": "AI 办公机场"
+  },
+  {
+    "question": "办公用途该看哪些指标？",
+    "answer": "看稳定性、并发能力、延迟一致性与流量额度，而不是峰值带宽。办公场景要的是长时间在线不中断，以及多设备同时开会与传文件时不掉线。",
+    "url": "/recommend/ai/",
+    "pageTitle": "AI 办公机场：AI 工具可用性不能只看宣传",
+    "type": "topic",
+    "keyword": "AI 办公机场"
+  },
+  {
+    "question": "本站有 AI 可用性的实测数据吗？",
+    "answer": "没有。本站没有独立测速与独立可用性测试，页面引用的是用户提供的文字记录，资料日期 2026-10-19，原文标注非晚高峰，状态为 reported 与 unverified。",
+    "url": "/recommend/ai/",
+    "pageTitle": "AI 办公机场：AI 工具可用性不能只看宣传",
+    "type": "topic",
+    "keyword": "AI 办公机场"
+  },
+  {
+    "question": "折算月均低于十元，通常意味着哪些让步？",
+    "answer": "常见让步是流量额度偏小、限设备或限并发、依附长周期，以及只开放部分节点地区。低价不是凭空的，先找出被压缩的那一项，再判断自己能不能接受。",
+    "url": "/recommend/budget/",
+    "pageTitle": "低预算机场：年付折算 10 元以下的真实代价",
+    "type": "topic",
+    "keyword": "低预算机场"
+  },
+  {
+    "question": "低预算档能当主力订阅吗？",
+    "answer": "要谨慎。主力订阅每天都要用，对额度与稳定性要求高，低价档的额度与条款容易在某个时间点卡住你。它更适合当备用线路或第二台设备的配置。",
+    "url": "/recommend/budget/",
+    "pageTitle": "低预算机场：年付折算 10 元以下的真实代价",
+    "type": "topic",
+    "keyword": "低预算机场"
+  },
+  {
+    "question": "为什么低预算档不建议第一次就年付？",
+    "answer": "因为你还缺少观察数据。晚高峰状态、节点更新频率、售后响应都需要至少一个月的使用才能判断，年付把这段观察窗口关掉了，出问题时只能等待。",
+    "url": "/recommend/budget/",
+    "pageTitle": "低预算机场：年付折算 10 元以下的真实代价",
+    "type": "topic",
+    "keyword": "低预算机场"
+  },
+  {
+    "question": "限时档和限量档可以按同样方式比较吗？",
+    "answer": "不能默认。限时与限量档是否仍在售、续费时是否还有同样档位，都需要向服务商确认。本站把这类档位按资料记载记录，不视为长期在售的稳定选项。",
+    "url": "/recommend/budget/",
+    "pageTitle": "低预算机场：年付折算 10 元以下的真实代价",
+    "type": "topic",
+    "keyword": "低预算机场"
+  },
+  {
+    "question": "机场页面写着支持 Clash，是不是就能导入 Clash Verge Rev？",
+    "answer": "不能这样推断。这句话可能指提供第三方订阅地址，也可能只是支持 Clash 规则，或者另有专属客户端。付款前要确认能拿到可粘贴的订阅地址，并验证导入后的节点与规则是否完整。",
+    "url": "/recommend/clash/",
+    "pageTitle": "Clash 机场推荐：能导入第三方订阅的品牌怎么挑",
+    "type": "topic",
+    "keyword": "Clash 机场推荐"
+  },
+  {
+    "question": "只提供专属客户端的机场，Clash 用户还有办法用吗？",
+    "answer": "多数情况下没有。专属客户端以账号登录下发节点，不交付可导入第三方客户端的订阅地址。遇到这种交付方式，Clash 用户应当直接排除。",
+    "url": "/recommend/clash/",
+    "pageTitle": "Clash 机场推荐：能导入第三方订阅的品牌怎么挑",
+    "type": "topic",
+    "keyword": "Clash 机场推荐"
+  },
+  {
+    "question": "导入成功但节点全部超时，问题通常出在哪？",
+    "answer": "常见原因是内核与协议不匹配。机场下发的节点若使用客户端内核不支持的协议，配置能导入，节点却无法连通，需要先核对内核版本与协议类型，再判断节点质量。",
+    "url": "/recommend/clash/",
+    "pageTitle": "Clash 机场推荐：能导入第三方订阅的品牌怎么挑",
+    "type": "topic",
+    "keyword": "Clash 机场推荐"
+  },
+  {
+    "question": "表格里标为待核实或冲突的字段，下单前该怎么处理？",
+    "answer": "按保守方向处理。待核实意味着资料没写清，付款前应直接向服务商确认；冲突意味着两处资料说法矛盾，在本站口径里不进入兼容性结论，不建议据此付款。",
+    "url": "/recommend/clash/",
+    "pageTitle": "Clash 机场推荐：能导入第三方订阅的品牌怎么挑",
+    "type": "topic",
+    "keyword": "Clash 机场推荐"
+  },
+  {
+    "question": "套餐数量多的机场就算综合型机场吗？",
+    "answer": "不算。十个档位可能全是月付套餐，只在流量这一个维度上有选择。综合型要看计费周期、流量档位衔接、条款完整度和数据证据四项是否都具备。",
+    "url": "/recommend/comprehensive/",
+    "pageTitle": "综合机场推荐：套餐结构完整的品牌有哪些特征",
+    "type": "topic",
+    "keyword": "综合机场推荐"
+  },
+  {
+    "question": "综合型机场一定比只做低价档的品牌好吗？",
+    "answer": "不一定。综合型品牌把资源摊在多档套餐上，入门档单价未必最优。需求单一的人，比如只在一个月用得多，买一次性总量更直接，不必为结构付费。",
+    "url": "/recommend/comprehensive/",
+    "pageTitle": "综合机场推荐：套餐结构完整的品牌有哪些特征",
+    "type": "topic",
+    "keyword": "综合机场推荐"
+  },
+  {
+    "question": "资料里只有价格和流量两列、其他条款空着的档位能买吗？",
+    "answer": "可以把它当作候补，但付款前必须补齐流量周期、设备限制、倍率与超量处理四项条款。本站把这类字段标为待核实，意思就是资料没写清，不能默认宽松。",
+    "url": "/recommend/comprehensive/",
+    "pageTitle": "综合机场推荐：套餐结构完整的品牌有哪些特征",
+    "type": "topic",
+    "keyword": "综合机场推荐"
+  },
+  {
+    "question": "怎么快速判断一个品牌是不是综合型？",
+    "answer": "先看它有没有同时提供月付、年付与一次性总量；再看相邻档位的流量差距是否能容纳你的用量；随后查条款与证据状态里有没有大段空白或冲突项。",
+    "url": "/recommend/comprehensive/",
+    "pageTitle": "综合机场推荐：套餐结构完整的品牌有哪些特征",
+    "type": "topic",
+    "keyword": "综合机场推荐"
+  },
+  {
+    "question": "月付一定比年付贵吗？",
+    "answer": "按折算月均看通常更贵，但差距要看档位与折扣。有的品牌月付没有小流量档，你必须买更大额度，实际总支出反而更高；有的品牌年付不打折，两者差距会缩小。",
+    "url": "/recommend/monthly/",
+    "pageTitle": "月付机场：不锁定长期的选择逻辑",
+    "type": "topic",
+    "keyword": "月付机场"
+  },
+  {
+    "question": "月付适合什么样的人？",
+    "answer": "第一次使用某个品牌、用量每月波动明显、准备更换客户端或设备、对服务方持续运营有疑虑的人。这四类场景需要观察窗口，月付提供的正是这个窗口。",
+    "url": "/recommend/monthly/",
+    "pageTitle": "月付机场：不锁定长期的选择逻辑",
+    "type": "topic",
+    "keyword": "月付机场"
+  },
+  {
+    "question": "月付有什么隐性成本？",
+    "answer": "忘记续费导致订阅到期、服务方随时调价、每月重复的支付摩擦，以及部分品牌只在年付提供更划算的档位。这些成本不会写在价格表上。",
+    "url": "/recommend/monthly/",
+    "pageTitle": "月付机场：不锁定长期的选择逻辑",
+    "type": "topic",
+    "keyword": "月付机场"
+  },
+  {
+    "question": "什么时候可以从月付转成年付？",
+    "answer": "用满一个月以上、用量连续几个月落在同一区间、服务方运营记录稳定，三个信号同时出现时再考虑。转年付前要把折扣对应的锁定时长算清楚。",
+    "url": "/recommend/monthly/",
+    "pageTitle": "月付机场：不锁定长期的选择逻辑",
+    "type": "topic",
+    "keyword": "月付机场"
+  },
+  {
+    "question": "写着不限设备的套餐，可以给家人一起用吗？",
+    "answer": "要看条款约束的是设备还是使用主体。若原文写仅限本人使用，共享给家人属于违约；若只写设备数量，家庭内共用通常有空间，但仍要确认并发上限。",
+    "url": "/recommend/multi-device/",
+    "pageTitle": "多设备机场：设备限制条款怎么读",
+    "type": "topic",
+    "keyword": "多设备机场"
+  },
+  {
+    "question": "不限设备和同时在线人数有什么区别？",
+    "answer": "不限设备指账号可以登录的终端数量没有硬上限，同时在线指这些终端能保持连接的数量。多数服务方限制的是后者，超出时先连接的那台会被顶掉。",
+    "url": "/recommend/multi-device/",
+    "pageTitle": "多设备机场：设备限制条款怎么读",
+    "type": "topic",
+    "keyword": "多设备机场"
+  },
+  {
+    "question": "在路由器上用 Clash，算几台设备？",
+    "answer": "路由器后面的终端数量不改变服务方看到的连接来源，但部分服务方会按出口连接数或登录设备数计算。路由器场景最好单独向服务方确认条款怎么适用。",
+    "url": "/recommend/multi-device/",
+    "pageTitle": "多设备机场：设备限制条款怎么读",
+    "type": "topic",
+    "keyword": "多设备机场"
+  },
+  {
+    "question": "条款没写设备限制，是不是可以随便用？",
+    "answer": "不能这样推定。资料未提供不等于条款宽松，本站会把这类字段标为待核实，付款前应补齐信息，否则多端登录被限制时没有依据可依。",
+    "url": "/recommend/multi-device/",
+    "pageTitle": "多设备机场：设备限制条款怎么读",
+    "type": "topic",
+    "keyword": "多设备机场"
+  },
+  {
+    "question": "专属客户端机场，Clash 用户能用吗？",
+    "answer": "多数情况下不能。专属客户端以账号登录下发节点，不交付可粘贴到第三方客户端的订阅地址。遇到这类交付方式，坚持用 Clash 的人应当直接排除。",
+    "url": "/recommend/proprietary/",
+    "pageTitle": "专属客户端机场：零配置的代价",
+    "type": "topic",
+    "keyword": "专属客户端机场"
+  },
+  {
+    "question": "零配置是不是意味着连接更稳定？",
+    "answer": "不是。稳定取决于节点与线路，与交付方式无关。零配置省掉的是导入与规则设置，不改变服务端的资源与调度，也不构成稳定性承诺。",
+    "url": "/recommend/proprietary/",
+    "pageTitle": "专属客户端机场：零配置的代价",
+    "type": "topic",
+    "keyword": "专属客户端机场"
+  },
+  {
+    "question": "专属客户端的设备数怎么计算？",
+    "answer": "通常按账号登录的终端数计算，同一账号在几台设备上登录就占几个位置。具体上限与是否限制并发，要看条款原文，资料未写明时按待核实处理。",
+    "url": "/recommend/proprietary/",
+    "pageTitle": "专属客户端机场：零配置的代价",
+    "type": "topic",
+    "keyword": "专属客户端机场"
+  },
+  {
+    "question": "以后想换回 Clash，可以迁移吗？",
+    "answer": "一般不行。节点配置不对外交付，你只能在新客户端里重新登录同一账号。这意味着迁移成本由服务方决定，选之前要把这一点算进决策。",
+    "url": "/recommend/proprietary/",
+    "pageTitle": "专属客户端机场：零配置的代价",
+    "type": "topic",
+    "keyword": "专属客户端机场"
+  },
+  {
+    "question": "不限时套餐是不是永久有效？",
+    "answer": "资料里常见「永久」「不限时」的说法，有些条款会补充「服务存续期间」。这属于服务商的承诺，不是可验证的保障，站点不作可用性担保，判断时要按服务方可能停止运营来评估残值风险。",
+    "url": "/recommend/unlimited/",
+    "pageTitle": "不限时机场：一次性流量包适合谁",
+    "type": "topic",
+    "keyword": "不限时机场"
+  },
+  {
+    "question": "不限时套餐比月付便宜吗？",
+    "answer": "按单位流量成本看，多数一次性包高于同品牌的大流量月付档。它的优势是不受周期约束、不需要每月续费，价格优势只在低频场景里体现。",
+    "url": "/recommend/unlimited/",
+    "pageTitle": "不限时机场：一次性流量包适合谁",
+    "type": "topic",
+    "keyword": "不限时机场"
+  },
+  {
+    "question": "用量很小的人买一次性包划算吗？",
+    "answer": "取决于用完这份总量需要多久。两年才用完的人，相当于提前把两年的钱付掉，中途换服务就浪费了剩余额度；一年内能用完的人，省掉的是每月的管理动作。",
+    "url": "/recommend/unlimited/",
+    "pageTitle": "不限时机场：一次性流量包适合谁",
+    "type": "topic",
+    "keyword": "不限时机场"
+  },
+  {
+    "question": "一次性包还没用完，服务方停止运营了怎么办？",
+    "answer": "这部分额度通常无法追回，本站也不对任何品牌作担保。付款前应评估服务方的运营记录与风险信号，并控制单次购买的额度规模。",
+    "url": "/recommend/unlimited/",
+    "pageTitle": "不限时机场：一次性流量包适合谁",
+    "type": "topic",
+    "keyword": "不限时机场"
+  },
+  {
+    "question": "单位流量成本的正确算法是什么？",
+    "answer": "应付总额除以可用流量。月付套餐的应付总额就是月费；年付套餐除以十二，前提是流量每月重置；一次性流量包不折算月均，直接按套餐总流量算。",
+    "url": "/recommend/value/",
+    "pageTitle": "性价比机场：单位流量成本怎么算才不失真",
+    "type": "topic",
+    "keyword": "性价比机场"
+  },
+  {
+    "question": "为什么年付折算后的单价看起来更低？",
+    "answer": "一次付清降低了服务方的获客与续费成本，也降低了坏账风险，所以服务方愿意让出一部分价格。这份折扣的代价是周期锁定，用不满时省下的钱会被浪费掉。",
+    "url": "/recommend/value/",
+    "pageTitle": "性价比机场：单位流量成本怎么算才不失真",
+    "type": "topic",
+    "keyword": "性价比机场"
+  },
+  {
+    "question": "一次性流量包能和月付套餐比单位成本吗？",
+    "answer": "不能直接比。一次性包的分母是套餐总量，月付的分母是每月额度，两者的时间维度不同。硬算会把用完所花的时间藏起来，结论容易反过来。",
+    "url": "/recommend/value/",
+    "pageTitle": "性价比机场：单位流量成本怎么算才不失真",
+    "type": "topic",
+    "keyword": "性价比机场"
+  },
+  {
+    "question": "资料里的价格可以直接拿来算单价吗？",
+    "answer": "可以用来说明算法，不能当成实时报价。资料本身标注现行价格待核实，折扣能否叠加、档位是否仍在售，都要在服务商页面复核。",
+    "url": "/recommend/value/",
+    "pageTitle": "性价比机场：单位流量成本怎么算才不失真",
+    "type": "topic",
+    "keyword": "性价比机场"
+  },
+  {
+    "question": "年付一定比月付便宜吗？",
+    "answer": "不一定。年付便宜的来源是套餐上的折扣条款，没有折扣的年付总额就是月付单价乘以月数，折算月均与月付相同。折扣是否适用于你的档位、能否叠加，要看条款原文。",
+    "url": "/recommend/yearly/",
+    "pageTitle": "年付机场：折算价、锁定风险与适用条件",
+    "type": "topic",
+    "keyword": "年付机场"
+  },
+  {
+    "question": "折算月均为什么不能直接拿来比价？",
+    "answer": "因为折算价的来源不同。原文直接给出的约多少元每月，没有应付总额可供反推，可能包含未写明的折扣；总额除以月数才是可比较的口径。两者混在一起排序，结论会失真。",
+    "url": "/recommend/yearly/",
+    "pageTitle": "年付机场：折算价、锁定风险与适用条件",
+    "type": "topic",
+    "keyword": "年付机场"
+  },
+  {
+    "question": "年付套餐的流量是每月重置还是全年总量？",
+    "answer": "两种都存在。条款写每月重置的，额度按月发放，年付总可用量是每月额度乘以月数；写套餐内总量的，本质上是一次性套餐，不应按月均比较。",
+    "url": "/recommend/yearly/",
+    "pageTitle": "年付机场：折算价、锁定风险与适用条件",
+    "type": "topic",
+    "keyword": "年付机场"
+  },
+  {
+    "question": "年付之后想退款容易吗？",
+    "answer": "多数服务的退款政策写得克制，年付后退款的难度通常高于月付。条款里没有明确退款窗口时，应按这笔钱可能拿不回来评估。",
+    "url": "/recommend/yearly/",
+    "pageTitle": "年付机场：折算价、锁定风险与适用条件",
+    "type": "topic",
+    "keyword": "年付机场"
+  },
+  {
+    "question": "第一次用某个机场，建议直接年付吗？",
+    "answer": "不建议。晚高峰状态、节点更新频率与售后响应都需要至少一个月的观察，年付会关掉这段窗口。先用月付或短期档验证，用满一个周期再考虑。",
+    "url": "/recommend/yearly/",
+    "pageTitle": "年付机场：折算价、锁定风险与适用条件",
+    "type": "topic",
+    "keyword": "年付机场"
+  },
+  {
+    "question": "机场页面写着支持 Clash，就能直接选吗？",
+    "answer": "不能直接选。要确认它提供的是可导入第三方客户端的订阅地址，还是只有专属客户端。写着支持 Clash 也可能只是支持 Clash 规则或提供转换后的配置，两种情况对使用者的意义不同。",
+    "url": "/subscription/airport-selection/",
+    "pageTitle": "Clash 机场怎么选：六个判断维度与判断顺序",
+    "type": "topic",
+    "keyword": "Clash 机场选择"
+  },
+  {
+    "question": "节点数量越多，机场越好吗？",
+    "answer": "不能这样判断。节点数量与线路质量没有必然关系，同一批落地可以拆成很多条命名不同的节点。判断线路要看服务商标注的线路类型和资料口径，本站不做性能排名。",
+    "url": "/subscription/airport-selection/",
+    "pageTitle": "Clash 机场怎么选：六个判断维度与判断顺序",
+    "type": "topic",
+    "keyword": "Clash 机场选择"
+  },
+  {
+    "question": "为什么不先把价格排个序再挑？",
+    "answer": "价格在兼容性和套餐结构确认之前没有可比性。一个便宜但不能导入你客户端的套餐，实际价值是零；套餐口径不同时，排队顺序也会误导。",
+    "url": "/subscription/airport-selection/",
+    "pageTitle": "Clash 机场怎么选：六个判断维度与判断顺序",
+    "type": "topic",
+    "keyword": "Clash 机场选择"
+  },
+  {
+    "question": "资料缺失的品牌能不能买？",
+    "answer": "可以把它当备选，但不要当成已确认。资料缺失按待核实处理，购买前直接问客服要订阅地址、套餐条款与设备限制的原文，问不清楚就先不买。",
+    "url": "/subscription/airport-selection/",
+    "pageTitle": "Clash 机场怎么选：六个判断维度与判断顺序",
+    "type": "topic",
+    "keyword": "Clash 机场选择"
+  },
+  {
+    "question": "怎么快速判断手里的订阅是哪种格式？",
+    "answer": "看开头。以 --- 或 proxies: 开头、带缩进结构的通常是 Clash YAML；一长串没有空格和换行的字母数字多半是 Base64；直接以 vmess、vless、trojan、ss 这类前缀开头的是节点链接。",
+    "url": "/subscription/formats/",
+    "pageTitle": "Clash 订阅格式：YAML、Base64 与节点链接到底差在哪",
+    "type": "topic",
+    "keyword": "Clash 订阅格式"
+  },
+  {
+    "question": "Base64 订阅能直接导入 Clash 客户端吗？",
+    "answer": "多数 Clash 系客户端能识别并自动转换成内部配置，但转换出来的策略组和规则由客户端模板决定，不是订阅携带的。同一份 Base64 导入两个客户端，默认分流可能完全不同。",
+    "url": "/subscription/formats/",
+    "pageTitle": "Clash 订阅格式：YAML、Base64 与节点链接到底差在哪",
+    "type": "topic",
+    "keyword": "Clash 订阅格式"
+  },
+  {
+    "question": "转换后节点还在，规则却变了，是什么原因？",
+    "answer": "转换过程通常只保留节点，规则、策略组和 DNS 由转换方用默认模板重建。原始订阅里的分流设计不会原样保留，所以会出现节点数量对得上、分流行为却对不上的情况。",
+    "url": "/subscription/formats/",
+    "pageTitle": "Clash 订阅格式：YAML、Base64 与节点链接到底差在哪",
+    "type": "topic",
+    "keyword": "Clash 订阅格式"
+  },
+  {
+    "question": "订阅格式和节点协议是一回事吗？",
+    "answer": "不是。格式描述配置文件怎么组织，协议描述连接怎么建立。一份 Clash YAML 里可以混用多种协议，一条节点链接只对应一种协议。把两者混着说，讨论时很容易各说各话。",
+    "url": "/subscription/formats/",
+    "pageTitle": "Clash 订阅格式：YAML、Base64 与节点链接到底差在哪",
+    "type": "topic",
+    "keyword": "Clash 订阅格式"
+  },
+  {
+    "question": "免费 Clash 订阅一定不能用吗？",
+    "answer": "不是。来源可追溯的免费订阅可以用，比如自己搭建的节点、可信社区的共享、服务商明确标注期限的试用。问题出在来源不明、配置不可检查的那一类。",
+    "url": "/subscription/free-risks/",
+    "pageTitle": "免费 Clash 订阅的风险与适用边界",
+    "type": "topic",
+    "keyword": "免费订阅风险"
+  },
+  {
+    "question": "用免费订阅上网，内容会被看到吗？",
+    "answer": "HTTPS 站点的正文在代理侧不可见，但连接的域名、时间、流量大小与对端地址可见。HTTP 站点没有加密，内容完全暴露。免费与否不改变这一点，改变的是你不知道对面是谁。",
+    "url": "/subscription/free-risks/",
+    "pageTitle": "免费 Clash 订阅的风险与适用边界",
+    "type": "topic",
+    "keyword": "免费订阅风险"
+  },
+  {
+    "question": "免费订阅速度慢是正常的吗？",
+    "answer": "常见。带宽共享、出口拥挤、限速策略都可能导致慢，这属于免费模式的成本结构，不是个别现象。速度不能作为判断免费订阅是否安全的依据。",
+    "url": "/subscription/free-risks/",
+    "pageTitle": "免费 Clash 订阅的风险与适用边界",
+    "type": "topic",
+    "keyword": "免费订阅风险"
+  },
+  {
+    "question": "什么时候应该放弃免费订阅？",
+    "answer": "出现无法解释的断线、流量异常、配置被改动，或者需要用它承载工作与账号登录时，就该放弃或降级使用。免费订阅更适合应急与验证，不适合承载长期依赖。",
+    "url": "/subscription/free-risks/",
+    "pageTitle": "免费 Clash 订阅的风险与适用边界",
+    "type": "topic",
+    "keyword": "免费订阅风险"
+  },
+  {
+    "question": "订阅需要每天更新吗？",
+    "answer": "不需要。更新频率按服务商公告和自己的需求定，节点有变化或规则需要刷新时更新一次即可。频繁更新没有额外好处，反而更容易遇到短时故障。",
+    "url": "/subscription/management/",
+    "pageTitle": "订阅管理：更新、轮换、多设备与失效处理",
+    "type": "topic",
+    "keyword": "订阅管理"
+  },
+  {
+    "question": "更新订阅后本地改的规则消失了，正常吗？",
+    "answer": "常见。多数客户端以远端内容为准，本地手动改过的策略组和规则会被覆盖。要保留改动，先用覆写或合并机制，或者把改动记在本地，更新后重新应用。",
+    "url": "/subscription/management/",
+    "pageTitle": "订阅管理：更新、轮换、多设备与失效处理",
+    "type": "topic",
+    "keyword": "订阅管理"
+  },
+  {
+    "question": "同一订阅在两台设备上同时用会怎样？",
+    "answer": "取决于服务商的设备数与并发条款。有的允许同时在线，有的会把旧连接顶掉。遇到掉线先看条款原文，再判断是设备数限制还是并发限制。",
+    "url": "/subscription/management/",
+    "pageTitle": "订阅管理：更新、轮换、多设备与失效处理",
+    "type": "topic",
+    "keyword": "订阅管理"
+  },
+  {
+    "question": "订阅打不开，是不是一定过期了？",
+    "answer": "不一定。可能是套餐到期、流量用尽、订阅地址被重置、服务端短时故障，也可能是客户端或网络问题。先分层排查，再决定要不要续费或找客服。",
+    "url": "/subscription/management/",
+    "pageTitle": "订阅管理：更新、轮换、多设备与失效处理",
+    "type": "topic",
+    "keyword": "订阅管理"
+  },
+  {
+    "question": "只支持专属客户端的机场，Clash 用户还有办法用吗？",
+    "answer": "多数情况下没有。专属客户端以账号登录下发节点，不提供可导入第三方客户端的订阅地址。除非服务商另外提供第三方订阅，否则这份服务与 Clash 客户端不兼容。",
+    "url": "/subscription/recommend/",
+    "pageTitle": "Clash 订阅推荐：先看客户端能不能用，再谈价格",
+    "type": "topic",
+    "keyword": "Clash 订阅推荐"
+  },
+  {
+    "question": "为什么不能直接按价格从低到高挑？",
+    "answer": "价格反映的是套餐档次，不反映能不能用。订阅格式不匹配、机场只给专属客户端、设备数不够，都会让低价变成无效成本，把这几项筛完价格才有可比性。",
+    "url": "/subscription/recommend/",
+    "pageTitle": "Clash 订阅推荐：先看客户端能不能用，再谈价格",
+    "type": "topic",
+    "keyword": "Clash 订阅推荐"
+  },
+  {
+    "question": "本站推荐的依据是什么？",
+    "answer": "依据资料口径的兼容性、交付形态与套餐结构，不做性能排名。本站没有独立测速，速度与稳定性只按资料标注来源，不构成使用承诺。",
+    "url": "/subscription/recommend/",
+    "pageTitle": "Clash 订阅推荐：先看客户端能不能用，再谈价格",
+    "type": "topic",
+    "keyword": "Clash 订阅推荐"
+  },
+  {
+    "question": "年付折算价看起来更低，值得直接买吗？",
+    "answer": "先确认客户端与格式能对上，再看条款是否允许中途变更。年付换来的是折算价，代价是提前锁定，中途换服务商的损失要算进成本。",
+    "url": "/subscription/recommend/",
+    "pageTitle": "Clash 订阅推荐：先看客户端能不能用，再谈价格",
+    "type": "topic",
+    "keyword": "Clash 订阅推荐"
+  },
+  {
+    "question": "订阅链接被看到，对方能做什么？",
+    "answer": "对方可以把链接导入自己的客户端，用你的套餐流量，占用并发名额，也可能导致你被服务商风控。链接等同于访问凭据，不是普通的网址。",
+    "url": "/subscription/security/",
+    "pageTitle": "订阅安全：链接泄露会发生什么、怎么防",
+    "type": "topic",
+    "keyword": "订阅安全"
+  },
+  {
+    "question": "只把订阅发给一个朋友，风险大吗？",
+    "answer": "风险取决于对方怎么保存和转手。链接一旦离开你的控制，后续流向无法追踪。确实需要分享时，优先用服务商提供的子账号或单独节点，而不是主订阅地址。",
+    "url": "/subscription/security/",
+    "pageTitle": "订阅安全：链接泄露会发生什么、怎么防",
+    "type": "topic",
+    "keyword": "订阅安全"
+  },
+  {
+    "question": "用第三方转换服务安全吗？",
+    "answer": "转换意味着原始订阅内容会经过第三方服务器，链接与节点信息都可能被记录。转换本身方便，但要接受这个前提，避免在转换站使用主订阅地址。",
+    "url": "/subscription/security/",
+    "pageTitle": "订阅安全：链接泄露会发生什么、怎么防",
+    "type": "topic",
+    "keyword": "订阅安全"
+  },
+  {
+    "question": "怀疑泄露后，改密码有用吗？",
+    "answer": "只改密码通常不够，订阅地址本身仍可继续使用。要同时重置或更换订阅地址，并在所有设备上更新，才算把旧凭据作废。",
+    "url": "/subscription/security/",
+    "pageTitle": "订阅安全：链接泄露会发生什么、怎么防",
+    "type": "topic",
+    "keyword": "订阅安全"
+  },
+  {
+    "question": "写着支持 Clash 的机场，是不是都能导入 Clash Verge Rev？",
+    "answer": "不能这样推断。这句话可能指提供第三方订阅地址，也可能只是支持 Clash 规则或另有专属客户端。付款前要确认能拿到可粘贴的订阅地址，并在客户端里导入验证。",
+    "url": "/subscription/third-party/",
+    "pageTitle": "第三方订阅机场：哪些机场能导入 Clash",
+    "type": "topic",
+    "keyword": "第三方订阅"
+  },
+  {
+    "question": "只给专属客户端的机场，Clash 用户完全没戏吗？",
+    "answer": "多数情况如此。专属客户端以账号登录下发节点，不提供可导入第三方客户端的订阅地址。除非服务商另外提供第三方订阅，否则这份服务与 Clash 客户端不兼容。",
+    "url": "/subscription/third-party/",
+    "pageTitle": "第三方订阅机场：哪些机场能导入 Clash",
+    "type": "topic",
+    "keyword": "第三方订阅"
+  },
+  {
+    "question": "本站品牌档案里的 recorded 是什么意思？",
+    "answer": "表示资料记载支持，但本站没有独立核实。它可以当线索，不能当已经证实的保证。资料缺失的记 pending，冲突的记 conflict，都不默认支持。",
+    "url": "/subscription/third-party/",
+    "pageTitle": "第三方订阅机场：哪些机场能导入 Clash",
+    "type": "topic",
+    "keyword": "第三方订阅"
+  },
+  {
+    "question": "同一个品牌既写双支持，为什么还会出现导入失败？",
+    "answer": "双支持可能只在特定档位提供第三方订阅，也可能两个入口对应不同节点池。确认你买的档位能不能拿到订阅地址，比看品牌层面的标注更准确。",
+    "url": "/subscription/third-party/",
+    "pageTitle": "第三方订阅机场：哪些机场能导入 Clash",
+    "type": "topic",
+    "keyword": "第三方订阅"
+  }
+]

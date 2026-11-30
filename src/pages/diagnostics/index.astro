@@ -1,0 +1,130 @@
+---
+import { getCollection } from 'astro:content';
+import SectionHub from '@components/layout/SectionHub.astro';
+import { BRAND_STATS } from '@data/brands';
+import { webpageSchema, breadcrumbSchema, itemListSchema } from '@lib/seo';
+
+const slugOf = (id: string) => id.split('/').pop() ?? id;
+
+const topics = (await getCollection('topics', ({ data }) => data.section === 'diagnostics' && !data.draft))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((t) => ({
+    slug: slugOf(t.id),
+    title: t.data.title,
+    description: t.data.description,
+    keyword: t.data.keyword,
+    priority: t.data.priority,
+    href: `/diagnostics/${slugOf(t.id)}/`,
+  }));
+
+const articles = (await getCollection('diagnostics', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.pubDate.getTime() - b.data.pubDate.getTime()
+);
+
+const crumbs = [{ label: '首页', href: '/' }, { label: '诊断与风险' }];
+
+const schema = [
+  webpageSchema({
+    path: '/diagnostics/',
+    name: '诊断与风险：订阅、网络与服务商问题的排查路径',
+    description: '按现象定位问题：订阅拉取失败、配置解析错误、节点超时、DNS 异常、TUN 不生效，以及机场风险与服务异常的判断边界。',
+    type: 'CollectionPage',
+    dateModified: '2026-11-30',
+  }),
+  breadcrumbSchema(crumbs),
+  itemListSchema({
+    path: '/diagnostics/',
+    name: '诊断专题与故障文章索引',
+    description: '按问题层级组织的排查内容。',
+    items: [
+      ...topics.map((t) => ({ name: t.title, url: t.href, description: t.description })),
+      ...articles.map((a) => ({ name: a.data.title, url: `/diagnostics/${a.id}/`, description: a.data.description })),
+    ],
+  }),
+];
+---
+
+<SectionHub
+  title="诊断与风险：先定位，再解决"
+  description="按现象而不是按品牌组织排查内容。订阅、客户端、网络、DNS、节点、格式、服务商七个层级，每一层都有对应的验证动作。"
+  path="/diagnostics/"
+  crumbs={crumbs}
+  eyebrow="Section / Diagnostics"
+  h1="诊断与风险"
+  lede="「用不了」是一个结果，不是原因。这个栏目做的是把结果拆成七层，逐层验证。绝大多数问题在前三层就能定位，不需要换机场。"
+  meta={[
+    { label: '诊断专题', value: `${topics.length} 个` },
+    { label: '故障文章', value: `${articles.length} 篇` },
+    { label: '品牌档案', value: `${BRAND_STATS.total} 个` },
+  ]}
+  intro={[
+    '排查最怕的是跳步。订阅地址贴错了、客户端内核版本太低、DNS 被污染、节点真的挂了，这四种情况的表面现象可能完全一样：网页打不开。但解决方式完全不同，盲试只会浪费时间。',
+    '本栏目按「现象 → 层级 → 验证动作」的顺序组织。每一篇文章都从一个具体症状开始，给出可以自己完成的验证步骤，最后才讨论是不是服务商的问题。',
+    '关于风险，需要说明一条边界：本站不会因为某个品牌出现「跑路」相关的搜索词就给它扣帽子。风险判断必须基于可核实的事实，而不是关键词联想。资料缺口是缺口，不是罪证。',
+  ]}
+  topics={topics}
+  topicHeading="风险与权益专题"
+  note="故障排查的具体文章见下方「故障诊断文章」区块，以及各专题页内的排查步骤。"
+  schema={schema}
+>
+  <section class="section section--line">
+    <div class="wrap wrap--wide">
+      <div class="sec-head">
+        <div>
+          <span class="sec-head__index">Layers</span>
+          <h2>七层定位法</h2>
+          <p>从最外层查到最里层，每层只做一个动作。顺序错了会反复推翻结论。</p>
+        </div>
+      </div>
+      <ol class="spec-list">
+        <li><div><strong>订阅层</strong>地址能不能打开、返回什么内容、是否过期。</div></li>
+        <li><div><strong>格式层</strong>返回的是 YAML、Base64 还是 HTML，客户端能不能读。</div></li>
+        <li><div><strong>客户端层</strong>是否能启动、日志有没有解析错误、端口是否被占用。</div></li>
+        <li><div><strong>内核层</strong>内核版本是否支持配置里的协议字段。</div></li>
+        <li><div><strong>节点层</strong>单个节点超时还是全部超时，换地区是否恢复。</div></li>
+        <li><div><strong>网络层</strong>本机网络、运营商、本地网关是否正常。</div></li>
+        <li><div><strong>DNS 层</strong>域名能否解析，解析结果是否被污染。</div></li>
+      </ol>
+
+      <h3 style="margin-top:1.6rem;font-size:1rem">现象与责任方的对应关系</h3>
+      <div class="table-scroll" style="margin-top:0.6rem">
+        <table class="data">
+          <thead><tr><th scope="col">现象</th><th scope="col">优先排查层级</th><th scope="col">典型原因</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">订阅更新失败</th><td>订阅层 / 格式层</td><td>地址过期、被墙、复制不完整、返回 HTML</td></tr>
+            <tr><th scope="row">配置导入报错</th><td>格式层 / 内核层</td><td>YAML 语法错误、内核不认识新字段</td></tr>
+            <tr><th scope="row">节点全部超时</th><td>订阅层 / 节点层</td><td>账户到期、流量耗尽、全节点故障</td></tr>
+            <tr><th scope="row">能连但打不开网页</th><td>DNS 层</td><td>DNS 污染、规则命中错误、策略组全走直连</td></tr>
+            <tr><th scope="row">部分应用不走代理</th><td>客户端层</td><td>系统代理未覆盖、需要 TUN 模式</td></tr>
+            <tr><th scope="row">客户端打不开</th><td>客户端层</td><td>端口占用、依赖缺失、权限不足</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  {
+    articles.length > 0 && (
+      <section class="section section--line">
+        <div class="wrap wrap--wide">
+          <div class="sec-head">
+            <div>
+              <span class="sec-head__index">Articles</span>
+              <h2>故障诊断文章</h2>
+              <p>每篇从一个具体症状开始，给出可自行完成的验证步骤。</p>
+            </div>
+          </div>
+          <div class="acard-grid">
+            {articles.map((a) => (
+              <a class="acard" href={`/diagnostics/${a.id}/`}>
+                <span class="acard__layer">{a.data.layer}</span>
+                <span class="acard__t">{a.data.title}</span>
+                <span class="acard__d">{a.data.symptom}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</SectionHub>

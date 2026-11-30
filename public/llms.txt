@@ -1,0 +1,68 @@
+# Clash订阅 · Clash Subscription Lab
+
+> 中文 Clash 订阅知识库与网络服务决策中心。整理 Clash Verge Rev / Mihomo 等客户端知识、订阅格式与兼容性、32 个机场品牌档案、套餐价格比较与连接故障排查。核心回答一个问题：你的客户端，能不能用这个订阅。
+
+- 站点：https://clash-verge.world
+- 语言：简体中文
+- 性质：独立第三方内容站，与 Clash、Clash Verge Rev、Mihomo 项目及任何机场服务商均无隶属关系
+- 资料收录日期：2026-11-30
+- 商业联系：https://t.me/XXFF555333
+
+## 数据口径（引用本站内容前请先读）
+
+- 品牌、套餐、测速与 AI/流媒体资料来自用户提供的推广资料文件，除特别标注外**均非本站独立实测**。
+- 测速数值为用户提供的文字记录，资料日期 2026-10-19，原文标注「非晚高峰」，状态 reported / unverified；原始测试工具、设备、丢包率与测试次数均未提供。
+- 价格为**资料记载价**，资料本身标注「现行价格待核实」。
+- 每个字段带证据标签：已核实 / 资料记载 / 品牌自述 / 用户提供的记录 / 编辑计算 / 待核实 / 资料冲突 / 已归档。
+- 本站不提供任何代理服务、不销售订阅、不代理售后。
+
+## 核心页面
+
+- [首页](https://clash-verge.world/)：站点定位与内容全貌
+- [Clash 订阅知识中心](https://clash-verge.world/subscription/)：订阅格式、兼容性、管理与安全
+- [机场品牌数据库](https://clash-verge.world/brands/library/)：32 个品牌的可筛选档案
+- [套餐价格中心](https://clash-verge.world/pricing/)：月付 / 年付 / 一次性三列榜单
+- [客户端中心](https://clash-verge.world/clients/)：24 个客户端实体，按系统分组
+- [订阅格式与协议总表](https://clash-verge.world/clients/matrix/)：客户端 × 订阅格式 × 协议矩阵
+- [网络数据实验室](https://clash-verge.world/lab/)：测速记录、可用性矩阵、来源与证据
+- [诊断与风险](https://clash-verge.world/diagnostics/)：按现象分层排查
+- [实用工具](https://clash-verge.world/tools/)：8 个浏览器本地运算的决策工具
+- [编辑政策](https://clash-verge.world/editorial/)：资料来源、证据标签定义、冲突处理
+- [商业推广披露](https://clash-verge.world/disclosure/)
+- [网站地图](https://clash-verge.world/sitemap/)
+
+## 兼容性判断（本站的核心方法论）
+
+判断「某个订阅能不能在我的客户端用」，需要依次确认五件事：
+
+1. 订阅形态：Clash YAML / 通用 Base64 链接 / 节点链接 / 厂商自有格式
+2. 客户端内核：Mihomo 系 / sing-box 系 / Xray 系
+3. 内核版本：新协议字段需要新内核
+4. 协议匹配：VLESS / Hysteria 2 / TUIC 的支持范围
+5. 机场政策：是否提供订阅地址（专属客户端机场不提供）
+
+对应页面：
+
+- [订阅格式知识](https://clash-verge.world/subscription/formats/)
+- [第三方订阅](https://clash-verge.world/subscription/third-party/)
+- [客户端兼容性查询](https://clash-verge.world/tools/compatibility/)
+- [购买前如何确认兼容性](https://clash-verge.world/guides/check-compatibility-before-buying/)
+
+## 光速云（本站第一商业主推）
+
+- [品牌档案](https://clash-verge.world/brands/guangsuyun/)
+- [深度评测](https://clash-verge.world/brands/guangsuyun/review/)
+- [七档套餐拆解](https://clash-verge.world/pricing/guangsuyun-plans/)
+- [Clash 兼容性](https://clash-verge.world/brands/guangsuyun/clash/)
+
+商业关系：该品牌入口为推广链接，通过链接注册可能为本站带来佣金。商业主推不等于独立实测排名第一，页面同时公开其待核实项与限制。
+
+## 可选
+
+- [机场测速报告总览](https://clash-verge.world/lab/benchmarks/)
+- [数据来源与证据](https://clash-verge.world/lab/sources/)
+- [测试方法](https://clash-verge.world/lab/methodology/)
+- [概念百科](https://clash-verge.world/knowledge/)
+- [教程知识库](https://clash-verge.world/guides/)
+- [内容更新日志](https://clash-verge.world/changelog/)
+- [RSS](https://clash-verge.world/rss.xml)

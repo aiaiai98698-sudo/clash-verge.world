@@ -1,0 +1,265 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHead from '@components/layout/PageHead.astro';
+import { BRANDS, FEATURED, HISTORICAL, LIBRARY, brandHref } from '@data/brands';
+import { CLIENTS } from '@data/clients/clients';
+import { webpageSchema, breadcrumbSchema } from '@lib/seo';
+
+const crumbs = [{ label: '首页', href: '/' }, { label: '网站地图' }];
+
+const guides = await getCollection('guides', ({ data }) => !data.draft);
+const knowledge = await getCollection('knowledge', ({ data }) => !data.draft);
+const diagnostics = await getCollection('diagnostics', ({ data }) => !data.draft);
+const comparisons = await getCollection('comparisons', ({ data }) => !data.draft);
+const reviews = await getCollection('reviews', ({ data }) => !data.draft);
+const reviewsByBrand = new Map(reviews.map((r) => [r.data.brand, r.id]));
+
+const topics = await getCollection('topics', ({ data }) => !data.draft);
+const topicsBySection: Record<string, typeof topics> = {};
+for (const t of topics) {
+  const key = t.data.section;
+  topicsBySection[key] = topicsBySection[key] ? [...topicsBySection[key], t] : [t];
+}
+for (const key of Object.keys(topicsBySection)) {
+  topicsBySection[key].sort((a, b) => a.data.order - b.data.order);
+}
+
+const tools = [
+  ['plan-finder', '机场套餐选择器'],
+  ['budget', '预算计算器'],
+  ['traffic', '流量计算器'],
+  ['brand-compare', '品牌对比工具'],
+  ['compatibility', '客户端兼容性查询'],
+  ['format-check', '订阅格式识别'],
+  ['billing-compare', '年付与月付比较'],
+  ['onetime-decision', '不限时套餐决策'],
+] as const;
+
+const statics = [
+  ['/', '首页'],
+  ['/subscription/', 'Clash订阅'],
+  ['/clients/', '客户端中心'],
+  ['/clients/matrix/', '订阅格式与协议总表'],
+  ['/recommend/', '机场推荐'],
+  ['/brands/', '品牌实验室'],
+  ['/brands/library/', '机场品牌数据库'],
+  ['/brands/compare/', '品牌对比'],
+  ['/brands/alternatives/', '机场替代方案'],
+  ['/brands/operations/', '品牌运营档案'],
+  ['/brands/deals/', '优惠活动资料'],
+  ['/pricing/', '套餐价格中心'],
+  ['/guides/', '教程知识库'],
+  ['/knowledge/', '概念百科'],
+  ['/lab/', '网络数据实验室'],
+  ['/lab/benchmarks/', '机场测速报告'],
+  ['/diagnostics/', '诊断与风险'],
+  ['/tools/', '实用工具'],
+  ['/about/', '关于本站'],
+  ['/editorial/', '编辑政策'],
+  ['/disclosure/', '商业推广披露'],
+  ['/privacy/', '隐私政策'],
+  ['/terms/', '服务条款'],
+  ['/contact/', '联系方式'],
+  ['/changelog/', '内容更新日志'],
+] as const;
+
+const total =
+  statics.length +
+  BRANDS.length +
+  CLIENTS.length +
+  guides.length +
+  knowledge.length +
+  diagnostics.length +
+  comparisons.length +
+  reviews.length +
+  topics.length +
+  tools.length;
+
+const schema = [webpageSchema({ path: '/sitemap/', name: '网站地图', description: '全部有效页面的 HTML 索引。', dateModified: '2026-11-30' }), breadcrumbSchema(crumbs)];
+---
+
+<BaseLayout
+  title="网站地图：全部页面索引"
+  description={`HTML 网站地图，列出全部 ${total} 个有效页面：品牌档案、客户端、教程、百科、诊断、数据报告与工具。`}
+  path="/sitemap/"
+  schema={schema}
+  noindex={false}
+>
+  <PageHead
+    crumbs={crumbs}
+    eyebrow="Sitemap"
+    title="网站地图"
+    lede={`全部 ${total} 个有效页面的文字索引。XML 站点地图见 /sitemap-index.xml，本页供读者与爬虫按结构浏览。`}
+    meta={[{ label: '页面总数', value: `${total}` }]}
+  />
+
+  <section class="section--tight">
+    <div class="wrap wrap--wide">
+      <div class="smgrid">
+        <div class="smcol">
+          <h2 class="smh">主要栏目</h2>
+          <ul class="smlist">
+            {statics.map(([href, label]) => <li><a href={href}>{label}</a></li>)}
+          </ul>
+
+          <h2 class="smh">实用工具</h2>
+          <ul class="smlist">
+            {tools.map(([slug, label]) => <li><a href={`/tools/${slug}/`}>{label}</a></li>)}
+          </ul>
+
+          <h2 class="smh">品牌对比</h2>
+          <ul class="smlist">
+            {comparisons.map((c) => <li><a href={`/brands/compare/${c.id}/`}>{c.data.title}</a></li>)}
+          </ul>
+        </div>
+
+        <div class="smcol">
+          <h2 class="smh">订阅专题</h2>
+          <ul class="smlist">
+            {(topicsBySection['subscription'] ?? []).map((t) => <li><a href={`/subscription/${t.id.split('/').pop()}/`}>{t.data.title}</a></li>)}
+          </ul>
+
+          <h2 class="smh">推荐专题</h2>
+          <ul class="smlist">
+            {(topicsBySection['recommend'] ?? []).map((t) => <li><a href={`/recommend/${t.id.split('/').pop()}/`}>{t.data.title}</a></li>)}
+          </ul>
+
+          <h2 class="smh">价格专题</h2>
+          <ul class="smlist">
+            {(topicsBySection['pricing'] ?? []).map((t) => <li><a href={`/pricing/${t.id.split('/').pop()}/`}>{t.data.title}</a></li>)}
+          </ul>
+        </div>
+
+        <div class="smcol">
+          <h2 class="smh">数据实验室</h2>
+          <ul class="smlist">
+            {(topicsBySection['lab'] ?? []).map((t) => <li><a href={`/lab/${t.id.split('/').pop()}/`}>{t.data.title}</a></li>)}
+            {BRANDS.filter((b) => b.benchmark).map((b) => (
+              <li><a href={`/lab/reports/${b.slug}/`}>{b.name}测速报告</a></li>
+            ))}
+          </ul>
+
+          <h2 class="smh">诊断与风险</h2>
+          <ul class="smlist">
+            {(topicsBySection['diagnostics'] ?? []).map((t) => <li><a href={`/diagnostics/${t.id.split('/').pop()}/`}>{t.data.title}</a></li>)}
+            {diagnostics.map((d) => <li><a href={`/diagnostics/${d.id}/`}>{d.data.title}</a></li>)}
+          </ul>
+        </div>
+
+        <div class="smcol">
+          <h2 class="smh">教程</h2>
+          <ul class="smlist">
+            {guides.map((g) => <li><a href={`/guides/${g.id}/`}>{g.data.title}</a></li>)}
+          </ul>
+        </div>
+
+        <div class="smcol">
+          <h2 class="smh">概念百科</h2>
+          <ul class="smlist">
+            {knowledge.map((k) => <li><a href={`/knowledge/${k.id}/`}>{k.data.title}</a></li>)}
+          </ul>
+        </div>
+
+        <div class="smcol">
+          <h2 class="smh">客户端</h2>
+          <ul class="smlist">
+            {['Windows', 'macOS', 'Android', 'iOS', 'Linux', 'OpenWrt'].map((p) => {
+              const slug = p === 'iOS' ? 'ios' : p.toLowerCase();
+              return <li><a href={`/clients/${slug}/`}>{p} 客户端</a></li>;
+            })}
+            {CLIENTS.map((c) => <li><a href={`/clients/${c.slug}/`}>{c.name}</a></li>)}
+          </ul>
+        </div>
+
+        <div class="smcol">
+          <h2 class="smh">品牌档案（商业展示顺序）</h2>
+          <ul class="smlist">
+            {FEATURED.map((b) => (
+              <li>
+                <a href={brandHref(b.slug)}>{b.name}</a>
+                {reviewsByBrand.has(b.slug) && <a class="smrev" href={`/brands/${b.slug}/review/`}>评测</a>}
+              </li>
+            ))}
+          </ul>
+          <h2 class="smh">品牌库</h2>
+          <ul class="smlist">
+            {LIBRARY.map((b) => <li><a href={brandHref(b.slug)}>{b.name}</a></li>)}
+          </ul>
+          <h2 class="smh">历史档案</h2>
+          <ul class="smlist">
+            {HISTORICAL.map((b) => <li><a href={brandHref(b.slug)}>{b.name}</a></li>)}
+          </ul>
+        </div>
+      </div>
+
+      <p class="micro" style="margin-top:1.6rem">
+        XML 站点地图：<a href="/sitemap-index.xml">/sitemap-index.xml</a> ·
+        RSS：<a href="/rss.xml">/rss.xml</a> ·
+        搜索：<a href="/search/">站内搜索</a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .smgrid {
+    columns: 3;
+    column-gap: 2rem;
+  }
+
+  @media (max-width: 900px) {
+    .smgrid {
+      columns: 2;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .smgrid {
+      columns: 1;
+    }
+  }
+
+  .smcol {
+    break-inside: avoid;
+    margin-bottom: 1.6rem;
+  }
+
+  .smh {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink);
+    padding-bottom: 0.3rem;
+    border-bottom: 1px solid var(--line-strong);
+    margin-bottom: 0.4rem;
+  }
+
+  .smlist li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    border-bottom: 1px solid var(--line-faint);
+  }
+
+  .smlist a {
+    display: block;
+    padding: 0.22rem 0;
+    font-size: 0.76rem;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+
+  .smlist a:hover {
+    color: var(--accent-deep);
+    text-decoration: none;
+  }
+
+  .smrev {
+    font-size: 0.6rem !important;
+    color: var(--accent-deep) !important;
+    padding: 0 !important;
+    margin-left: auto;
+  }
+</style>

@@ -1,0 +1,268 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHead from '@components/layout/PageHead.astro';
+import SectionHead from '@components/layout/SectionHead.astro';
+import { SITE_CHANGELOG, CHANGE_KIND_LABEL } from '@data/changelog';
+import { fmtIsoDate } from '@lib/format';
+import { webpageSchema, breadcrumbSchema, itemListSchema } from '@lib/seo';
+
+const crumbs = [{ label: '首页', href: '/' }, { label: '内容更新日志' }];
+
+/* 文章类内容的更新时间（updatedDate 优先，其次 pubDate） */
+const collections = ['guides', 'knowledge', 'diagnostics', 'comparisons', 'reviews', 'topics'] as const;
+
+const baseOf: Record<string, string> = {
+  guides: '/guides/',
+  knowledge: '/knowledge/',
+  diagnostics: '/diagnostics/',
+  comparisons: '/brands/compare/',
+  reviews: '/brands/',
+  topics: '/',
+};
+
+const contentUpdates: { date: string; title: string; href: string; collection: string; isUpdate: boolean }[] = [];
+
+for (const name of collections) {
+  const entries = await getCollection(name, ({ data }) => !data.draft);
+  for (const entry of entries) {
+    const stamp = entry.data.updatedDate ?? entry.data.pubDate;
+    let href: string;
+    if (name === 'reviews') href = `/brands/${entry.data.brand}/review/`;
+    else if (name === 'topics') href = `/${entry.data.section}/${entry.id.split('/').pop()}/`;
+    else href = `${baseOf[name]}${entry.id}/`;
+    contentUpdates.push({
+      date: fmtIsoDate(stamp),
+      title: entry.data.title,
+      href,
+      collection: name,
+      isUpdate: Boolean(entry.data.updatedDate),
+    });
+  }
+}
+
+const latestContent = contentUpdates
+  .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.title.localeCompare(b.title)))
+  .slice(0, 24);
+
+const manualByDate = [...SITE_CHANGELOG].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+
+const schema = [
+  webpageSchema({
+    path: '/changelog/',
+    name: '内容更新日志',
+    description: '站点数据层、功能与内容口径的变更记录，以及最近更新的文章清单。',
+    dateModified: manualByDate[0]?.date ?? '2026-11-30',
+  }),
+  breadcrumbSchema(crumbs),
+  itemListSchema({
+    path: '/changelog/',
+    name: '站点变更记录',
+    description: '按日期倒序的站点与数据变更。',
+    items: manualByDate.map((c) => ({ name: `${c.date} ${c.title}`, url: c.href ?? '/changelog/' })),
+  }),
+];
+---
+
+<BaseLayout
+  title="内容更新日志：数据与口径的变更记录"
+  description="记录站点数据层、功能与内容口径的实质变更，以及最近更新的文章。资料收录日期 2026-11-30，价格与测速的有效期以此为准。"
+  path="/changelog/"
+  schema={schema}
+  showDataNote={true}
+>
+  <PageHead
+    crumbs={crumbs}
+    eyebrow="Changelog"
+    title="内容更新日志"
+    lede="这个页面记录两类变化：一是数据层与口径（品牌、套餐、价格、状态），二是站点功能。文章本身的更新看下方清单。数据一旦改动，这里留痕，方便你判断手上的信息是不是最新的。"
+    meta={[
+      { label: '数据变更', value: `${SITE_CHANGELOG.filter((c) => c.kind === 'data').length} 条` },
+      { label: '功能变更', value: `${SITE_CHANGELOG.filter((c) => c.kind === 'site').length} 条` },
+      { label: '最近内容更新', value: latestContent[0]?.date ?? '—' },
+    ]}
+  />
+
+  <section class="section--tight">
+    <div class="wrap wrap--wide">
+      <div class="callout callout--info">
+        <span class="callout__label">怎么用这一页</span>
+        <p>
+          价格与测速都标注了资料日期。如果你看到的内容与这里记录的日期不一致，说明页面版本较旧，
+          请以站点当前页面为准。数据冲突的处理方式见 <a href="/editorial/">编辑政策</a>，
+          具体冲突登记见 <a href="/lab/sources/">数据来源与证据</a>。
+        </p>
+      </div>
+
+      <div class="log">
+        {
+          manualByDate.map((entry) => (
+            <article class="log__row">
+              <div class="log__date mono">{entry.date}</div>
+              <div class="log__body">
+                <div class="log__head">
+                  <span class:list={['log__kind', `is-${entry.kind}`]}>{CHANGE_KIND_LABEL[entry.kind]}</span>
+                  <h2 class="log__title">{entry.title}</h2>
+                </div>
+                {entry.detail && <p class="log__detail">{entry.detail}</p>}
+                {entry.href && <a class="log__link" href={entry.href}>查看相关页面 →</a>}
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--line">
+    <div class="wrap wrap--wide">
+      <SectionHead
+        index="02 / Content"
+        title="最近更新的内容"
+        desc="按文章标注的更新日期倒序，取最近 24 条。更早的内容可通过各栏目首页浏览。"
+        actionLabel="全部教程"
+        actionHref="/guides/"
+      />
+      <ul class="clist">
+        {
+          latestContent.map((item) => (
+            <li>
+              <span class="clist__date mono">{item.date}</span>
+              <a class="clist__title" href={item.href}>{item.title}</a>
+              {item.isUpdate && <span class="clist__tag">有实质更新</span>}
+            </li>
+          ))
+        }
+      </ul>
+      <p class="micro" style="margin-top:1rem">
+        「有实质更新」表示该文章在发布后做过内容修改。格式与文案微调不会改动更新时间，见
+        <a href="/editorial/">编辑政策</a>。
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .log {
+    margin-top: 1.2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .log__row {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: 1.2rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line-faint);
+  }
+
+  @media (max-width: 720px) {
+    .log__row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.5rem;
+    }
+  }
+
+  .log__date {
+    font-size: 0.72rem;
+    color: var(--muted-soft);
+    padding-top: 0.15rem;
+    letter-spacing: 0.02em;
+  }
+
+  .log__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  .log__kind {
+    font-size: 0.6rem;
+    font-weight: 600;
+    padding: 0.04rem 0.34rem;
+    border-radius: 2px;
+    border: 1px solid var(--line);
+    background: var(--surface-alt);
+    color: var(--muted);
+    white-space: nowrap;
+    line-height: 1.7;
+  }
+
+  .log__kind.is-data {
+    color: var(--accent-deep);
+    background: var(--accent-tint);
+    border-color: #cddfff;
+  }
+
+  .log__kind.is-site {
+    color: #0b6f86;
+    background: var(--info-tint);
+    border-color: #bfe3ee;
+  }
+
+  .log__kind.is-policy {
+    color: #a35208;
+    background: var(--warn-tint);
+    border-color: #f3ddb8;
+  }
+
+  .log__title {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .log__detail {
+    margin-top: 0.4rem;
+    font-size: 0.82rem;
+    line-height: 1.85;
+    color: var(--ink-soft);
+    max-width: 760px;
+  }
+
+  .log__link {
+    display: inline-block;
+    margin-top: 0.5rem;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--accent-deep);
+  }
+
+  .clist {
+    border-top: 1px solid var(--line);
+  }
+
+  .clist li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem 0.9rem;
+    padding: 0.5rem 0.15rem;
+    border-bottom: 1px solid var(--line-faint);
+  }
+
+  .clist__date {
+    font-size: 0.66rem;
+    color: var(--muted-soft);
+    flex: none;
+  }
+
+  .clist__title {
+    font-size: 0.84rem;
+    color: var(--ink-soft);
+  }
+
+  .clist__title:hover {
+    color: var(--accent-deep);
+  }
+
+  .clist__tag {
+    font-size: 0.6rem;
+    color: #0b6f86;
+    background: var(--info-tint);
+    border: 1px solid #bfe3ee;
+    border-radius: 2px;
+    padding: 0 0.28rem;
+    line-height: 1.7;
+  }
+</style>

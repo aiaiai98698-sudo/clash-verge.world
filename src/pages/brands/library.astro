@@ -1,0 +1,312 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHead from '@components/layout/PageHead.astro';
+import BrandCard from '@components/brand/BrandCard.astro';
+
+import { BRANDS, BRAND_STATS, brandHref } from '@data/brands';
+import { buildBrandView } from '@lib/brand-view';
+import { webpageSchema, itemListSchema, breadcrumbSchema } from '@lib/seo';
+
+const crumbs = [{ label: '首页', href: '/' }, { label: '品牌实验室', href: '/brands/' }, { label: '机场品牌数据库' }];
+
+const rows = BRANDS.map((brand) => {
+  const view = buildBrandView(brand);
+  const clashState =
+    brand.compat.clash === 'confirmed' || brand.compat.clash === 'recorded'
+      ? 'yes'
+      : brand.compat.clash === 'proprietary_only'
+        ? 'no'
+        : 'pending';
+  return {
+    brand,
+    view,
+    clashState,
+    price: view.cheapestMonthly?.monthlyEquivalent ?? null,
+    order: brand.displayOrder ?? 900,
+  };
+});
+
+const schema = [
+  webpageSchema({
+    path: '/brands/library/',
+    name: '机场品牌数据库：32 个品牌的筛选与排序',
+    description: '按客户端方式、Clash 兼容性、价格门槛与数据状态筛选 32 个机场品牌档案。',
+    type: 'CollectionPage',
+    dateModified: '2026-11-30',
+  }),
+  breadcrumbSchema(crumbs),
+  itemListSchema({
+    path: '/brands/library/',
+    name: '机场品牌数据库',
+    description: '全部品牌档案，含商业重点、品牌库与历史档案。',
+    items: BRANDS.map((b) => ({ name: b.name, url: brandHref(b.slug), description: b.tagline })),
+  }),
+];
+---
+
+<BaseLayout
+  title="机场品牌数据库：筛选 32 个品牌"
+  description="按客户端方式、Clash 兼容性、价格门槛、资料状态筛选 32 个机场品牌。所有数据来自同一批来源文件，缺字段标待核实，不虚构套餐与测速。"
+  path="/brands/library/"
+  schema={schema}
+  showDataNote={true}
+>
+  <PageHead
+    crumbs={crumbs}
+    eyebrow="Section / Brand Database"
+    title="机场品牌数据库"
+    lede="32 个品牌，四层资料状态。筛选条件全部在浏览器本地执行，不上传任何数据。排序与筛选只作用于已记录字段，缺失字段不会被当作 0 或最优。"
+    meta={[
+      { label: '全部品牌', value: `${BRAND_STATS.total} 个` },
+      { label: '可导入 Clash', value: `${BRAND_STATS.clashReady} 个` },
+      { label: '存在冲突', value: `${BRAND_STATS.conflicts} 个` },
+      { label: '历史档案', value: `${BRAND_STATS.historical} 个` },
+    ]}
+  />
+
+  <section class="section--tight">
+    <div class="wrap wrap--wide">
+      <form class="filters" id="brand-filters" onsubmit="return false">
+        <div class="filters__row">
+          <label class="field filters__search">
+            <span class="field__label">搜索品牌</span>
+            <input type="search" id="f-q" placeholder="品牌名、别名或关键词" autocomplete="off" />
+          </label>
+
+          <label class="field">
+            <span class="field__label">客户端方式</span>
+            <select id="f-access">
+              <option value="">全部</option>
+              <option value="dual">自研 + 第三方订阅</option>
+              <option value="third_party_subscription">仅第三方订阅</option>
+              <option value="proprietary_client">专属客户端</option>
+              <option value="pending">待核实</option>
+              <option value="conflict">资料冲突</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span class="field__label">Clash 兼容</span>
+            <select id="f-clash">
+              <option value="">全部</option>
+              <option value="yes">可导入</option>
+              <option value="no">不可导入（专属客户端）</option>
+              <option value="pending">待核实</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span class="field__label">资料状态</span>
+            <select id="f-status">
+              <option value="">全部</option>
+              <option value="recorded">资料记载</option>
+              <option value="conflict">资料冲突</option>
+              <option value="pending">待核实</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span class="field__label">排序</span>
+            <select id="f-sort">
+              <option value="order">商业展示顺序</option>
+              <option value="price-asc">月均门槛：低到高</option>
+              <option value="price-desc">月均门槛：高到低</option>
+              <option value="plans">套餐数量：多到少</option>
+              <option value="pending">待核实项：少到多</option>
+            </select>
+          </label>
+        </div>
+        <div class="filters__foot">
+          <p class="filters__count" id="f-count">共 {rows.length} 个品牌</p>
+          <label class="checkline filters__only">
+            <input type="checkbox" id="f-current" />
+            <span>仅显示当前品牌（隐藏历史档案）</span>
+          </label>
+          <button type="button" class="btn btn--ghost btn--sm" id="f-reset">重置筛选</button>
+        </div>
+        <p class="filters__disclosure">
+          卡片内「查看入口」为推广链接，通过链接注册可能为本站带来佣金；资料收录价与条款可能已变化，请以服务商页面为准。
+        </p>
+      </form>
+
+      <div class="grid g3 libgrid" id="lib-grid">
+        {
+          rows.map(({ brand, view, clashState, price, order }) => (
+            <div
+              class="libitem"
+              data-name={`${brand.name} ${brand.nameEn} ${brand.aliases.join(' ')} ${brand.tagline} ${brand.positioning.join(' ')}`.toLowerCase()}
+              data-access={brand.clientAccess}
+              data-clash={clashState}
+              data-status={brand.dataStatus}
+              data-price={price ?? ''}
+              data-plans={brand.plans.length}
+              data-pending={brand.pending.length}
+              data-order={order}
+              data-current={brand.status === 'current' ? 'true' : 'false'}
+              data-tier={brand.tier}
+            >
+              <BrandCard brand={brand} variant="full" showCta={true} />
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="empty" id="lib-empty" hidden>
+        <strong>没有符合条件的品牌</strong>
+        试试放宽筛选条件，或清空搜索关键词。也可以直接查看 <a href="/brands/">品牌实验室总览</a>。
+      </div>
+
+      <p class="micro" style="margin-top:1.2rem">
+        排序说明：月均门槛取该品牌当前套餐中月均折算最低的一档；只给出资料折算价、没有应付总额的品牌按折算值参与排序，
+        并在卡片上标注。历史档案的套餐不进入当前价格排序。
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const grid = document.getElementById('lib-grid') as HTMLElement | null;
+  const items = grid ? Array.from(grid.querySelectorAll<HTMLElement>('.libitem')) : [];
+  const q = document.getElementById('f-q') as HTMLInputElement | null;
+  const access = document.getElementById('f-access') as HTMLSelectElement | null;
+  const clash = document.getElementById('f-clash') as HTMLSelectElement | null;
+  const status = document.getElementById('f-status') as HTMLSelectElement | null;
+  const sort = document.getElementById('f-sort') as HTMLSelectElement | null;
+  const onlyCurrent = document.getElementById('f-current') as HTMLInputElement | null;
+  const reset = document.getElementById('f-reset') as HTMLButtonElement | null;
+  const countEl = document.getElementById('f-count');
+  const emptyEl = document.getElementById('lib-empty');
+
+  function apply() {
+    if (!grid) return;
+    const term = (q?.value ?? '').trim().toLowerCase();
+    const a = access?.value ?? '';
+    const c = clash?.value ?? '';
+    const s = status?.value ?? '';
+    const cur = onlyCurrent?.checked ?? false;
+
+    let visible = 0;
+    items.forEach((el) => {
+      const ok =
+        (!term || (el.dataset.name ?? '').includes(term)) &&
+        (!a || el.dataset.access === a) &&
+        (!c || el.dataset.clash === c) &&
+        (!s || el.dataset.status === s) &&
+        (!cur || el.dataset.current === 'true');
+      el.hidden = !ok;
+      if (ok) visible += 1;
+    });
+
+    if (countEl) countEl.textContent = `共 ${visible} 个品牌`;
+    if (emptyEl) emptyEl.hidden = visible !== 0;
+
+    const mode = sort?.value ?? 'order';
+    const sorted = items.slice().sort((x, y) => {
+      const num = (v: string | undefined, fallback: number) => {
+        const n = Number(v);
+        return Number.isFinite(n) && v !== '' ? n : fallback;
+      };
+      switch (mode) {
+        case 'price-asc':
+          return num(x.dataset.price, 9999) - num(y.dataset.price, 9999) || num(x.dataset.order, 900) - num(y.dataset.order, 900);
+        case 'price-desc':
+          return num(y.dataset.price, -1) - num(x.dataset.price, -1) || num(x.dataset.order, 900) - num(y.dataset.order, 900);
+        case 'plans':
+          return num(y.dataset.plans, 0) - num(x.dataset.plans, 0);
+        case 'pending':
+          return num(x.dataset.pending, 0) - num(y.dataset.pending, 0);
+        default:
+          return num(x.dataset.order, 900) - num(y.dataset.order, 900);
+      }
+    });
+    sorted.forEach((el) => grid.appendChild(el));
+  }
+
+  [q, access, clash, status, sort].forEach((el) => el?.addEventListener('input', apply));
+  onlyCurrent?.addEventListener('change', apply);
+  reset?.addEventListener('click', () => {
+    if (q) q.value = '';
+    if (access) access.value = '';
+    if (clash) clash.value = '';
+    if (status) status.value = '';
+    if (sort) sort.value = 'order';
+    if (onlyCurrent) onlyCurrent.checked = false;
+    apply();
+  });
+
+  apply();
+</script>
+
+<style>
+  .filters {
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    padding: 0.9rem 1rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .filters__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) repeat(4, minmax(0, 1fr));
+    gap: 0.7rem;
+  }
+
+  @media (max-width: 980px) {
+    .filters__row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .filters__search {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .filters__row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .filters__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.7rem 1.2rem;
+    margin-top: 0.8rem;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--line-faint);
+  }
+
+  .filters__count {
+    font-size: 0.76rem;
+    color: var(--muted);
+    font-family: var(--font-mono);
+  }
+
+  .filters__disclosure {
+    margin-top: 0.6rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--line-faint);
+    font-size: 0.68rem;
+    line-height: 1.65;
+    color: var(--muted-soft);
+  }
+
+  .filters__only {
+    font-size: 0.74rem;
+    color: var(--muted);
+    margin-left: auto;
+  }
+
+  .libgrid {
+    gap: 0.85rem;
+  }
+
+  .libitem[hidden] {
+    display: none;
+  }
+
+  #lib-empty {
+    margin-top: 1rem;
+  }
+</style>

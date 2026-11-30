@@ -1,0 +1,143 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHead from '@components/layout/PageHead.astro';
+import SectionHead from '@components/layout/SectionHead.astro';
+import { fmtDate } from '@lib/format';
+import { webpageSchema, breadcrumbSchema, itemListSchema } from '@lib/seo';
+
+const all = (await getCollection('knowledge', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.pubDate.getTime() - b.data.pubDate.getTime()
+);
+
+const byCluster: Record<string, typeof all> = {};
+for (const item of all) {
+  const key = item.data.cluster;
+  byCluster[key] = byCluster[key] ? [...byCluster[key], item] : [item];
+}
+
+const clusterLabel: Record<string, string> = {
+  subscription: '订阅与格式',
+  network: '网络与协议',
+  security: '安全与风险',
+  knowledge: '概念基础',
+  clients: '客户端',
+};
+
+const crumbs = [{ label: '首页', href: '/' }, { label: '概念百科' }];
+
+const schema = [
+  webpageSchema({
+    path: '/knowledge/',
+    name: '概念百科：Clash、订阅格式、协议与线路',
+    description: '把 Clash 生态里的技术名词讲清楚：Clash 是什么、订阅与机场的关系、VLESS/Trojan/Hysteria 2 协议、IEPL 与 IPLC、TUN 模式与 DNS 解析。',
+    type: 'CollectionPage',
+    dateModified: '2026-11-30',
+  }),
+  breadcrumbSchema(crumbs),
+  itemListSchema({
+    path: '/knowledge/',
+    name: '概念百科索引',
+    description: '全部概念条目。',
+    items: all.map((k) => ({ name: k.data.title, url: `/knowledge/${k.id}/`, description: k.data.description })),
+  }),
+];
+---
+
+<BaseLayout
+  title="概念百科：Clash、订阅格式、协议与线路"
+  description="把 Clash 生态的技术名词讲清楚：订阅与机场的关系、VLESS 与 Hysteria 2、IEPL 与 IPLC 的区别、TUN 模式、DNS 解析与订阅转换风险。"
+  path="/knowledge/"
+  schema={schema}
+  showDataNote={true}
+>
+  <PageHead
+    crumbs={crumbs}
+    eyebrow="Section / Knowledge"
+    title="概念百科"
+    lede="教程解决「怎么做」，这里解决「它为什么这样」。每个条目先给一句话定义，再讲机制、边界与常见误解。看不懂术语时来这里查，不用先读十篇教程。"
+    meta={[
+      { label: '条目数', value: `${all.length} 条` },
+      { label: '分类', value: `${Object.keys(byCluster).length} 组` },
+    ]}
+  >
+    <div class="cluster">
+      <a class="btn btn--primary btn--sm" href="/guides/">返回教程</a>
+      <a class="btn btn--ghost btn--sm" href="/lab/routes/">线路与协议专题</a>
+    </div>
+  </PageHead>
+
+  {
+    Object.entries(byCluster).map(([cluster, items]) => (
+      <section class="section section--line">
+        <div class="wrap wrap--wide">
+          <SectionHead index={`Group / ${cluster}`} title={clusterLabel[cluster] ?? cluster} desc={`${items.length} 条`} />
+          <div class="grid g3">
+            {items.map((k) => (
+              <a class="kcard" href={`/knowledge/${k.id}/`}>
+                <span class="kcard__t">{k.data.title}</span>
+                <span class="kcard__d">{k.data.description}</span>
+                <span class="kcard__m mono">
+                  {k.data.entity ?? k.data.keyword} · {fmtDate(k.data.pubDate)}
+                </span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    ))
+  }
+
+  {
+    all.length === 0 && (
+      <section class="section">
+        <div class="wrap">
+          <div class="empty">
+            <strong>条目整理中</strong>
+            可以先看 <a href="/guides/">教程知识库</a>。
+          </div>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .kcard {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    border: 1px solid var(--line);
+    border-left: 2px solid var(--accent-2);
+    border-radius: 0 var(--r-sm) var(--r-sm) 0;
+    background: var(--surface);
+    padding: 0.75rem 0.85rem;
+    color: inherit;
+    height: 100%;
+  }
+
+  .kcard:hover {
+    text-decoration: none;
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-1);
+  }
+
+  .kcard__t {
+    font-size: 0.88rem;
+    font-weight: 650;
+    line-height: 1.5;
+  }
+
+  .kcard__d {
+    font-size: 0.72rem;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  .kcard__m {
+    font-size: 0.6rem;
+    color: var(--muted-soft);
+    margin-top: auto;
+    padding-top: 0.3rem;
+  }
+</style>

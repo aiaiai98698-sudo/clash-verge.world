@@ -1,0 +1,216 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHead from '@components/layout/PageHead.astro';
+import BenchmarkPanel from '@components/charts/BenchmarkPanel.astro';
+import AvailabilityMatrix from '@components/charts/AvailabilityMatrix.astro';
+import StatusBadge from '@components/brand/StatusBadge.astro';
+import { BRANDS, brandHref } from '@data/brands';
+import { fmtDate } from '@lib/format';
+import { webpageSchema, breadcrumbSchema, datasetSchema } from '@lib/seo';
+
+export async function getStaticPaths() {
+  return BRANDS.filter((b) => b.benchmark).map((brand) => ({
+    params: { brand: brand.slug },
+    props: { brand },
+  }));
+}
+
+const { brand } = Astro.props;
+const benchmark = brand.benchmark!;
+const path = `/lab/reports/${brand.slug}/`;
+const known = benchmark.rows.filter((r) => r.downloadMbps !== null);
+
+/** 只做数值分档描述，不做体验判断 */
+function latencyNote(ms: number | null): string {
+  if (ms === null) return '资料未提供数值';
+  if (ms <= 60) return '资料内较低延迟';
+  if (ms <= 150) return '中等延迟';
+  return '资料内较高延迟';
+}
+
+const title = `${brand.name}测速报告：${benchmark.rows.length} 个地区的资料记录`;
+const description = `${brand.name}的测速资料记录（资料日期 ${benchmark.dataDate}，原文标注${benchmark.condition.replace('原文标注：', '')}）。含逐地区延迟与下载数值、缺失条件说明、AI 与流媒体资料矩阵，状态 reported/unverified，非本站实测。`;
+
+const crumbs = [
+  { label: '首页', href: '/' },
+  { label: '网络数据实验室', href: '/lab/' },
+  { label: '机场测速报告', href: '/lab/benchmarks/' },
+  { label: brand.name },
+];
+
+const schema = [
+  webpageSchema({ path, name: title, description, dateModified: '2026-11-30' }),
+  breadcrumbSchema(crumbs),
+  datasetSchema({
+    path,
+    name: `${brand.name}测速资料记录（${benchmark.dataDate}）`,
+    description: `${brand.name}的逐地区延迟与下载数值记录。数据由用户提供，原文标注非晚高峰，未附测试工具、设备、丢包率与测试次数，本站未独立复测，不作为性能排名依据。`,
+    dataDate: benchmark.dataDate,
+    variableMeasured: ['延迟（毫秒）', '下载速率（Mbps）'],
+    regions: benchmark.rows.map((r) => r.region),
+  }),
+];
+---
+
+<BaseLayout title={title} description={description} path={path} schema={schema} showDataNote={true}>
+  <PageHead
+    crumbs={crumbs}
+    eyebrow={`Observatory / Report · ${brand.name}`}
+    tone="lab"
+    title={`${brand.name} 测速报告`}
+    lede={`本页整理 ${brand.name} 的测速资料记录，共 ${benchmark.rows.length} 个地区，其中 ${known.length} 个地区有可用数值。所有数值来自用户提供的文字记录，不是本站实测。`}
+    meta={[
+      { label: '资料日期', value: benchmark.dataDate },
+      { label: '测试条件', value: benchmark.condition.replace('原文标注：', '') },
+      { label: '数据状态', value: 'reported / unverified' },
+      { label: '有效地区', value: `${known.length} / ${benchmark.rows.length}` },
+    ]}
+  >
+    <div class="cluster">
+      <a class="btn btn--ghost btn--sm" href={brandHref(brand.slug)}>品牌档案</a>
+      <a class="btn btn--ghost btn--sm" href="/lab/methodology/">测试方法</a>
+      <a class="btn btn--ghost btn--sm" href="/lab/benchmarks/">全部测速报告</a>
+    </div>
+  </PageHead>
+
+  <div class="wrap wrap--wide" style="padding-top:1.4rem">
+    <BenchmarkPanel
+      benchmark={benchmark}
+      brandName={brand.name}
+      accent={brand.accent}
+      title={`Performance Monitoring Report · ${brand.name}`}
+    />
+
+    <section class="rsec">
+      <h2>逐地区数值</h2>
+      <div class="table-scroll">
+        <table class="data">
+          <caption>{brand.name} 逐地区延迟与下载（资料 {benchmark.dataDate}，用户提供的文字记录）</caption>
+          <thead>
+            <tr><th scope="col">地区</th><th scope="col" class="num">延迟</th><th scope="col" class="num">下载</th><th scope="col">备注</th></tr>
+          </thead>
+          <tbody>
+            {
+              benchmark.rows.map((r) => (
+                <tr>
+                  <th scope="row">{r.region}</th>
+                  <td class="num">{r.latencyMs === null ? '—' : `${r.latencyMs}ms`}</td>
+                  <td class="num">{r.downloadMbps === null ? '—' : `${r.downloadMbps} Mbps`}</td>
+                  <td class="micro">{latencyNote(r.latencyMs)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="rnote">
+        上表的「备注」只是对资料数值的分档描述（≤60ms / ≤150ms / &gt;150ms），
+        不代表实际体验判断。没有任何一个数值经过本站复测。
+      </p>
+    </section>
+
+    <section class="rsec">
+      <h2>这份数据缺什么</h2>
+      <ul class="misslist">
+        {benchmark.missing.map((m) => <li>{m}</li>)}
+      </ul>
+      <div class="callout callout--warn" style="margin-top:1rem">
+        <span class="callout__label">为什么缺失项重要</span>
+        <p>
+          测速结果高度依赖工具、服务器、时段与设备。缺少这些条件时，不同品牌之间的数值差异可能来自测试环境而不是线路质量。
+          因此本站不用这些数值做性能排名，也不把它们写进「谁更好」的结论。
+        </p>
+      </div>
+    </section>
+
+    <section class="rsec">
+      <h2>同期资料：AI 与流媒体状态</h2>
+      <AvailabilityMatrix rows={brand.services} brandName={brand.name} accent={brand.accent} compact />
+    </section>
+
+    <section class="rsec">
+      <h2>资料来源与限制</h2>
+      <dl class="ledger">
+        <div class="ledger__row"><dt>来源文件</dt><dd>用户提供的《推广机场品牌清单》（收录 2026-11-30）</dd></div>
+        <div class="ledger__row"><dt>资料标注日期</dt><dd class="mono">{benchmark.dataDate}</dd></div>
+        <div class="ledger__row"><dt>数据性质</dt><dd><StatusBadge status="user_reported" /> 用户提供的文字记录</dd></div>
+        <div class="ledger__row"><dt>原始测试证据</dt><dd>未提供（无截图、原始日志或测速记录）</dd></div>
+        <div class="ledger__row"><dt>本站独立实测</dt><dd>无</dd></div>
+      </dl>
+      <p class="rnote">
+        完整的方法说明见 <a href="/lab/methodology/">测试方法</a>，全部来源见 <a href="/lab/sources/">数据来源与证据</a>。
+        品牌档案中的其他字段（套餐、兼容性、待核实项）见 <a href={brandHref(brand.slug)}>{brand.name}品牌档案</a>。
+      </p>
+    </section>
+
+    <section class="rsec">
+      <h2>同批资料的其他品牌</h2>
+      <div class="table-scroll">
+        <table class="data">
+          <thead><tr><th scope="col">品牌</th><th scope="col">有效地区</th><th scope="col">资料日期</th><th scope="col">报告</th></tr></thead>
+          <tbody>
+            {BRANDS.filter((b) => b.benchmark && b.slug !== brand.slug).slice(0, 16).map((b) => (
+              <tr>
+                <th scope="row"><a href={brandHref(b.slug)}>{b.name}</a></th>
+                <td class="num">{b.benchmark!.rows.filter((r) => r.downloadMbps !== null).length}</td>
+                <td class="mono">{b.benchmark!.dataDate}</td>
+                <td><a href={`/lab/reports/${b.slug}/`}>查看</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .rsec {
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .rsec:last-child {
+    border-bottom: 0;
+  }
+
+  .rsec h2 {
+    font-size: var(--fs-h2);
+    margin-bottom: 0.8rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 2px solid var(--ink);
+    display: inline-block;
+  }
+
+  .rnote {
+    font-size: 0.78rem;
+    line-height: 1.8;
+    color: var(--muted);
+    margin-top: 0.8rem;
+    max-width: 76ch;
+  }
+
+  .misslist {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.3rem 1rem;
+  }
+
+  .misslist li {
+    position: relative;
+    padding-left: 1.1rem;
+    font-size: 0.8rem;
+    line-height: 1.7;
+    color: var(--ink-soft);
+  }
+
+  .misslist li::before {
+    content: "?";
+    position: absolute;
+    left: 0;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--warn);
+    font-weight: 600;
+  }
+</style>

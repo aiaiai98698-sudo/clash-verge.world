@@ -1,0 +1,140 @@
+---
+import ToolLayout from '@layouts/ToolLayout.astro';
+import { BRAND_STATS } from '@data/brands';
+import { webpageSchema, breadcrumbSchema } from '@lib/seo';
+
+const path = '/tools/budget/';
+const schema = [
+  webpageSchema({ path, name: '预算计算器', description: '按折算月均预算上限列出可选套餐，区分年付总额与月付金额。', dateModified: '2026-11-30' }),
+  breadcrumbSchema([{ label: '首页', href: '/' }, { label: '实用工具', href: '/tools/' }, { label: '预算计算器' }]),
+];
+---
+
+<ToolLayout
+  title="预算计算器：月预算能买哪些套餐"
+  description="输入每月能承受的金额，列出所有折算月均在预算内的套餐，同时显示真实计费周期与应付总额，避免把年付折算价误当成月付。"
+  path={path}
+  h1="预算计算器"
+  lede="预算要按「折算月均」输入，但付款要按「实际计费周期」理解。这个工具同时给出两个数字，避免你把 8.25 元/月 当成可以按月付 8.25 元。"
+  keyword="预算计算器"
+  how={[
+    '拖动滑块或在输入框填月预算。',
+    '结果按折算月均从低到高排列，并显示真实计费周期。',
+    '勾选「只看月付」可以排除年付与一次性套餐。',
+  ]}
+  basis={[
+    `数据来自 ${BRAND_STATS.plansRecorded} 条套餐记录，价格为资料记载价。`,
+    '年付套餐的月均值 = 应付总额 ÷ 12，实际是一次性付清。',
+    '资料只给折算价、没有应付总额的套餐会明确标注「总额待核实」。',
+  ]}
+  schema={schema}
+>
+  <section class="section--tight">
+    <div class="wrap wrap--wide">
+      <div class="tool-grid">
+        <form class="tpanel" id="b-form" onsubmit="return false">
+          <div class="field">
+            <label class="field__label" for="b-max">月预算上限：<span class="num" id="b-max-v">50</span> 元</label>
+            <input type="range" id="b-max" min="5" max="300" step="5" value="50" />
+            <span class="field__hint">按折算月均计算，不是年付总额。</span>
+          </div>
+          <label class="checkline">
+            <input type="checkbox" id="b-only-monthly" />
+            <span>只看月付套餐（排除年付与一次性）</span>
+          </label>
+          <label class="checkline">
+            <input type="checkbox" id="b-clash" />
+            <span>只看资料记载支持 Clash 的品牌</span>
+          </label>
+        </form>
+
+        <div class="tresult" id="b-result" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+</ToolLayout>
+
+<script>
+  import { loadToolsData } from '@lib/tool-client';
+  interface Plan {
+    id: string; brandId: string; brand: string; brandSlug: string; name: string;
+    cycle: string; cycleLabel: string; price: number | null; derivedMonthly: number | null;
+    dataGB: number | null; period: string; monthly: number | null; unit: number | null;
+    devices: string; historical: boolean;
+  }
+  interface Brand { id: string; clashOk: boolean; name: string }
+
+  async function boot() {
+  const data = await loadToolsData<{ plans: Plan[]; brands: Brand[] }>();
+  const brandMap = new Map(data.brands.map((b) => [b.id, b]));
+  const result = document.getElementById('b-result') as HTMLElement | null;
+  const maxInput = document.getElementById('b-max') as HTMLInputElement | null;
+  const maxLabel = document.getElementById('b-max-v');
+  const onlyMonthly = document.getElementById('b-only-monthly') as HTMLInputElement | null;
+  const clashOnly = document.getElementById('b-clash') as HTMLInputElement | null;
+
+  function flow(p: Plan) {
+    if (p.dataGB === null) return '流量待核实';
+    return `${p.dataGB}GB${p.period === 'package_total' ? ' 总量' : p.period === 'monthly_reset' ? '/月' : ''}`;
+  }
+
+  function render() {
+    if (!result) return;
+    const max = Number(maxInput?.value ?? 50);
+    if (maxLabel) maxLabel.textContent = String(max);
+
+    const rows = data.plans
+      .filter((p) => !p.historical)
+      .filter((p) => (onlyMonthly?.checked ? p.cycle === 'monthly' : true))
+      .filter((p) => (clashOnly?.checked ? brandMap.get(p.brandId)?.clashOk : true))
+      .filter((p) => {
+        const m = p.cycle === 'onetime' ? p.derivedMonthly : p.monthly;
+        if (m === null) return p.price === null ? true : false;
+        return m <= max;
+      })
+      .slice()
+      .sort((a, b) => {
+        const av = a.cycle === 'onetime' ? (a.unit ?? 999) : (a.monthly ?? 999);
+        const bv = b.cycle === 'onetime' ? (b.unit ?? 999) : (b.monthly ?? 999);
+        return av - bv;
+      })
+      .slice(0, 18);
+
+    if (rows.length === 0) {
+      result.innerHTML = '<div class="empty"><strong>这个预算下没有可选套餐</strong>试着提高预算，或取消「只看月付 / 只看 Clash」的限制。</div>';
+      return;
+    }
+
+    result.innerHTML = `
+      <p class="tresult__count">预算 ${max} 元/月以内共 <strong>${rows.length}</strong> 条（按折算月均升序）</p>
+      <ul class="tlist">
+        ${rows
+          .map(
+            (p) => `
+          <li class="titem">
+            <div class="titem__head">
+              <a class="titem__brand" href="/brands/${p.brandSlug}/">${p.brand}</a>
+              <span class="titem__name">${p.name}</span>
+              <span class="titem__price">${p.price !== null ? `¥${p.price} / ${p.cycleLabel}` : '总额待核实'}</span>
+            </div>
+            <p class="titem__flow">
+              ${flow(p)}
+              ${p.monthly !== null ? ` · 折算 ¥${p.monthly.toFixed(2)}/月` : p.derivedMonthly !== null ? ` · 资料折算 ¥${p.derivedMonthly}/月` : ''}
+            </p>
+            ${p.cycle !== 'monthly' && p.price !== null ? `<ul class="titem__gap"><li>需要一次付清 ${p.price} 元，不是每月扣 ${p.monthly?.toFixed(2) ?? '?'} 元</li></ul>` : ''}
+          </li>`
+          )
+          .join('')}
+      </ul>
+      <p class="tresult__note">折算月均只是比较工具，不代表可以分期付款。价格为资料记载价，下单前请复核。</p>
+    `;
+  }
+
+  maxInput?.addEventListener('input', render);
+  onlyMonthly?.addEventListener('change', render);
+  clashOnly?.addEventListener('change', render);
+  render();
+  }
+
+  void boot();
+</script>

@@ -1,0 +1,154 @@
+---
+import ToolLayout from '@layouts/ToolLayout.astro';
+import { CLIENTS } from '@data/clients/clients';
+import { CLASH_READY_BRANDS } from '@data/brands';
+import { webpageSchema, breadcrumbSchema } from '@lib/seo';
+
+const path = '/tools/compatibility/';
+const schema = [
+  webpageSchema({ path, name: '客户端兼容性查询', description: '选择客户端，查询哪些机场品牌的订阅可以直接导入，以及订阅格式是否匹配。', dateModified: '2026-11-30' }),
+  breadcrumbSchema([{ label: '首页', href: '/' }, { label: '实用工具', href: '/tools/' }, { label: '兼容性查询' }]),
+];
+
+const clientOptions = CLIENTS.map((c) => ({
+  id: c.id,
+  name: c.name,
+  core: c.core,
+  clashYaml: c.subFormats.includes('Clash YAML'),
+  formats: c.subFormats,
+  platforms: c.platforms,
+}));
+---
+
+<ToolLayout
+  title="客户端兼容性查询：你的客户端能用哪些订阅"
+  description="选择你正在用的客户端，查询哪些机场品牌资料记载提供可导入的订阅，以及订阅格式是否匹配。含 Clash YAML 与通用链接的差异说明。"
+  path={path}
+  h1="客户端兼容性查询"
+  lede="兼容性有两层：客户端能不能读这种格式，以及机场愿不愿意下发订阅。这个工具把两层叠在一起，告诉你哪些品牌可以先试。"
+  keyword="客户端兼容性"
+  how={[
+    '从下拉框选择你正在使用的客户端。',
+    '工具会先判断它读哪种订阅格式，再筛出资料记载提供该格式的品牌。',
+    '结果按品牌月均门槛升序，并标注资料状态与待核实项数量。',
+  ]}
+  basis={[
+    `客户端订阅格式能力来自本站 ${CLIENTS.length} 个客户端实体档案。`,
+    `品牌支持情况来自 ${CLASH_READY_BRANDS.length} 个资料记载提供第三方订阅的品牌。`,
+    '「资料记载支持」不等于逐版本验证；最终能否导入取决于服务商下发的实际配置。',
+    '专属客户端机场不提供订阅地址，任何第三方客户端都无法直接使用。',
+  ]}
+  schema={schema}
+>
+  <section class="section--tight">
+    <div class="wrap wrap--wide">
+      <div class="tool-grid">
+        <form class="tpanel" id="c-form" onsubmit="return false">
+          <div class="field">
+            <label class="field__label" for="c-client">你的客户端</label>
+            <select id="c-client">
+              {clientOptions.map((c) => <option value={c.id}>{c.name}（{c.core}）</option>)}
+            </select>
+            <span class="field__hint">找不到？说明该客户端未收录，可查看 <a href="/clients/">客户端中心</a>。</span>
+          </div>
+          <div class="field">
+            <label class="field__label">或者按订阅格式查</label>
+            <select id="c-format">
+              <option value="auto">跟随所选客户端</option>
+              <option value="clash">我有 Clash YAML 订阅</option>
+              <option value="generic">我有通用订阅链接</option>
+            </select>
+          </div>
+        </form>
+
+        <div class="tresult" id="c-result" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <script type="application/json" id="client-data" set:html={JSON.stringify(clientOptions)} />
+</ToolLayout>
+
+<script>
+  import { loadToolsData } from '@lib/tool-client';
+  interface ToolBrand {
+    id: string; slug: string; name: string; access: string; clash: string; clashOk: boolean;
+    dataStatus: string; pendingCount: number; minMonthly: number | null; planCount: number; tagline: string;
+  }
+  interface ClientOpt { id: string; name: string; core: string; clashYaml: boolean; formats: string[]; platforms: string[] }
+
+  async function boot() {
+  const dataset = await loadToolsData<{ brands: ToolBrand[] }>();
+  const clients = JSON.parse(document.getElementById('client-data')?.textContent ?? '[]') as ClientOpt[];
+  const result = document.getElementById('c-result');
+  const select = document.getElementById('c-client') as HTMLSelectElement | null;
+  const fmtSelect = document.getElementById('c-format') as HTMLSelectElement | null;
+
+  const ACCESS_LABEL: Record<string, string> = {
+    dual: '自研 + 第三方订阅',
+    third_party_subscription: '第三方订阅',
+    proprietary_client: '专属客户端',
+    pending: '待核实',
+    conflict: '资料冲突',
+  };
+
+  function render() {
+    if (!result || !select) return;
+    const client = clients.find((c) => c.id === select.value) ?? clients[0];
+    const mode = fmtSelect?.value ?? 'auto';
+    const wantsClash = mode === 'auto' ? client?.clashYaml ?? false : mode === 'clash';
+    const brands = dataset.brands.filter((b) => b.clashOk);
+
+    const usable = wantsClash ? brands : brands;
+
+    result.innerHTML = `
+      <div class="bigmetric">
+        <div>
+          <div class="bigmetric__v">${usable.length}<small>个品牌</small></div>
+          <div class="bigmetric__l">资料记载提供可导入订阅</div>
+        </div>
+        <div>
+          <div class="bigmetric__v" style="font-size:1.1rem">${client?.formats.join(' / ') ?? '—'}</div>
+          <div class="bigmetric__l">${client?.name ?? '—'} 支持的订阅格式</div>
+        </div>
+      </div>
+
+      ${
+        wantsClash
+          ? ''
+          : `<div class="callout callout--warn" style="margin-top:0.8rem"><span class="callout__label">注意</span>
+             <p>${client?.name ?? '该客户端'} 不直接读取 Clash YAML。你需要让机场提供通用订阅链接，或用订阅转换。
+             转换会引入额外的中间层，且第三方转换服务能看到你的订阅内容，涉及凭据风险。</p></div>`
+      }
+
+      <ul class="tlist" style="margin-top:0.9rem">
+        ${usable
+          .slice()
+          .sort((a, b) => (a.minMonthly ?? 999) - (b.minMonthly ?? 999))
+          .map(
+            (b) => `
+          <li class="titem">
+            <div class="titem__head">
+              <a class="titem__brand" href="/brands/${b.slug}/">${b.name}</a>
+              <span class="titem__name">${ACCESS_LABEL[b.access] ?? b.access}</span>
+              <span class="titem__price">${b.minMonthly !== null ? `¥${b.minMonthly.toFixed(2)}/月起` : '价格待核实'}</span>
+            </div>
+            <p class="titem__flow">${b.planCount} 档套餐 · 待核实 ${b.pendingCount} 项</p>
+          </li>`
+          )
+          .join('')}
+      </ul>
+      <p class="tresult__note">
+        以上品牌均属「资料记载支持第三方订阅」。实际导入时，如果客户端提示格式错误，先确认机场下发的订阅格式，
+        再检查客户端内核版本。排查步骤见 <a href="/diagnostics/config-parse-error/">配置解析错误</a>。
+      </p>
+    `;
+  }
+
+  select?.addEventListener('change', render);
+  fmtSelect?.addEventListener('change', render);
+  render();
+  }
+
+  void boot();
+</script>

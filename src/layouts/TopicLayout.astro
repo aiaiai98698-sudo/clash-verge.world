@@ -1,0 +1,291 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHead from '@components/layout/PageHead.astro';
+import AutoBlock from '@components/topics/AutoBlock.astro';
+import { breadcrumbSchema, webpageSchema, articleSchema, faqSchema } from '@lib/seo';
+import { fmtDate } from '@lib/format';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  entry: CollectionEntry<'topics'>;
+  sectionLabel: string;
+  sectionHref: string;
+  siblings: { slug: string; title: string; href: string }[];
+  prev?: { title: string; href: string };
+  next?: { title: string; href: string };
+}
+
+const { entry, sectionLabel, sectionHref, siblings, prev, next } = Astro.props;
+const { Content } = await render(entry);
+
+/** 内容 id 形如 `pricing/monthly`，路由与 AutoBlock 都只用最后一段 */
+const slug = entry.id.split('/').pop() ?? entry.id;
+const path = `/${entry.data.section}/${slug}/`;
+const crumbs = [
+  { label: '首页', href: '/' },
+  { label: sectionLabel, href: sectionHref },
+  { label: entry.data.title },
+];
+
+const published = entry.data.pubDate.toISOString();
+const modified = (entry.data.updatedDate ?? entry.data.pubDate).toISOString();
+
+const schema = [
+  webpageSchema({
+    path,
+    name: entry.data.title,
+    description: entry.data.description,
+    datePublished: published,
+    dateModified: modified,
+  }),
+  breadcrumbSchema(crumbs),
+  articleSchema({
+    path,
+    headline: entry.data.title,
+    description: entry.data.description,
+    datePublished: published,
+    dateModified: modified,
+    section: sectionLabel,
+    keywords: [entry.data.keyword, ...entry.data.tags],
+  }),
+  ...(entry.data.faq.length ? [faqSchema(entry.data.faq)] : []),
+];
+---
+
+<BaseLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  path={path}
+  schema={schema}
+  article={{ published, modified }}
+  showDataNote={true}
+>
+  <PageHead
+    crumbs={crumbs}
+    eyebrow={`${sectionLabel} / ${entry.data.priority} 级专题`}
+    title={entry.data.title}
+    lede={entry.data.description}
+    meta={[
+      { label: '主关键词', value: entry.data.keyword },
+      { label: '发布', value: fmtDate(entry.data.pubDate) },
+      { label: '资料核实', value: fmtDate(entry.data.verifiedDate) },
+    ]}
+  />
+
+  <div class="wrap wrap--wide doc" style="padding-top:1.5rem">
+    <article class="prose topic-body">
+      <div class="keypoints">
+        <p class="keypoints__label">本页要点</p>
+        <ul>
+          {entry.data.keyPoints.map((k) => <li>{k}</li>)}
+        </ul>
+      </div>
+
+      <Content />
+
+      <AutoBlock slug={slug} section={entry.data.section} />
+
+      {
+        entry.data.faq.length > 0 && (
+          <section class="ab-faq">
+            <h2>常见问题</h2>
+            <div class="faqlist">
+              {entry.data.faq.map((f) => (
+                <details class="faqitem">
+                  <summary>{f.q}</summary>
+                  <p>{f.a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        )
+      }
+
+      <nav class="pager" aria-label="专题翻页">
+        {prev ? <a class="pager__prev" href={prev.href}><span>上一篇</span>{prev.title}</a> : <span />}
+        {next ? <a class="pager__next" href={next.href}><span>下一篇</span>{next.title}</a> : <span />}
+      </nav>
+    </article>
+
+    <aside class="doc__aside">
+      <div class="sidefacts">
+        <p class="toc__title">{sectionLabel}导航</p>
+        <ul class="sib">
+          {
+            siblings.map((s) => (
+              <li>
+                <a href={s.href} class:list={[s.href === path && 'is-active']}>
+                  {s.title}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <a class="btn btn--ghost btn--sm btn--block" href={sectionHref} style="margin-top:0.6rem">
+          返回{sectionLabel}
+        </a>
+      </div>
+    </aside>
+  </div>
+</BaseLayout>
+
+<style>
+  .keypoints {
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    background: var(--surface);
+    border-radius: 0 var(--r-sm) var(--r-sm) 0;
+    padding: 0.85rem 1rem;
+    margin-bottom: 1.6rem;
+  }
+
+  .keypoints__label {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-deep);
+    margin-bottom: 0.35rem;
+  }
+
+  .keypoints li {
+    position: relative;
+    padding-left: 1rem;
+    font-size: 0.86rem;
+    line-height: 1.8;
+    color: var(--ink-soft);
+    margin-top: 0.25rem;
+  }
+
+  .keypoints li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.85em;
+    width: 5px;
+    height: 5px;
+    background: var(--accent);
+    border-radius: 1px;
+  }
+
+  .topic-body :global(h2) {
+    margin-top: 2.1em;
+  }
+
+  .ab-faq {
+    margin-top: 1.6rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .ab-faq h2 {
+    font-size: var(--fs-h2);
+    margin-bottom: 0.7rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 2px solid var(--ink);
+    display: inline-block;
+  }
+
+  .faqlist {
+    border-top: 1px solid var(--line);
+  }
+
+  .faqitem {
+    border-bottom: 1px solid var(--line-faint);
+  }
+
+  .faqitem summary {
+    padding: 0.65rem 0.1rem;
+    font-size: 0.86rem;
+    font-weight: 650;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faqitem summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faqitem summary::after {
+    content: "＋";
+    float: right;
+    font-family: var(--font-mono);
+    color: var(--muted-soft);
+    font-weight: 400;
+  }
+
+  .faqitem[open] summary::after {
+    content: "－";
+  }
+
+  .faqitem p {
+    padding: 0 0.1rem 0.7rem;
+    font-size: 0.82rem;
+    line-height: 1.85;
+    color: var(--ink-soft);
+  }
+
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .pager a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink);
+    max-width: 45%;
+  }
+
+  .pager a:hover {
+    color: var(--accent-deep);
+    text-decoration: none;
+  }
+
+  .pager__next {
+    text-align: right;
+    margin-left: auto;
+  }
+
+  .pager span span,
+  .pager a span {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    color: var(--muted-soft);
+    font-weight: 400;
+  }
+
+  .sib li a {
+    display: block;
+    padding: 0.28rem 0;
+    font-size: 0.76rem;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line-faint);
+  }
+
+  .sib li a:hover {
+    color: var(--accent-deep);
+    text-decoration: none;
+  }
+
+  .sib li a.is-active {
+    color: var(--accent-deep);
+    font-weight: 650;
+  }
+
+  .sidefacts {
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    padding: 0.75rem 0.8rem;
+  }
+</style>

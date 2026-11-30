@@ -1,0 +1,29 @@
+---
+import type { EvidenceStatus } from '@data/brands/types';
+
+interface Props {
+  status: EvidenceStatus | 'ok' | 'warn' | 'bad' | 'info';
+  label?: string;
+  dot?: boolean;
+}
+
+const MAP: Record<string, { cls: string; text: string }> = {
+  verified: { cls: 'badge--ok', text: '已核实' },
+  recorded: { cls: 'badge--accent', text: '资料记载' },
+  vendor_stated: { cls: 'badge--info', text: '品牌自述' },
+  user_reported: { cls: 'badge--warn', text: '用户记录的数值' },
+  editorially_derived: { cls: 'badge--neutral', text: '编辑计算' },
+  pending: { cls: 'badge--warn', text: '待核实' },
+  conflict: { cls: 'badge--bad', text: '资料冲突' },
+  resolved: { cls: 'badge--ok', text: '冲突已归档' },
+  ok: { cls: 'badge--ok', text: '正常' },
+  warn: { cls: 'badge--warn', text: '注意' },
+  bad: { cls: 'badge--bad', text: '异常' },
+  info: { cls: 'badge--info', text: '说明' },
+};
+
+const { status, label, dot = true } = Astro.props;
+const item = MAP[status] ?? { cls: 'badge--neutral', text: String(status) };
+---
+
+<span class:list={['badge', item.cls, !dot && 'badge--plain']}>{label ?? item.text}</span>

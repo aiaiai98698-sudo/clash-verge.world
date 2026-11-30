@@ -1,0 +1,252 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHead from '@components/layout/PageHead.astro';
+import SectionHead from '@components/layout/SectionHead.astro';
+import StatusBadge from '@components/brand/StatusBadge.astro';
+import { CLIENTS, CLIENT_STATS, PLATFORM_LABEL } from '@data/clients/clients';
+import { webpageSchema, breadcrumbSchema } from '@lib/seo';
+
+const crumbs = [{ label: '首页', href: '/' }, { label: '客户端中心', href: '/clients/' }, { label: '客户端横向比较' }];
+
+const MAINTAIN: Record<string, { label: string; status: 'ok' | 'warn' | 'pending' }> = {
+  active: { label: '持续维护', status: 'ok' },
+  limited: { label: '维护受限', status: 'warn' },
+  historical: { label: '已停止/历史', status: 'warn' },
+  unknown: { label: '状态未知', status: 'pending' },
+};
+
+const COST: Record<string, string> = {
+  free: '开源免费',
+  paid: '付费',
+  iap: '含内购',
+  freemium: '免费 + 增值',
+  unknown: '待核实',
+};
+
+const schema = [
+  webpageSchema({
+    path: '/clients/compare/',
+    name: '客户端横向比较：内核、订阅格式与维护状态',
+    description: '按内核类型、订阅格式支持、协议范围、授权方式与维护状态横向比较 24 个代理客户端。',
+    type: 'CollectionPage',
+    dateModified: '2026-11-30',
+  }),
+  breadcrumbSchema(crumbs),
+];
+---
+
+<BaseLayout
+  title="客户端横向比较：内核、订阅格式与维护状态"
+  description="按内核、订阅格式、协议范围、授权与维护状态比较 24 个代理客户端，重点说明「能不能读你的订阅」而不是「功能多不多」。"
+  path="/clients/compare/"
+  schema={schema}
+  showDataNote={true}
+>
+  <PageHead
+    crumbs={crumbs}
+    eyebrow="Section / Clients · Compare"
+    title="客户端横向比较"
+    lede="客户端的核心差异只有三个：内核认哪种订阅格式、维护是否还在继续、以及你是否愿意为它付费。界面美观程度放在最后看。"
+    meta={[
+      { label: '客户端实体', value: `${CLIENT_STATS.total} 个` },
+      { label: '支持 Clash YAML', value: `${CLIENT_STATS.clashYaml} 个` },
+      { label: '维护受限', value: `${CLIENT_STATS.limitedMaintenance} 个` },
+    ]}
+  />
+
+  <section class="section--tight">
+    <div class="wrap wrap--wide">
+      <div class="callout callout--info">
+        <span class="callout__label">怎么读这张表</span>
+        <p>
+          先看「Clash YAML」一列：你的订阅如果是 Clash 格式，只有这一列为「支持」的客户端能直接导入。
+          再看「维护状态」：维护受限的客户端可以继续用，但不要指望它跟得上新协议。
+          最后看授权方式：付费客户端的价值在于长期维护，不在于功能数量。
+        </p>
+      </div>
+
+      <div class="table-scroll" style="margin-top:1.2rem">
+        <table class="data">
+          <caption>客户端横向比较（订阅格式能力来自本站客户端档案）</caption>
+          <thead>
+            <tr>
+              <th scope="col">客户端</th>
+              <th scope="col">平台</th>
+              <th scope="col">内核</th>
+              <th scope="col">Clash YAML</th>
+              <th scope="col">订阅格式</th>
+              <th scope="col">授权</th>
+              <th scope="col">维护</th>
+              <th scope="col">官方</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              CLIENTS.map((c) => (
+                <tr>
+                  <th scope="row" class="cmp__name">
+                    <a href={`/clients/${c.slug}/`}>{c.name}</a>
+                  </th>
+                  <td class="cmp__plat">{c.platforms.join(' / ')}</td>
+                  <td>{c.core}</td>
+                  <td>
+                    {c.subFormats.includes('Clash YAML') ? (
+                      <StatusBadge status="ok" label="支持" />
+                    ) : (
+                      <span class="cmp__no">不支持</span>
+                    )}
+                  </td>
+                  <td class="cmp__fmt">{c.subFormats.join('、')}</td>
+                  <td>{COST[c.cost] ?? '待核实'}</td>
+                  <td>
+                    <StatusBadge status={MAINTAIN[c.maintenance]?.status ?? 'pending'} label={MAINTAIN[c.maintenance]?.label ?? '待核实'} />
+                  </td>
+                  <td>
+                    {c.officialUrl ? (
+                      <a href={c.officialUrl} target="_blank" rel="noopener noreferrer nofollow">项目页</a>
+                    ) : (
+                      <span class="cmp__no">仅商店</span>
+                    )}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="micro" style="margin-top:0.8rem">
+        本站不提供任何客户端的第三方下载地址。官方入口以项目主页或应用商店为准。
+        「仅商店」表示该客户端只在 App Store 分发，没有独立官网。
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--line">
+    <div class="wrap wrap--wide">
+      <SectionHead index="02 / Groups" title="按内核分组" desc="内核决定了订阅格式与协议支持范围，比界面重要得多。" />
+      <div class="grid g3">
+        {
+          [
+            { core: 'Mihomo', desc: '读 Clash YAML，支持 VLESS / Hysteria 2 / TUIC 等，生态最完整。' },
+            { core: 'sing-box', desc: '读自有 JSON 配置，也能解析通用订阅；对 Clash YAML 需要转换。' },
+            { core: 'Xray', desc: '读通用订阅链接与节点链接，协议覆盖广，但没有 Clash 的规则生态。' },
+            { core: 'Clash 系', desc: 'Clash 风格配置与策略组，iOS 上常见。' },
+            { core: '多内核', desc: '可在多个内核间切换，适合需要兼容多种订阅的场景。' },
+            { core: '自研', desc: '封闭实现，功能与协议由厂商决定，通常不兼容第三方配置。' },
+          ].map((g) => {
+            const list = CLIENTS.filter((c) => c.core === g.core);
+            return (
+              <div class="corebox">
+                <div class="corebox__head">
+                  <span class="corebox__t">{g.core}</span>
+                  <span class="corebox__n mono">{list.length}</span>
+                </div>
+                <p class="corebox__d">{g.desc}</p>
+                <ul class="corebox__list">
+                  {list.map((c) => (
+                    <li><a href={`/clients/${c.slug}/`}>{c.name}</a></li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--line">
+    <div class="wrap wrap--wide">
+      <SectionHead index="03 / Platforms" title="按平台覆盖" desc="跨平台客户端只算一条实体记录。" />
+      <div class="table-scroll">
+        <table class="data">
+          <thead>
+            <tr><th scope="col">平台</th><th scope="col" class="num">可用客户端</th><th scope="col">代表</th><th scope="col">专题</th></tr>
+          </thead>
+          <tbody>
+            {
+              (['Windows', 'macOS', 'Android', 'iOS', 'Linux', 'OpenWrt'] as const).map((p) => {
+                const list = CLIENTS.filter((c) => (c.platforms as string[]).includes(p));
+                const slug = p === 'iOS' ? 'ios' : p.toLowerCase();
+                return (
+                  <tr>
+                    <th scope="row">{PLATFORM_LABEL[p]}</th>
+                    <td class="num">{list.length}</td>
+                    <td>{list.slice(0, 3).map((c) => c.name).join('、')}</td>
+                    <td><a href={`/clients/${slug}/`}>进入专题</a></td>
+                  </tr>
+                );
+              })
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="cluster" style="margin-top:1.2rem">
+        <a class="btn btn--sm" href="/tools/compatibility/">查我的客户端能用哪些品牌</a>
+        <a class="btn btn--ghost btn--sm" href="/subscription/formats/">订阅格式知识</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .cmp__name a {
+    color: var(--ink);
+    font-weight: 650;
+    white-space: nowrap;
+  }
+
+  .cmp__plat,
+  .cmp__fmt {
+    font-size: 0.68rem;
+    color: var(--muted);
+    max-width: 22ch;
+  }
+
+  .cmp__no {
+    font-size: 0.68rem;
+    color: var(--muted-soft);
+  }
+
+  .corebox {
+    border: 1px solid var(--line);
+    border-top: 2px solid var(--line-strong);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    padding: 0.8rem 0.85rem;
+  }
+
+  .corebox__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .corebox__t {
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+
+  .corebox__n {
+    font-size: 0.7rem;
+    color: var(--accent-deep);
+  }
+
+  .corebox__d {
+    font-size: 0.72rem;
+    line-height: 1.65;
+    color: var(--muted);
+    margin-block: 0.3rem 0.4rem;
+  }
+
+  .corebox__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.6rem;
+  }
+
+  .corebox__list a {
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+  }
+</style>

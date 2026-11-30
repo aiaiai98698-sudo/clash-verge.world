@@ -1,0 +1,234 @@
+---
+import type { Brand, CompatState } from '@data/brands/types';
+import { brandHref } from '@data/brands';
+
+interface Props {
+  brands: Brand[];
+  /** 是否显示「自研客户端」列 */
+  showProprietary?: boolean;
+  linkBrands?: boolean;
+  caption?: string;
+}
+
+const { brands, showProprietary = true, linkBrands = true, caption } = Astro.props;
+
+const COLS: { key: keyof Brand['compat']; label: string }[] = [
+  { key: 'clash', label: 'Clash 订阅' },
+  { key: 'mihomo', label: 'Mihomo 内核' },
+  { key: 'shadowrocket', label: 'Shadowrocket' },
+  { key: 'singbox', label: 'sing-box' },
+];
+
+const META: Record<CompatState, { label: string; cls: string; mark: string }> = {
+  confirmed: { label: '明确兼容', cls: 'c-ok', mark: '●' },
+  recorded: { label: '资料记载支持', cls: 'c-ok-soft', mark: '●' },
+  proprietary_only: { label: '仅专属客户端', cls: 'c-bad', mark: '○' },
+  pending: { label: '待核实', cls: 'c-warn', mark: '◐' },
+  not_confirmed: { label: '资料未提及', cls: 'c-idle', mark: '·' },
+};
+---
+
+<div class="matrix">
+  <table class="matrix__table">
+    <caption class="matrix__caption">{caption ?? '品牌 × 客户端兼容性矩阵（资料口径）'}</caption>
+    <thead>
+      <tr>
+        <th scope="col" class="matrix__brandcol">品牌</th>
+        {COLS.map((c) => <th scope="col">{c.label}</th>)}
+        {showProprietary && <th scope="col">自研客户端</th>}
+      </tr>
+    </thead>
+    <tbody>
+      {
+        brands.map((brand) => (
+          <tr>
+            <th scope="row" class="matrix__brandcol">
+              {linkBrands ? (
+                <a href={brandHref(brand.slug)}>
+                  <span class="matrix__dot" style={`--acc:${brand.accent}`} />
+                  {brand.name}
+                </a>
+              ) : (
+                <span>
+                  <span class="matrix__dot" style={`--acc:${brand.accent}`} />
+                  {brand.name}
+                </span>
+              )}
+            </th>
+            {COLS.map((c) => {
+              const state = brand.compat[c.key];
+              const meta = META[state];
+              return (
+                <td class:list={['matrix__cell', meta.cls]}>
+                  <span class="matrix__mark">{meta.mark}</span>
+                  <span class="matrix__label">{meta.label}</span>
+                </td>
+              );
+            })}
+            {showProprietary && (
+              <td class:list={['matrix__cell', META[brand.compat.proprietary].cls]}>
+                <span class="matrix__mark">{META[brand.compat.proprietary].mark}</span>
+                <span class="matrix__label">{META[brand.compat.proprietary].label}</span>
+              </td>
+            )}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+
+  <ul class="matrix__legend">
+    <li><span class="lg c-ok">●</span>明确兼容：资料与客户端层面都支持</li>
+    <li><span class="lg c-ok-soft">●</span>资料记载支持：资料写明支持，未在客户端验证</li>
+    <li><span class="lg c-bad">○</span>仅专属客户端：不提供第三方订阅</li>
+    <li><span class="lg c-warn">◐</span>待核实：资料不足或存在冲突</li>
+    <li><span class="lg c-idle">·</span>资料未提及：不得视为支持</li>
+  </ul>
+</div>
+
+<style>
+  .matrix {
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .matrix__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.78rem;
+    min-width: 620px;
+  }
+
+  .matrix {
+    overflow-x: auto;
+  }
+
+  .matrix__caption {
+    caption-side: top;
+    text-align: left;
+    padding: 0.6rem 0.8rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--surface-alt);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .matrix__table th {
+    text-align: left;
+    padding: 0.5rem 0.7rem;
+    font-size: 0.66rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 600;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-alt);
+    white-space: nowrap;
+  }
+
+  .matrix__table td {
+    padding: 0.42rem 0.7rem;
+    border-bottom: 1px solid var(--line-faint);
+    white-space: nowrap;
+  }
+
+  .matrix__brandcol {
+    position: sticky;
+    left: 0;
+    background: var(--surface);
+    z-index: 1;
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--ink);
+    border-right: 1px solid var(--line-faint);
+  }
+
+  .matrix__brandcol a {
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .matrix__brandcol a:hover {
+    color: var(--accent-deep);
+    text-decoration: none;
+  }
+
+  .matrix__dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 1px;
+    background: var(--acc);
+  }
+
+  .matrix__cell {
+    font-size: 0.7rem;
+  }
+
+  .matrix__mark {
+    font-size: 0.72rem;
+    margin-right: 0.3rem;
+  }
+
+  .matrix__label {
+    font-size: 0.66rem;
+    color: var(--muted);
+  }
+
+  .c-ok {
+    color: #047857;
+  }
+  .c-ok .matrix__mark,
+  .c-ok .lg {
+    color: #10b981;
+  }
+  .c-ok-soft {
+    color: #0b6f86;
+  }
+  .c-ok-soft .matrix__mark,
+  .c-ok-soft .lg {
+    color: #0891b2;
+  }
+  .c-bad {
+    color: #b91c1c;
+  }
+  .c-bad .matrix__mark,
+  .c-bad .lg {
+    color: #dc2626;
+  }
+  .c-warn {
+    color: #a35208;
+  }
+  .c-warn .matrix__mark,
+  .c-warn .lg {
+    color: #d97706;
+  }
+  .c-idle {
+    color: var(--muted-soft);
+  }
+
+  .matrix__legend {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.3rem 1rem;
+    padding: 0.7rem 0.8rem;
+    border-top: 1px solid var(--line);
+    background: var(--surface-alt);
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+
+  .matrix__legend .lg {
+    font-family: var(--font-mono);
+    margin-right: 0.3rem;
+  }
+</style>

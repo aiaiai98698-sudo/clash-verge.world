@@ -1,0 +1,283 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHead from '@components/layout/PageHead.astro';
+import { webpageSchema, breadcrumbSchema } from '@lib/seo';
+
+const crumbs = [{ label: '首页', href: '/' }, { label: '站内搜索' }];
+const schema = [
+  webpageSchema({ path: '/search/', name: '站内搜索', description: '搜索品牌、客户端、订阅知识与故障排查内容。', type: 'SearchResultsPage' }),
+  breadcrumbSchema(crumbs),
+];
+---
+
+<BaseLayout
+  title="站内搜索"
+  description="搜索品牌档案、套餐、客户端、订阅知识、教程与故障排查内容。支持中文关键词、客户端英文名与品牌别名。"
+  path="/search/"
+  schema={schema}
+  noindex={true}
+>
+  <PageHead
+    crumbs={crumbs}
+    eyebrow="Search"
+    title="站内搜索"
+    lede="搜索范围包括 32 个品牌档案、24 个客户端、全部教程与知识条目、故障诊断文章以及价格与数据专题。支持中文关键词、英文客户端名与品牌别名。"
+  >
+    <p class="micro">搜索索引由 Pagefind 在构建时生成，查询在浏览器本地完成。</p>
+  </PageHead>
+
+  <section class="section--tight">
+    <div class="wrap">
+      <form class="sform" id="search-form" role="search" onsubmit="return false">
+        <label class="sr-only" for="q">搜索关键词</label>
+        <input type="search" id="q" placeholder="例如：Clash Verge Rev 订阅、光速云套餐、节点超时、IEPL" autocomplete="off" />
+        <button type="button" class="btn btn--primary" id="search-btn">搜索</button>
+      </form>
+
+      <div class="schips" id="schips">
+        <span class="schips__label">热门查询</span>
+        <button type="button" class="chip" data-q="Clash Verge Rev">Clash Verge Rev</button>
+        <button type="button" class="chip" data-q="订阅格式">订阅格式</button>
+        <button type="button" class="chip" data-q="光速云">光速云</button>
+        <button type="button" class="chip" data-q="节点超时">节点超时</button>
+        <button type="button" class="chip" data-q="IEPL">IEPL</button>
+        <button type="button" class="chip" data-q="年付">年付</button>
+      </div>
+
+      <div class="sstatus" id="sstatus" aria-live="polite">
+        <p class="micro">输入关键词开始搜索。</p>
+      </div>
+
+      <div class="sresults" id="sresults"></div>
+
+      <div class="empty" id="sempty" hidden>
+        <strong>没有找到相关内容</strong>
+        试试更短的关键词，或直接浏览：<a href="/brands/library/">品牌数据库</a> ·
+        <a href="/clients/">客户端中心</a> · <a href="/guides/">教程知识库</a> · <a href="/diagnostics/">诊断与风险</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  type PagefindResult = {
+    data: () => Promise<{
+      url: string;
+      excerpt: string;
+      meta: { title?: string; image?: string };
+      sub_results?: { title: string; url: string; excerpt: string }[];
+    }>;
+  };
+
+  let pagefind: { search: (q: string) => Promise<{ results: PagefindResult[] }> } | null = null;
+  const input = document.getElementById('q') as HTMLInputElement | null;
+  const results = document.getElementById('sresults');
+  const status = document.getElementById('sstatus');
+  const empty = document.getElementById('sempty');
+
+  async function ensurePagefind() {
+    if (pagefind) return pagefind;
+    try {
+      // 构建后由 pagefind 生成，路径固定为 /pagefind/pagefind.js。
+      // 用变量存放路径，避免打包器在构建时尝试解析这个运行时文件。
+      const pfPath = '/pagefind/pagefind.js';
+      const mod = await import(/* @vite-ignore */ pfPath);
+      await (mod as { options?: (o: unknown) => Promise<void> }).options?.({ excerptLength: 30 });
+      pagefind = mod as unknown as typeof pagefind;
+      return pagefind;
+    } catch {
+      return null;
+    }
+  }
+
+  function sectionLabel(url: string): string {
+    const seg = url.split('/').filter(Boolean)[0] ?? '';
+    const map: Record<string, string> = {
+      brands: '品牌',
+      clients: '客户端',
+      guides: '教程',
+      knowledge: '百科',
+      diagnostics: '诊断',
+      pricing: '价格',
+      recommend: '推荐',
+      subscription: '订阅',
+      lab: '数据',
+      tools: '工具',
+    };
+    return map[seg] ?? '页面';
+  }
+
+  async function run(query: string) {
+    const q = query.trim();
+    if (!q) {
+      if (status) status.innerHTML = '<p class="micro">输入关键词开始搜索。</p>';
+      if (results) results.innerHTML = '';
+      if (empty) empty.hidden = true;
+      return;
+    }
+
+    if (status) status.innerHTML = '<p class="micro">搜索中…</p>';
+    const pf = await ensurePagefind();
+    if (!pf) {
+      if (status) {
+        status.innerHTML =
+          '<p class="micro">搜索索引尚未生成（本地开发模式下 Pagefind 需先执行构建）。生产构建后此功能可用。</p>';
+      }
+      return;
+    }
+
+    const search = await pf.search(q);
+    const items = await Promise.all(search.results.slice(0, 20).map((r) => r.data()));
+
+    if (empty) empty.hidden = items.length > 0;
+    if (status) {
+      status.innerHTML = items.length
+        ? `<p class="micro">找到 <strong>${search.results.length}</strong> 条结果，显示前 ${items.length} 条。</p>`
+        : '<p class="micro">没有匹配的结果。</p>';
+    }
+    if (!results) return;
+
+    results.innerHTML = items
+      .map(
+        (item) => `
+      <a class="sres" href="${item.url}">
+        <span class="sres__tag">${sectionLabel(item.url)}</span>
+        <span class="sres__body">
+          <span class="sres__t">${item.meta.title ?? item.url}</span>
+          <span class="sres__x">${item.excerpt}</span>
+        </span>
+      </a>`
+      )
+      .join('');
+  }
+
+  const params = new URLSearchParams(location.search);
+  const initial = params.get('q');
+  if (initial && input) {
+    input.value = initial;
+    void run(initial);
+  }
+
+  document.getElementById('search-btn')?.addEventListener('click', () => void run(input?.value ?? ''));
+  input?.addEventListener('keydown', (e) => {
+    if ((e as KeyboardEvent).key === 'Enter') void run(input.value);
+  });
+  document.querySelectorAll<HTMLButtonElement>('.chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      if (input) input.value = chip.dataset.q ?? '';
+      void run(chip.dataset.q ?? '');
+    });
+  });
+</script>
+
+<style>
+  .sform {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .sform input {
+    flex: 1 1 auto;
+    font-size: 1rem;
+    padding: 0.6rem 0.8rem;
+  }
+
+  .schips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .schips__label {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted-soft);
+    margin-right: 0.3rem;
+  }
+
+  .chip {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    border-radius: var(--r-xs);
+    padding: 0.16rem 0.5rem;
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+    cursor: pointer;
+  }
+
+  .chip:hover {
+    border-color: var(--accent);
+    color: var(--accent-deep);
+  }
+
+  .sstatus {
+    margin-block: 0.9rem 0.7rem;
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
+
+  .sresults {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  :global(.sres) {
+    display: flex;
+    gap: 0.8rem;
+    align-items: flex-start;
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    padding: 0.7rem 0.85rem;
+    color: inherit;
+  }
+
+  :global(.sres:hover) {
+    text-decoration: none;
+    border-color: var(--accent);
+  }
+
+  :global(.sres__tag) {
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.06em;
+    color: var(--accent-deep);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    padding: 0.05rem 0.3rem;
+    margin-top: 0.15rem;
+  }
+
+  :global(.sres__body) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+
+  :global(.sres__t) {
+    font-size: 0.88rem;
+    font-weight: 650;
+    color: var(--ink);
+    line-height: 1.45;
+  }
+
+  :global(.sres__x) {
+    font-size: 0.74rem;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+
+  :global(.sres__x mark) {
+    background: #fff3bf;
+    color: var(--ink);
+    padding: 0 0.1em;
+  }
+</style>

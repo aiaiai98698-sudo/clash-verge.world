@@ -1,0 +1,126 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="页面未找到（404）"
+  description="请求的页面不存在。这里有品牌数据库、客户端中心、教程与诊断的入口。"
+  path="/404"
+  noindex={true}
+>
+  <section class="nf">
+    <div class="wrap">
+      <p class="nf__code mono">404 / NOT FOUND</p>
+      <h1 class="nf__title">这个页面不存在</h1>
+      <p class="nf__lede">
+        可能链接已经调整，或者地址拼写有误。本站不使用自动跳转，请从下面选一个入口继续。
+      </p>
+
+      <div class="nf__grid">
+        <a class="nf__item" href="/">
+          <span class="nf__t">返回首页</span>
+          <span class="nf__d">从 Clash 订阅知识入口开始</span>
+        </a>
+        <a class="nf__item" href="/brands/library/">
+          <span class="nf__t">机场品牌数据库</span>
+          <span class="nf__d">32 个品牌的套餐与兼容性</span>
+        </a>
+        <a class="nf__item" href="/clients/">
+          <span class="nf__t">客户端中心</span>
+          <span class="nf__d">按系统找客户端</span>
+        </a>
+        <a class="nf__item" href="/guides/">
+          <span class="nf__t">教程知识库</span>
+          <span class="nf__d">安装、订阅、配置</span>
+        </a>
+        <a class="nf__item" href="/diagnostics/">
+          <span class="nf__t">诊断与风险</span>
+          <span class="nf__d">用不了的时候从这里开始</span>
+        </a>
+        <a class="nf__item" href="/search/">
+          <span class="nf__t">站内搜索</span>
+          <span class="nf__d">直接搜你要找的内容</span>
+        </a>
+      </div>
+
+      <p class="nf__note micro">
+        如果你是从本站的某个链接跳转过来的，欢迎通过
+        <a href="https://t.me/XXFF555333" target="_blank" rel="noopener noreferrer nofollow">Telegram</a>
+        告知具体来源页面，我们会修正。
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf {
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding-block: clamp(2.4rem, 6vw, 5rem);
+  }
+
+  .nf__code {
+    font-size: 0.66rem;
+    letter-spacing: 0.18em;
+    color: var(--muted-soft);
+  }
+
+  .nf__title {
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    margin-top: 0.5rem;
+    letter-spacing: -0.02em;
+  }
+
+  .nf__lede {
+    font-size: 0.95rem;
+    line-height: 1.85;
+    color: var(--ink-soft);
+    margin-top: 0.7rem;
+    max-width: 56ch;
+  }
+
+  .nf__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.7rem;
+    margin-top: 1.8rem;
+    max-width: 900px;
+  }
+
+  @media (max-width: 760px) {
+    .nf__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .nf__item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    border: 1px solid var(--line);
+    border-left: 2px solid var(--accent);
+    border-radius: 0 var(--r-sm) var(--r-sm) 0;
+    padding: 0.7rem 0.85rem;
+    color: inherit;
+  }
+
+  .nf__item:hover {
+    text-decoration: none;
+    border-color: var(--accent);
+    box-shadow: var(--shadow-1);
+  }
+
+  .nf__t {
+    font-size: 0.86rem;
+    font-weight: 650;
+  }
+
+  .nf__d {
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  .nf__note {
+    margin-top: 1.6rem;
+  }
+</style>

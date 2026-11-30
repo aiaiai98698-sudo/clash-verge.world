@@ -1,0 +1,49 @@
+---
+interface Props {
+  index?: string;
+  title: string;
+  desc?: string;
+  actionLabel?: string;
+  actionHref?: string;
+  tone?: 'default' | 'lab';
+}
+
+const { index, title, desc, actionLabel, actionHref, tone = 'default' } = Astro.props;
+---
+
+<div class:list={['sec-head', tone === 'lab' && 'sec-head--lab']}>
+  <div>
+    {index && <span class="sec-head__index">{index}</span>}
+    <h2>{title}</h2>
+    {desc && <p>{desc}</p>}
+  </div>
+  {
+    actionLabel && actionHref && (
+      <a class="link-arrow" href={actionHref}>
+        {actionLabel}
+      </a>
+    )
+  }
+</div>
+
+<style>
+  .sec-head--lab {
+    color: var(--lab-ink);
+  }
+
+  .sec-head--lab h2 {
+    color: #fff;
+  }
+
+  .sec-head--lab p {
+    color: var(--lab-muted);
+  }
+
+  .sec-head--lab .sec-head__index {
+    color: var(--lab-accent);
+  }
+
+  .sec-head--lab :global(.link-arrow) {
+    color: var(--lab-accent);
+  }
+</style>

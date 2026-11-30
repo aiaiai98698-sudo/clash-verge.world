@@ -1,0 +1,31 @@
+# Clash订阅 · clash-verge.world
+# 本站为独立第三方内容站，不是 Clash、Clash Verge Rev、Mihomo 或任何机场服务商的官方网站。
+#
+# 站点地图由 @astrojs/sitemap 生成，实际地址为 sitemap-index.xml
+# 面向 AI 的结构化概要：https://clash-verge.world/llms.txt
+
+User-agent: *
+Allow: /
+
+# 站内搜索结果页与错误页不进入索引
+Disallow: /search/
+Disallow: /404
+
+# ---- AI / 生成式搜索爬虫：显式允许抓取正文 ----
+# 这些分组会覆盖上面的通配规则，因此逐条重复 Allow / Disallow。
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+Allow: /
+Disallow: /search/
+Disallow: /404
+
+Sitemap: https://clash-verge.world/sitemap-index.xml

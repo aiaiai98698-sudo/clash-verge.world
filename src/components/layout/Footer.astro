@@ -1,0 +1,210 @@
+---
+import Logo from './Logo.astro';
+import { FOOTER_GROUPS, SITE, BRAND_DISCLOSURE } from '@lib/site';
+import { BRAND_STATS } from '@data/brands';
+import { CLIENT_STATS } from '@data/clients/clients';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap wrap--wide">
+    <div class="footer__top">
+      <div class="footer__brand">
+        <a href="/" aria-label="返回首页"><Logo size={34} /></a>
+        <p class="footer__blurb">
+          中文 Clash 订阅知识库与网络服务决策中心。整理客户端、订阅格式、机场品牌资料与套餐数据，
+          帮助读者判断「我的客户端能不能用这个订阅」，而不是只看价格。
+        </p>
+        <dl class="footer__stats">
+          <div><dt>品牌档案</dt><dd class="num">{BRAND_STATS.total}</dd></div>
+          <div><dt>客户端实体</dt><dd class="num">{CLIENT_STATS.total}</dd></div>
+          <div><dt>套餐记录</dt><dd class="num">{BRAND_STATS.plansRecorded}</dd></div>
+        </dl>
+        <a class="btn btn--ghost btn--sm" href={SITE.tgUrl} target="_blank" rel="noopener noreferrer nofollow">
+          Telegram @{SITE.tg}
+        </a>
+      </div>
+
+      <nav class="footer__nav" aria-label="页脚导航">
+        {
+          FOOTER_GROUPS.map((group) => (
+            <div class="footer__col">
+              <p class="footer__coltitle">{group.title}</p>
+              <ul>
+                {group.items.map((item) => (
+                  <li><a href={item.href}>{item.label}</a></li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </nav>
+    </div>
+
+    <div class="footer__disclosure">
+      <p class="footer__dlabel">商业推广披露</p>
+      <p>{BRAND_DISCLOSURE}</p>
+      <p class="footer__dfine">
+        资料收录日期 {SITE.dataDate}。品牌、套餐与测速资料来自用户提供的推广资料文件，除特别标注外均非本站独立实测。
+        价格与推广链接有效性由资料原样标注为待核实，购买前请以服务商页面为准。本站不承诺任何品牌的服务质量、可用性或退款政策。
+      </p>
+    </div>
+
+    <div class="footer__bottom">
+      <p>© {year} {SITE.name} · {SITE.nameEn} · clash-verge.world</p>
+      <ul class="footer__legal">
+        <li><a href="/about/">关于我们</a></li>
+        <li><a href="/editorial/">编辑政策</a></li>
+        <li><a href="/disclosure/">商业推广披露</a></li>
+        <li><a href="/privacy/">隐私政策</a></li>
+        <li><a href="/terms/">服务条款</a></li>
+        <li><a href="/contact/">联系方式</a></li>
+        <li><a href="/changelog/">更新日志</a></li>
+        <li><a href="/sitemap/">网站地图</a></li>
+        <li><a href="/rss.xml">RSS</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+    padding-block: clamp(2rem, 4vw, 3rem) 1.6rem;
+  }
+
+  .footer__top {
+    display: grid;
+    grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+    gap: clamp(1.6rem, 4vw, 3.4rem);
+  }
+
+  @media (max-width: 900px) {
+    .footer__top {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .footer__blurb {
+    font-size: 0.82rem;
+    line-height: 1.8;
+    color: var(--muted);
+    margin-block: 0.85rem 1rem;
+    max-width: 36ch;
+  }
+
+  .footer__stats {
+    display: flex;
+    gap: 1.3rem;
+    margin-bottom: 1rem;
+  }
+
+  .footer__stats dt {
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    color: var(--muted-soft);
+    text-transform: uppercase;
+  }
+
+  .footer__stats dd {
+    margin: 0;
+    font-size: 1.05rem;
+    color: var(--ink);
+  }
+
+  .footer__nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.4rem;
+  }
+
+  @media (max-width: 720px) {
+    .footer__nav {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .footer__coltitle {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink);
+    font-weight: 600;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 0.5rem;
+  }
+
+  .footer__col li a {
+    display: block;
+    padding: 0.2rem 0;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .footer__col li a:hover {
+    color: var(--accent-deep);
+    text-decoration: none;
+  }
+
+  .footer__disclosure {
+    margin-top: clamp(1.6rem, 3vw, 2.4rem);
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--warn);
+    background: var(--surface-alt);
+    border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  }
+
+  .footer__dlabel {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--warn);
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+  }
+
+  .footer__disclosure p {
+    font-size: 0.76rem;
+    line-height: 1.75;
+    color: var(--muted);
+  }
+
+  .footer__dfine {
+    margin-top: 0.5rem;
+    color: var(--muted-soft) !important;
+  }
+
+  .footer__bottom {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line-faint);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem 1.4rem;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer__bottom p {
+    font-size: 0.72rem;
+    color: var(--muted-soft);
+  }
+
+  .footer__legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.9rem;
+  }
+
+  .footer__legal a {
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+</style>

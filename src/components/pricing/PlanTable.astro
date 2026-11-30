@@ -1,0 +1,229 @@
+---
+import type { Plan } from '@data/brands/types';
+import { CYCLE_LABEL, DATA_PERIOD_LABEL, fmtCny, fmtGB, fmtMonthly, fmtUnitCost } from '@lib/format';
+
+interface Props {
+  plans: Plan[];
+  brandName: string;
+  showRaw?: boolean;
+  showPerMonth?: boolean;
+}
+
+const { plans, brandName, showRaw = true, showPerMonth = true } = Astro.props;
+
+function monthlyOf(plan: Plan): number | null {
+  if (plan.derivedMonthly !== null) return plan.derivedMonthly;
+  if (plan.price === null) return null;
+  const div: Record<string, number> = { monthly: 1, quarterly: 3, semiannual: 6, yearly: 12, biennial: 24, triennial: 36 };
+  const m = div[plan.cycle];
+  return m ? Math.round((plan.price / m) * 100) / 100 : null;
+}
+
+function unitOf(plan: Plan): number | null {
+  if (plan.price === null || plan.dataGB === null || plan.dataGB === 0) return null;
+  return Math.round((plan.price / plan.dataGB) * 10000) / 10000;
+}
+---
+
+<div class="plantable">
+  <div class="table-scroll">
+    <table class="data">
+      <caption>{brandName} 套餐表 · 价格为资料记载价，资料本身标注现行价格待核实</caption>
+      <thead>
+        <tr>
+          <th scope="col">套餐</th>
+          <th scope="col">计费</th>
+          <th scope="col" class="num">应付金额</th>
+          <th scope="col">流量</th>
+          {showPerMonth && <th scope="col" class="num">月均折算</th>}
+          <th scope="col" class="num">单位成本</th>
+          <th scope="col">设备</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          plans.map((plan) => {
+            const monthly = monthlyOf(plan);
+            const unit = unitOf(plan);
+            return (
+              <tr class:list={[plan.status === 'historical' && 'is-history']}>
+                <th scope="row" class="plantable__name">
+                  {plan.name}
+                  {plan.status === 'historical' && <span class="badge badge--neutral plantable__flag">历史记录</span>}
+                  {plan.status === 'pending_confirm' && <span class="badge badge--warn plantable__flag">待确认</span>}
+                </th>
+                <td>{CYCLE_LABEL[plan.cycle]}</td>
+                <td class="num">{plan.price === null ? <span class="muted">总额待核实</span> : fmtCny(plan.price)}</td>
+                <td>
+                  {plan.dataGB === null ? <span class="muted">待核实</span> : fmtGB(plan.dataGB)}
+                  <span class="plantable__period">{DATA_PERIOD_LABEL[plan.dataPeriod]}</span>
+                </td>
+                {showPerMonth && (
+                  <td class="num">
+                    {plan.derivedMonthly !== null ? (
+                      <span title="资料直接给出的折算价">{fmtMonthly(monthly)}*</span>
+                    ) : (
+                      fmtMonthly(monthly)
+                    )}
+                  </td>
+                )}
+                <td class="num">{fmtUnitCost(unit)}</td>
+                <td class="plantable__devices">{plan.devices}</td>
+              </tr>
+            );
+          })
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <p class="plantable__note">
+    一次性套餐的流量为套餐内总量，不按月重置；月付与年付套餐的流量为每月重置量。
+    月均折算 = 应付金额 ÷ 计费月数，带 * 的为资料直接给出的折算价，其应付总额未提供。
+  </p>
+
+  {
+    showRaw && (
+      <details class="plantable__raw">
+        <summary>展开原始套餐条款（逐条保留资料原文）</summary>
+        <ol>
+          {plans.map((plan) => (
+            <li>
+              <p class="plantable__rawtext">{plan.raw}</p>
+              {plan.notes.length > 0 && (
+                <ul class="plantable__rawnotes">
+                  {plan.notes.map((n) => <li>{n}</li>)}
+                </ul>
+              )}
+              {plan.discountNote && <p class="plantable__disc">折扣条款：{plan.discountNote}</p>}
+            </li>
+          ))}
+        </ol>
+      </details>
+    )
+  }
+</div>
+
+<style>
+  .plantable__name {
+    font-weight: 600;
+    font-size: 0.82rem;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .plantable__flag {
+    margin-left: 0.35rem;
+    font-size: 0.6rem;
+    font-weight: 500;
+  }
+
+  .plantable__period {
+    display: block;
+    font-size: 0.62rem;
+    color: var(--muted-soft);
+    letter-spacing: 0.02em;
+  }
+
+  .plantable__devices {
+    font-size: 0.7rem;
+    color: var(--muted);
+    min-width: 96px;
+  }
+
+  .is-history th,
+  .is-history td {
+    color: var(--muted);
+    background: #fcfcfd;
+  }
+
+  .plantable__note {
+    font-size: 0.7rem;
+    line-height: 1.7;
+    color: var(--muted);
+    margin-top: 0.6rem;
+  }
+
+  .plantable__raw {
+    margin-top: 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: var(--surface-alt);
+  }
+
+  .plantable__raw summary {
+    padding: 0.55rem 0.8rem;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .plantable__raw summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .plantable__raw summary::before {
+    content: "＋";
+    font-family: var(--font-mono);
+    margin-right: 0.4rem;
+    color: var(--accent);
+  }
+
+  .plantable__raw[open] summary::before {
+    content: "－";
+  }
+
+  .plantable__raw ol {
+    padding: 0 0.9rem 0.9rem;
+    counter-reset: raw;
+  }
+
+  .plantable__raw li {
+    counter-increment: raw;
+    position: relative;
+    padding-left: 1.7rem;
+    margin-top: 0.55rem;
+  }
+
+  .plantable__raw li::before {
+    content: counter(raw, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 0.1rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: var(--accent);
+  }
+
+  .plantable__rawtext {
+    font-size: 0.72rem;
+    line-height: 1.7;
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    word-break: break-word;
+  }
+
+  .plantable__rawnotes {
+    margin-top: 0.3rem;
+  }
+
+  .plantable__rawnotes li {
+    padding-left: 0.9rem;
+    font-size: 0.68rem;
+    color: var(--muted);
+    counter-increment: none;
+  }
+
+  .plantable__rawnotes li::before {
+    content: "·";
+    color: var(--warn);
+  }
+
+  .plantable__disc {
+    margin-top: 0.3rem;
+    font-size: 0.68rem;
+    color: var(--warn);
+  }
+</style>

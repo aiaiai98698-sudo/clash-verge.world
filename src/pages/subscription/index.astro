@@ -1,0 +1,105 @@
+---
+import { getCollection } from 'astro:content';
+import SectionHub from '@components/layout/SectionHub.astro';
+import { CLASH_READY_BRANDS, BRAND_STATS } from '@data/brands';
+import { CLIENT_STATS } from '@data/clients/clients';
+import { webpageSchema, breadcrumbSchema, itemListSchema } from '@lib/seo';
+
+const slugOf = (id: string) => id.split('/').pop() ?? id;
+
+const topics = (await getCollection('topics', ({ data }) => data.section === 'subscription' && !data.draft))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((t) => ({
+    slug: slugOf(t.id),
+    title: t.data.title,
+    description: t.data.description,
+    keyword: t.data.keyword,
+    priority: t.data.priority,
+    href: `/subscription/${slugOf(t.id)}/`,
+  }));
+
+const crumbs = [{ label: '首页', href: '/' }, { label: 'Clash订阅' }];
+
+const schema = [
+  webpageSchema({
+    path: '/subscription/',
+    name: 'Clash 订阅知识中心：格式、兼容、管理与安全',
+    description: 'Clash 订阅的完整知识体系：订阅格式、客户端兼容、第三方订阅政策、订阅管理与凭据安全，以及免费订阅的风险边界。',
+    type: 'CollectionPage',
+    dateModified: '2026-11-30',
+  }),
+  breadcrumbSchema(crumbs),
+  itemListSchema({
+    path: '/subscription/',
+    name: 'Clash 订阅专题索引',
+    description: '订阅相关的七个二级专题。',
+    items: topics.map((t) => ({ name: t.title, url: t.href, description: t.description })),
+  }),
+];
+---
+
+<SectionHub
+  title="Clash 订阅知识中心：格式、兼容、管理与安全"
+  description="从订阅格式到客户端兼容，从第三方订阅政策到凭据安全，系统梳理 Clash 订阅这条链路上每一个会出问题的环节。"
+  path="/subscription/"
+  crumbs={crumbs}
+  eyebrow="Section / Subscription"
+  h1="Clash 订阅知识中心"
+  lede="订阅不是一个开关，而是一套分发机制：机场把节点打包成地址，客户端读取地址，内核解析配置，最后按规则分流。这条链路上任何一环不匹配，都会表现为「用不了」。"
+  meta={[
+    { label: '二级专题', value: `${topics.length} 个` },
+    { label: '可导入 Clash 品牌', value: `${BRAND_STATS.clashReady} 个` },
+    { label: '客户端实体', value: `${CLIENT_STATS.total} 个` },
+  ]}
+  intro={[
+    '大多数「订阅不能用」的问题都不是网络问题，而是匹配问题：订阅格式对不上客户端内核，或者机场根本不提供订阅地址。把这两件事分清楚，能省掉一半的排查时间。',
+    '本站把订阅知识分成三层。第一层是格式：Clash YAML、通用 Base64 链接、节点链接，客户端认识哪一种。第二层是政策：机场愿不愿意下发订阅地址，这决定了 Clash 能不能用。第三层是管理：更新、轮换、多设备与凭据安全。',
+    '三层里最容易被忽略的是第二层。很多人在价格和流量上研究很久，付款后才发现对方只有专属客户端。先确认这一条，再谈其它。',
+  ]}
+  topics={topics}
+  topicHeading="订阅专题"
+  topicDesc="按「先判断能不能用、再判断怎么用、最后判断怎么管」的顺序排列。"
+  schema={schema}
+>
+  <section class="section section--line">
+    <div class="wrap wrap--wide">
+      <div class="sec-head">
+        <div>
+          <span class="sec-head__index">Chain</span>
+          <h2>订阅链路的五个判断点</h2>
+          <p>从你拿到地址到页面能打开，中间有五个环节。任何一个环节不通过，结果都是「连不上」。</p>
+        </div>
+      </div>
+      <ol class="spec-list">
+        <li><div><strong>订阅形态</strong>地址打开后返回的是 YAML 配置、Base64 节点串，还是一段 HTML？形态决定后面谁能读。</div></li>
+        <li><div><strong>客户端能力</strong>你的客户端是 Mihomo 系、sing-box 系还是 Xray 系？它们吃的格式不一样，不能混。</div></li>
+        <li><div><strong>内核版本</strong>新协议字段需要新内核。旧版本遇到不认识的字段会直接解析失败，而不是忽略。</div></li>
+        <li><div><strong>协议匹配</strong>VLESS、Hysteria 2、TUIC 各有客户端支持范围。机场支持某种协议，不代表你的客户端支持。</div></li>
+        <li><div><strong>机场政策</strong>最硬的一条：专属客户端机场不发放订阅地址。前四项全对也没用。</div></li>
+      </ol>
+
+      <div class="qlink-grid" style="margin-top:1.4rem">
+        <a class="qlink" href="/subscription/formats/">
+          <span class="qlink__t">订阅格式知识</span>
+          <span class="qlink__d">三种形态的区别与识别方法</span>
+        </a>
+        <a class="qlink" href="/recommend/clash/">
+          <span class="qlink__t">可导入 Clash 的品牌</span>
+          <span class="qlink__d">{CLASH_READY_BRANDS.length} 个品牌资料记载支持第三方订阅</span>
+        </a>
+        <a class="qlink" href="/tools/format-check/">
+          <span class="qlink__t">订阅格式识别工具</span>
+          <span class="qlink__d">本地判断链接属于哪种形态，不上传内容</span>
+        </a>
+      </div>
+
+      <div class="callout callout--warn" style="margin-top:1.4rem">
+        <span class="callout__label">最常见的两个误解</span>
+        <p>
+          第一，把「支持 VLESS」当成「支持 Clash 订阅」。协议是通信方式，订阅是配置分发方式，两者独立。
+          第二，把「注册链接」当成「订阅地址」。前者给人点，后者给客户端读，粘贴错了会得到网页或 404。
+        </p>
+      </div>
+    </div>
+  </section>
+</SectionHub>

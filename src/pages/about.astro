@@ -1,0 +1,85 @@
+---
+import SimplePage from '@layouts/SimplePage.astro';
+import { webpageSchema, breadcrumbSchema } from '@lib/seo';
+import { BRAND_STATS } from '@data/brands';
+import { CLIENT_STATS } from '@data/clients/clients';
+import { SITE } from '@lib/site';
+
+const crumbs = [{ label: '首页', href: '/' }, { label: '关于本站' }];
+const schema = [
+  webpageSchema({
+    path: '/about/',
+    name: '关于本站',
+    description: 'Clash订阅（clash-verge.world）是独立第三方 Clash 订阅知识库与网络服务决策中心。',
+    type: 'AboutPage',
+    dateModified: '2026-11-30',
+  }),
+  breadcrumbSchema(crumbs),
+];
+---
+
+<SimplePage
+  title="关于本站：独立第三方 Clash 订阅知识库"
+  description="Clash订阅是一个独立的第三方内容站，整理 Clash 客户端知识、订阅兼容性与机场品牌资料。本站不是 Clash 或任何机场的官方网站。"
+  path="/about/"
+  eyebrow="About"
+  h1="关于本站"
+  lede="Clash订阅（clash-verge.world）是一个独立第三方内容站，做的是把 Clash 生态里零散、互相矛盾的信息整理成可核对的资料。"
+  crumbs={crumbs}
+  schema={schema}
+  updated="2026-11-30"
+>
+  <h2>本站是什么</h2>
+  <p>
+    一个中文的 Clash 订阅知识库与网络服务决策中心。内容分三条线：教程与知识（客户端怎么用、订阅怎么导入、出问题怎么排查）、
+    品牌与数据（32 个机场品牌的套餐、兼容性、测速记录与证据状态）、商业推荐（按使用条件筛选品牌）。
+  </p>
+  <p>
+    目前收录 {BRAND_STATS.total} 个机场品牌档案、{BRAND_STATS.plansRecorded} 条套餐记录、{CLIENT_STATS.total} 个客户端实体，
+    以及一份覆盖测速、AI 可用性与证据来源的数据实验室。
+  </p>
+
+  <h2>本站不是什么</h2>
+  <p>
+    不是 Clash 官方网站，不是 Clash Verge Rev 官方项目页面，不是 Mihomo 的官方文档，
+    也不是任何一家机场服务商的官方网站或客服渠道。本站与上述项目和服务商没有隶属关系。
+  </p>
+  <p>
+    所有涉及第三方项目的内容都是资料整理与技术说明。客户端的下载、安装、授权与售后，请以项目官方渠道为准。
+  </p>
+
+  <h2>为什么做这个站</h2>
+  <p>
+    搜「Clash 订阅」会得到两类结果：卖机场的广告页，和互相抄来抄去的推荐清单。前者不说明限制，后者不说明口径。
+    结果是读者在最关键的一步上缺少信息：这个订阅能不能导入我的客户端。
+  </p>
+  <p>
+    所以本站把兼容性判断放在价格前面，把资料缺口写出来而不是藏起来，把「资料记载」和「已核实」分开标注。
+    这也是为什么很多页面上会出现「待核实」「资料冲突」这样的字眼，它们在中文推荐站里并不常见。
+  </p>
+
+  <h2>内容原则</h2>
+  <ul>
+    <li><strong>不编数据。</strong>没有测速条件就不给测速结论，没有完整套餐表就不补写档位。</li>
+    <li><strong>区分证据强度。</strong>品牌自述、资料记载、用户提供的记录、编辑计算、已核实，五种状态分别标注。</li>
+    <li><strong>公开商业关系。</strong>光速云是本站第一商业主推品牌，推广链接在页面内显著标注。</li>
+    <li><strong>冲突保留记录。</strong>两版资料矛盾时保留两条并标状态，解决后归档为 resolved，而不是悄悄删掉。</li>
+    <li><strong>不承诺效果。</strong>不保证任何品牌的服务质量、AI 平台可用性、退款政策或长期运营。</li>
+  </ul>
+
+  <h2>技术栈</h2>
+  <p>
+    Astro 静态生成 + TypeScript 数据层 + Markdown 内容集合 + Pagefind 全文搜索，部署为纯静态文件。
+    全站不收集用户输入，工具类页面全部在浏览器本地运算。详细的数据处理方式见
+    <a href="/privacy/">隐私政策</a>。
+  </p>
+
+  <h2>联系</h2>
+  <p>
+    商业合作与内容纠错可以通过 Telegram 联系：<a href={SITE.tgUrl} target="_blank" rel="noopener noreferrer nofollow">@{SITE.tg}</a>。
+    如果你发现某条资料与官方页面不一致，欢迎指出具体字段与来源，我们会核对后更新并记录修改时间。
+  </p>
+  <p>
+    编辑流程与核实方式见 <a href="/editorial/">编辑政策</a>，商业关系见 <a href="/disclosure/">商业推广披露</a>。
+  </p>
+</SimplePage>

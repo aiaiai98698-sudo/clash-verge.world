@@ -1,0 +1,382 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHead from '@components/layout/PageHead.astro';
+import SectionHead from '@components/layout/SectionHead.astro';
+import { CLIENTS, CLIENT_STATS } from '@data/clients/clients';
+import type { SubFormat } from '@data/clients/types';
+import { webpageSchema, breadcrumbSchema, itemListSchema } from '@lib/seo';
+
+const crumbs = [
+  { label: '首页', href: '/' },
+  { label: '客户端中心', href: '/clients/' },
+  { label: '订阅格式与协议总表' },
+];
+
+/** 订阅格式：列顺序固定，便于横向对照 */
+const FORMATS: SubFormat[] = [
+  'Clash YAML',
+  '通用订阅链接（Base64）',
+  'sing-box JSON',
+  '节点链接（vless/vmess/trojan/ss）',
+  'Quantumult X 配置',
+  'Surge 配置',
+];
+
+const FORMAT_SHORT: Record<SubFormat, string> = {
+  'Clash YAML': 'Clash YAML',
+  '通用订阅链接（Base64）': '通用链接',
+  'sing-box JSON': 'sing-box JSON',
+  '节点链接（vless/vmess/trojan/ss）': '节点链接',
+  'Quantumult X 配置': 'QX 配置',
+  'Surge 配置': 'Surge 配置',
+};
+
+/** 协议：只收录档案中真实出现过的协议，顺序按常见程度 */
+const PROTOCOL_ORDER = [
+  'VLESS',
+  'VMess',
+  'Trojan',
+  'Shadowsocks',
+  'Hysteria 2',
+  'TUIC',
+  'ShadowsocksR',
+  'SOCKS',
+  'HTTP(S)',
+];
+
+const allProtocols = new Set<string>();
+for (const c of CLIENTS) for (const p of c.protocols) allProtocols.add(p);
+const PROTOCOLS = PROTOCOL_ORDER.filter((p) => allProtocols.has(p));
+const extraProtocols = [...allProtocols].filter((p) => !PROTOCOL_ORDER.includes(p));
+
+const sortedClients = [...CLIENTS].sort((a, b) => a.name.localeCompare(b.name, 'zh-Hans-CN'));
+
+const formatCount = (format: SubFormat) => CLIENTS.filter((c) => c.subFormats.includes(format)).length;
+const protocolCount = (protocol: string) => CLIENTS.filter((c) => c.protocols.includes(protocol)).length;
+
+const schema = [
+  webpageSchema({
+    path: '/clients/matrix/',
+    name: '客户端 × 订阅格式 × 协议 总表',
+    description: '把 24 个代理客户端的订阅格式支持与协议支持放在一张表里，说明「能不能导入我的订阅」需要同时看哪三层。',
+    type: 'CollectionPage',
+    dateModified: '2026-11-30',
+  }),
+  breadcrumbSchema(crumbs),
+  itemListSchema({
+    path: '/clients/matrix/',
+    name: '客户端订阅格式与协议矩阵',
+    description: '每个客户端为一行，列出其资料口径支持的订阅格式与协议。',
+    items: sortedClients.map((c) => ({
+      name: c.name,
+      url: `/clients/${c.slug}/`,
+      description: `${c.core} 内核 · ${c.platforms.join(' / ')}`,
+    })),
+  }),
+];
+---
+
+<BaseLayout
+  title="客户端 × 订阅格式 × 协议 总表"
+  description="24 个代理客户端的订阅格式与协议支持矩阵：Clash YAML、通用订阅链接、sing-box JSON、节点链接、QX 与 Surge 配置，以及 VLESS、Trojan、Hysteria 2 等协议。"
+  path="/clients/matrix/"
+  schema={schema}
+  showDataNote={true}
+>
+  <PageHead
+    crumbs={crumbs}
+    eyebrow="Clients / Compatibility Matrix"
+    title="订阅格式与协议总表"
+    lede="「我的订阅能不能用」要同时看三层：客户端读哪种格式、内核支持哪些协议、以及服务商愿不愿意下发订阅地址。这张表解决前两层，第三层要看机场政策。"
+    meta={[
+      { label: '客户端', value: `${CLIENTS.length} 个` },
+      { label: '订阅格式', value: `${FORMATS.length} 类` },
+      { label: '协议', value: `${PROTOCOLS.length + extraProtocols.length} 种` },
+    ]}
+  />
+
+  <section class="section--tight">
+    <div class="wrap wrap--wide">
+      <div class="callout callout--warn">
+        <span class="callout__label">先读这条</span>
+        <p>
+          表内「支持」来自客户端档案的资料口径，不等于逐版本验证。同一个客户端的新旧版本对同一协议的支持可能不同，
+          机场侧也要真的开启该协议才有意义。表里查不到不等于一定不支持，只说明资料没有记载。
+        </p>
+      </div>
+
+      <div class="grid g3" style="margin-top:1.2rem">
+        <div class="layer">
+          <span class="layer__n">Layer 1</span>
+          <span class="layer__t">订阅格式</span>
+          <p>客户端读 Clash YAML、通用 Base64 链接，还是自有格式。格式不对，后面都无从谈起。</p>
+        </div>
+        <div class="layer">
+          <span class="layer__n">Layer 2</span>
+          <span class="layer__t">协议</span>
+          <p>VLESS、Trojan、Hysteria 2 等由内核决定。客户端写了支持，仍要看内核版本。</p>
+        </div>
+        <div class="layer">
+          <span class="layer__n">Layer 3</span>
+          <span class="layer__t">机场政策</span>
+          <p>专属客户端机场不发放订阅地址。这一层不由客户端决定，一票否决。</p>
+        </div>
+      </div>
+
+      <h2 class="mh">一、客户端 × 订阅格式</h2>
+      <p class="mnote">共 {CLIENTS.length} 个客户端、{FORMATS.length} 类订阅格式。✓ 表示档案记载支持，— 表示资料未提及。</p>
+      <div class="table-scroll">
+        <table class="data matrix">
+          <caption>客户端 × 订阅格式（资料口径，2026-11-30）</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="mname">客户端</th>
+              <th scope="col">内核</th>
+              {FORMATS.map((f) => (
+                <th scope="col" class="mcenter" title={f}>
+                  {FORMAT_SHORT[f]}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {
+              sortedClients.map((c) => (
+                <tr>
+                  <th scope="row" class="mname">
+                    <a href={`/clients/${c.slug}/`}>{c.name}</a>
+                  </th>
+                  <td class="mcore">{c.core}</td>
+                  {FORMATS.map((f) => (
+                    <td class="mcenter">
+                      {c.subFormats.includes(f) ? (
+                        <span class="yes" aria-label="资料记载支持">✓</span>
+                      ) : (
+                        <span class="no" aria-label="资料未提及">—</span>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))
+            }
+            <tr class="mfoot">
+              <th scope="row" class="mname">支持该格式的客户端数</th>
+              <td class="mcore" />
+              {FORMATS.map((f) => <td class="mcenter mono"><strong>{formatCount(f)}</strong></td>)}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="mh">二、客户端 × 协议</h2>
+      <p class="mnote">
+        协议支持由内核决定，但同一内核的不同版本支持范围可能不同。这里只记录档案中明确写出的协议，
+        不做推断。{extraProtocols.length > 0 && `档案中还出现了 ${extraProtocols.join('、')}。`}
+      </p>
+      <div class="table-scroll">
+        <table class="data matrix">
+          <caption>客户端 × 协议（资料口径，2026-11-30）</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="mname">客户端</th>
+              {PROTOCOLS.map((p) => <th scope="col" class="mcenter">{p}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {
+              sortedClients.map((c) => (
+                <tr>
+                  <th scope="row" class="mname">
+                    <a href={`/clients/${c.slug}/`}>{c.name}</a>
+                  </th>
+                  {PROTOCOLS.map((p) => (
+                    <td class="mcenter">
+                      {c.protocols.includes(p) ? (
+                        <span class="yes" aria-label="资料记载支持">✓</span>
+                      ) : (
+                        <span class="no" aria-label="资料未提及">—</span>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))
+            }
+            <tr class="mfoot">
+              <th scope="row" class="mname">支持该协议的客户端数</th>
+              {PROTOCOLS.map((p) => <td class="mcenter mono"><strong>{protocolCount(p)}</strong></td>)}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="legend">
+        <span><span class="yes">✓</span> 档案记载支持</span>
+        <span><span class="no">—</span> 资料未提及，不代表不支持</span>
+        <span>内核与平台信息见 <a href="/clients/compare/">客户端横向比较</a></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--line">
+    <div class="wrap wrap--wide">
+      <SectionHead
+        index="03 / Read"
+        title="怎么用这两张表"
+        desc="表格解决「有没有可能」，不解决「能不能用」。下面是三种常见场景的判断顺序。"
+      />
+      <ol class="spec-list">
+        <li>
+          <div>
+            <strong>已知订阅格式，选客户端</strong>
+            先在第一张表里找打勾的客户端，再到<a href="/tools/compatibility/">兼容性查询</a>按品牌筛选，
+            确认机场提供的是这种格式。客户端支持 ≠ 机场提供。
+          </div>
+        </li>
+        <li>
+          <div>
+            <strong>已知客户端，看能不能导入某个机场</strong>
+            只有一个 Clash YAML 打勾的（Mihomo 系），遇到只给通用链接的机场要转换；
+            sing-box 系读自有 JSON，Clash 配置需要转换。转换会引入中间层与凭据风险。
+          </div>
+        </li>
+        <li>
+          <div>
+            <strong>协议对不上时</strong>
+            先确认客户端内核版本，再确认机场后台真的开了该协议。两者都对但仍失败，
+            按<a href="/diagnostics/config-parse-error/">配置解析错误</a>的顺序排查。
+          </div>
+        </li>
+      </ol>
+      <p class="micro" style="margin-top:1rem">
+        客户端总数 {CLIENT_STATS.total} 个，其中 {CLIENT_STATS.clashYaml} 个支持 Clash YAML，
+        {CLIENT_STATS.paid} 个为付费或含内购。订阅格式的完整说明见
+        <a href="/subscription/formats/">订阅格式知识</a>。
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .layer {
+    border: 1px solid var(--line);
+    border-top: 2px solid var(--ink);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    padding: 0.8rem 0.9rem;
+  }
+
+  .layer__n {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    color: var(--muted-soft);
+  }
+
+  .layer__t {
+    display: block;
+    font-size: 0.92rem;
+    font-weight: 700;
+    margin-top: 0.1rem;
+  }
+
+  .layer p {
+    margin-top: 0.3rem;
+    font-size: 0.76rem;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+
+  .mh {
+    font-size: var(--fs-h2);
+    margin-block: 2rem 0.6rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 2px solid var(--ink);
+    display: inline-block;
+  }
+
+  .mnote {
+    font-size: 0.78rem;
+    line-height: 1.8;
+    color: var(--muted);
+    margin-bottom: 0.7rem;
+    max-width: 760px;
+  }
+
+  .matrix {
+    min-width: 760px;
+    font-size: 0.76rem;
+  }
+
+  .matrix thead th {
+    background: var(--surface-alt);
+    white-space: nowrap;
+    /* 产品名与协议名不做大写转换，保持原始写法 */
+    text-transform: none;
+    letter-spacing: 0.02em;
+  }
+
+  .mname {
+    position: sticky;
+    left: 0;
+    background: var(--surface);
+    z-index: 2;
+    white-space: nowrap;
+    font-weight: 600;
+    font-size: 0.78rem;
+    color: var(--ink);
+    border-right: 1px solid var(--line-faint);
+    text-transform: none;
+    letter-spacing: normal;
+  }
+
+  .mname a {
+    color: var(--ink);
+  }
+
+  .mname a:hover {
+    color: var(--accent-deep);
+  }
+
+  .mcore {
+    font-size: 0.68rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .mcenter {
+    text-align: center;
+    width: 4.6rem;
+  }
+
+  .yes {
+    color: #0f9d6e;
+    font-weight: 700;
+    font-family: var(--font-mono);
+  }
+
+  .no {
+    color: var(--line-strong);
+    font-family: var(--font-mono);
+  }
+
+  .mfoot th,
+  .mfoot td {
+    background: var(--surface-alt);
+    border-top: 1px solid var(--line);
+    font-size: 0.7rem;
+  }
+
+  .mfoot strong {
+    color: var(--accent-deep);
+    font-family: var(--font-mono);
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.4rem;
+    margin-top: 0.8rem;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+</style>

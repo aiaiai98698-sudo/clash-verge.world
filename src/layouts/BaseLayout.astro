@@ -1,0 +1,91 @@
+---
+import SeoHead from '@components/seo/SeoHead.astro';
+import Header from '@components/layout/Header.astro';
+import Footer from '@components/layout/Footer.astro';
+import { organizationSchema, websiteSchema } from '@lib/seo';
+import { SITE } from '@lib/site';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  schema?: unknown[];
+  noindex?: boolean;
+  article?: { published: string; modified: string };
+  bodyClass?: string;
+  /** 是否显示页脚上方的「资料口径」提示条 */
+  showDataNote?: boolean;
+}
+
+const {
+  title,
+  description,
+  path,
+  schema = [],
+  noindex = false,
+  article,
+  bodyClass = '',
+  showDataNote = false,
+} = Astro.props;
+
+const allSchema = [organizationSchema(), websiteSchema(), ...schema];
+---
+
+<!doctype html>
+<html lang={SITE.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <SeoHead
+      title={title}
+      description={description}
+      path={path}
+      schema={allSchema}
+      noindex={noindex}
+      article={article}
+    />
+  </head>
+  <body class={bodyClass}>
+    <a class="skip-link" href="#main">跳到主要内容</a>
+    <Header />
+    <main id="main" data-pagefind-body>
+      <slot />
+    </main>
+    {
+      showDataNote && (
+        <div class="wrap">
+          <p class="datanote">
+            资料口径：本站品牌、套餐与测速资料来自用户提供的推广资料文件（收录日期 {SITE.dataDate}），
+            除特别标注外均非本站独立实测。<a href="/lab/methodology/">了解数据标注方式</a>。
+          </p>
+        </div>
+      )
+    }
+    <Footer />
+  </body>
+</html>
+
+<style>
+  .datanote {
+    margin-top: 2rem;
+    padding: 0.7rem 0.9rem;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--r-sm);
+    font-size: 0.74rem;
+    line-height: 1.7;
+    color: var(--muted);
+    background: var(--surface-alt);
+  }
+
+  :global(body.is-locked) {
+    overflow: hidden;
+  }
+</style>

@@ -1,0 +1,1378 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import HeroGraph from '@components/layout/HeroGraph.astro';
+import SectionHead from '@components/layout/SectionHead.astro';
+import BrandCard from '@components/brand/BrandCard.astro';
+import BrandLogo from '@components/brand/BrandLogo.astro';
+import StatusBadge from '@components/brand/StatusBadge.astro';
+import AffiliateCTA from '@components/layout/AffiliateCTA.astro';
+import CompatibilityMatrix from '@components/charts/CompatibilityMatrix.astro';
+import BenchmarkPanel from '@components/charts/BenchmarkPanel.astro';
+import AvailabilityMatrix from '@components/charts/AvailabilityMatrix.astro';
+import RankTable from '@components/pricing/RankTable.astro';
+
+import {
+  BRAND_STATS,
+  BRANDS,
+  CLASH_READY_BRANDS,
+  FEATURED,
+  PRIMARY_BRAND,
+} from '@data/brands';
+import { CLIENT_STATS, clientsForPlatform, PLATFORM_LABEL } from '@data/clients/clients';
+import { monthlyRanking, yearlyRanking, onetimeRanking } from '@lib/rankings';
+import { fmtCny, fmtGB, fmtMonthly } from '@lib/format';
+import { SITE } from '@lib/site';
+import { webpageSchema, itemListSchema } from '@lib/seo';
+
+const monthly = monthlyRanking().slice(0, 5);
+const yearly = yearlyRanking().slice(0, 5);
+const onetime = onetimeRanking().slice(0, 5);
+
+const platforms = ['Windows', 'macOS', 'Android', 'iOS', 'Linux', 'OpenWrt'] as const;
+
+const guides = (await getCollection('guides', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime()
+);
+const knowledge = (await getCollection('knowledge', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime()
+);
+const diagnostics = (await getCollection('diagnostics', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime()
+);
+
+const starterGuides = guides.slice(0, 4);
+const clientGuides = guides.filter((g) => g.data.cluster === 'clients').slice(0, 4);
+const subGuides = guides.filter((g) => g.data.cluster === 'subscription').slice(0, 4);
+const diagList = diagnostics.slice(0, 5);
+
+const homeSchema = [
+  webpageSchema({
+    path: '/',
+    name: 'Clash订阅 — Clash 订阅知识库与网络服务决策中心',
+    description: SITE.description,
+    dateModified: '2026-11-30',
+  }),
+  itemListSchema({
+    path: '/',
+    name: '本站主推与重点整理的机场品牌',
+    description: '按商业展示顺序排列的品牌档案入口，商业主推不代表独立实测排名。',
+    items: FEATURED.map((b) => ({
+      name: b.name,
+      url: `/brands/${b.slug}/`,
+      description: b.tagline,
+    })),
+  }),
+];
+
+const faqs = [
+  {
+    q: 'Clash 订阅和机场是什么关系？',
+    a: '机场提供节点与账号，Clash 是本地规则代理客户端。机场把节点信息下发给你的那串地址就是订阅，客户端读取订阅后才知道该连哪些节点、怎么分流。所以「订阅」不是一种服务，而是机场服务在你设备上的载体。',
+  },
+  {
+    q: '只有专属客户端的机场能导入 Clash 吗？',
+    a: '通常不能。专属客户端机场走的是账号登录加私有协议，不对外提供可导入的订阅地址。本站品牌库中有 5 个品牌明确属于这种情况，它们不会被放进 Clash 兼容榜。',
+  },
+  {
+    q: 'VLESS 协议等于 Clash 订阅兼容吗？',
+    a: '不等于。协议是节点如何通信，订阅是配置如何下发，两者是不同层面的问题。一个机场可以用 VLESS 却只提供专属客户端，那样 Clash 依然导不进去；反过来，Clash 系内核支持 VLESS 也要求机场愿意下发订阅。',
+  },
+  {
+    q: '99 元年付和 25 元月付分别适合谁？',
+    a: '光速云轻量版 99 元/年、69GB 每月，折合 8.25 元/月，适合用量稳定、愿意一次付清的用户；极速版 25 元/月、168GB 每月，适合用量波动或不想锁定一年的用户。两者流量档位相差约 2.4 倍，先估自己的月用量再选。',
+  },
+  {
+    q: '一次性 247GB 和每月 69GB 有什么区别？',
+    a: '一次性 247GB 是套餐内总流量，用完即止，不按月重置；每月 69GB 是月付或年付套餐的月度重置量，没有用完也不会累积。前者适合低频备用，后者适合每月都有稳定消耗。',
+  },
+  {
+    q: '历史测速资料能代表当前网络表现吗？',
+    a: '不能。本站的测速数值是用户提供的文字记录，资料日期 2026-10-19、原文标注非晚高峰，测试工具、设备、丢包率与测试次数均未提供，状态为 reported / unverified。它只能作为同一份资料内的横向参考，不能当作当前性能结论。',
+  },
+];
+---
+
+<BaseLayout
+  title="Clash订阅 — Clash 订阅知识库与网络服务决策中心"
+  description={SITE.description}
+  path="/"
+  schema={homeSchema}
+  showDataNote={true}
+>
+  <!-- 01 Hero -->
+  <section class="hero">
+    <div class="wrap wrap--wide hero__inner">
+      <div class="hero__copy">
+        <span class="eyebrow">Clash Subscription Lab · 独立第三方知识库</span>
+        <h1 class="display hero__title">
+          Clash订阅，让客户端选择与网络服务决策更简单。
+        </h1>
+        <p class="lede hero__lede">
+          提供 Clash Verge Rev、Mihomo 客户端知识、订阅兼容性指南、机场品牌评测、套餐比较及网络连接问题解决方案。核心只回答一个问题：你的客户端，能不能用这个订阅。
+        </p>
+        <div class="hero__actions">
+          <a class="btn btn--primary btn--lg" href="/subscription/recommend/">查找合适的订阅</a>
+          <a class="btn btn--lg" href="/clients/">浏览客户端</a>
+          <a class="btn btn--ghost" href="/search/">搜索问题</a>
+          <a class="btn btn--ghost" href="/recommend/">查看机场推荐</a>
+        </div>
+        <dl class="hero__stats">
+          <div><dt>品牌档案</dt><dd class="num">{BRAND_STATS.total}</dd></div>
+          <div><dt>客户端实体</dt><dd class="num">{CLIENT_STATS.total}</dd></div>
+          <div><dt>可导入 Clash 的品牌</dt><dd class="num">{BRAND_STATS.clashReady}</dd></div>
+          <div><dt>已记录套餐</dt><dd class="num">{BRAND_STATS.plansRecorded}</dd></div>
+        </dl>
+      </div>
+      <div class="hero__art">
+        <HeroGraph />
+        <p class="hero__caveat">
+          关系示意，非实测数据。本站不是 Clash Verge Rev 或任何机场的官方网站。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 按设备查找客户端 -->
+  <section class="section section--line">
+    <div class="wrap wrap--wide">
+      <SectionHead
+        index="Section 02 / Clients"
+        title="按设备查找客户端"
+        desc="每个系统都有独立专题，含实体档案、订阅格式支持与安装注意点。"
+        actionLabel="客户端横向比较"
+        actionHref="/clients/compare/"
+      />
+      <div class="grid g6 devices">
+        {
+          platforms.map((platform) => {
+            const list = clientsForPlatform(platform);
+            const slug = platform === 'iOS' ? 'ios' : platform.toLowerCase();
+            return (
+              <a class="device" href={`/clients/${slug}/`}>
+                <span class="device__name">{PLATFORM_LABEL[platform]}</span>
+                <span class="device__count mono">{list.length} 个客户端</span>
+                <span class="device__hint">
+                  {list
+                    .slice(0, 2)
+                    .map((c) => c.name)
+                    .join(' / ')}
+                </span>
+              </a>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 光速云主推 -->
+  <section class="section primary">
+    <div class="wrap wrap--wide">
+      <div class="primary__grid">
+        <div class="primary__info">
+          <div class="primary__head">
+            <BrandLogo name={PRIMARY_BRAND.name} accent={PRIMARY_BRAND.accent} size={52} tier="primary" />
+            <div>
+              <span class="eyebrow eyebrow--warn">本站第一商业主推 · 非独立实测排名</span>
+              <h2 class="primary__name">{PRIMARY_BRAND.name}</h2>
+              <p class="primary__tagline">{PRIMARY_BRAND.tagline}</p>
+            </div>
+          </div>
+
+          <dl class="primary__facts">
+            <div>
+              <dt>资料记载运营</dt><dd>2020 年起</dd>
+            </div>
+            <div>
+              <dt>客户端方式</dt><dd>自研 + 第三方订阅双支持</dd>
+            </div>
+            <div>
+              <dt>资料线路</dt><dd>IEPL / 企业级内网专线 / 部分 IPLC</dd>
+            </div>
+            <div>
+              <dt>已记录套餐</dt><dd>七档（5 月付 / 1 年付 / 1 一次性）</dd>
+            </div>
+          </dl>
+
+          <ul class="primary__plans">
+            {
+              PRIMARY_BRAND.plans.slice(0, 3).map((plan) => (
+                <li>
+                  <span class="primary__pname">{plan.name}</span>
+                  <span class="primary__pprice mono">
+                    {plan.price !== null ? fmtCny(plan.price) : '待核实'}
+                    <span class="primary__pcycle">/ {plan.cycle === 'monthly' ? '月' : plan.cycle === 'yearly' ? '年' : '一次性'}</span>
+                  </span>
+                  <span class="primary__pflow mono">
+                    {plan.dataGB !== null
+                      ? `${fmtGB(plan.dataGB)}${plan.dataPeriod === 'package_total' ? ' 总量' : '/月'}`
+                      : '待核实'}
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+
+          <div class="primary__actions">
+            <AffiliateCTA brand={PRIMARY_BRAND} variant="panel" label="了解光速云套餐（含推广链接）" />
+            <a class="link-arrow" href="/brands/guangsuyun/">完整品牌档案</a>
+            <a class="link-arrow" href="/brands/guangsuyun/review/">深度评测</a>
+            <a class="link-arrow" href="/pricing/guangsuyun-plans/">七档套餐拆解</a>
+          </div>
+        </div>
+
+        <div class="primary__data">
+          {
+            PRIMARY_BRAND.benchmark && (
+              <BenchmarkPanel
+                benchmark={PRIMARY_BRAND.benchmark}
+                brandName={PRIMARY_BRAND.name}
+                accent={PRIMARY_BRAND.accent}
+                title="Performance Monitoring Report · 历史测速资料"
+              />
+            )
+          }
+          <div class="primary__datafoot">
+            <StatusBadge status="user_reported" label="reported / unverified" />
+            <span class="micro">资料日期 {PRIMARY_BRAND.benchmark?.dataDate} · 非晚高峰 · 非本站实测</span>
+            <a class="link-arrow" href="/lab/reports/guangsuyun/">查看测速报告</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 订阅选择中心 -->
+  <section class="section section--line">
+    <div class="wrap wrap--wide">
+      <SectionHead
+        index="Section 04 / Decision"
+        title="Clash 订阅选择中心"
+        desc="按真实决策条件分流：你的客户端能不能用、要月付还是年付、要不要一次性流量、是不是只在 AI 办公场景用。"
+        actionLabel="机场推荐总览"
+        actionHref="/recommend/"
+      />
+      <div class="grid g4 needs">
+        {
+          [
+            { t: '支持第三方订阅的机场', d: '明确可导入 Clash 的品牌', h: '/recommend/clash/', n: `${BRAND_STATS.clashReady} 个品牌` },
+            { t: '自研 + 第三方订阅双支持', d: '两种方式都能用', h: '/recommend/comprehensive/', n: `${BRAND_STATS.dualAccess} 个品牌` },
+            { t: '专属客户端机场', d: '不提供订阅地址，只能登录使用', h: '/recommend/proprietary/', n: `${BRAND_STATS.proprietaryOnly} 个品牌` },
+            { t: '月付与年付套餐', d: '按付费周期比较折算价与锁定风险', h: '/pricing/', n: '三列价格榜' },
+            { t: '不限时流量套餐', d: '一次性买断，不按月重置', h: '/recommend/unlimited/', n: '¥/GB 排序' },
+            { t: '低预算方案', d: '年付折算 10 元以下', h: '/recommend/budget/', n: '含资料折算价' },
+            { t: 'AI 办公场景', d: '资料涉及 AI 工具使用场景', h: '/recommend/ai/', n: '需注意节点差异' },
+            { t: '多设备使用', d: '不限设备或设备数宽松', h: '/recommend/multi-device/', n: '含设备条款' },
+          ].map((item) => (
+            <a class="need" href={item.h}>
+              <span class="need__n mono">{item.n}</span>
+              <span class="need__t">{item.t}</span>
+              <span class="need__d">{item.d}</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 三列价格排行榜 -->
+  <section class="section section--line">
+    <div class="wrap wrap--wide">
+      <SectionHead
+        index="Section 05 / Pricing"
+        title="套餐价格排行榜：月付 → 年付 → 一次性"
+        desc="三列榜单口径不同，不可直接横比。月付按应付金额排序，年付按折算月均价排序，一次性按单位流量成本排序。资料记录价，购买前须复核。"
+        actionLabel="完整价格中心"
+        actionHref="/pricing/"
+      />
+      <div class="grid g3 ranks">
+        <div class="rankcol">
+          <div class="rankcol__head">
+            <span class="rankcol__tag mono">01 / MONTHLY</span>
+            <h3>月付套餐</h3>
+            <p>按每月实际应付金额升序</p>
+          </div>
+          <ol class="ranklist">
+            {
+              monthly.map((plan, i) => (
+                <li>
+                  <span class="ranklist__i mono">{String(i + 1).padStart(2, '0')}</span>
+                  <span class="ranklist__b">
+                    <a href={`/brands/${plan.brand.slug}/`}>{plan.brand.name}</a>
+                    <span class="ranklist__p">{plan.name}</span>
+                  </span>
+                  <span class="ranklist__v mono">
+                    {fmtCny(plan.price)}
+                    <span class="ranklist__u">{fmtGB(plan.dataGB)}/月</span>
+                  </span>
+                </li>
+              ))
+            }
+          </ol>
+          <a class="rankcol__more" href="/pricing/monthly/">月付排行榜全文 →</a>
+        </div>
+
+        <div class="rankcol">
+          <div class="rankcol__head">
+            <span class="rankcol__tag mono">02 / YEARLY</span>
+            <h3>年付套餐</h3>
+            <p>按折算月均价升序，同时显示年付总额</p>
+          </div>
+          <ol class="ranklist">
+            {
+              yearly.map((plan, i) => (
+                <li>
+                  <span class="ranklist__i mono">{String(i + 1).padStart(2, '0')}</span>
+                  <span class="ranklist__b">
+                    <a href={`/brands/${plan.brand.slug}/`}>{plan.brand.name}</a>
+                    <span class="ranklist__p">{plan.name}</span>
+                  </span>
+                  <span class="ranklist__v mono">
+                    {fmtMonthly(plan.monthlyEquivalent)}
+                    <span class="ranklist__u">{fmtCny(plan.price)}/年</span>
+                  </span>
+                </li>
+              ))
+            }
+          </ol>
+          <a class="rankcol__more" href="/pricing/yearly/">年付排行榜全文 →</a>
+        </div>
+
+        <div class="rankcol">
+          <div class="rankcol__head">
+            <span class="rankcol__tag mono">03 / ONE-TIME</span>
+            <h3>一次性流量</h3>
+            <p>按单位流量成本（¥/GB）升序</p>
+          </div>
+          <ol class="ranklist">
+            {
+              onetime.map((plan, i) => (
+                <li>
+                  <span class="ranklist__i mono">{String(i + 1).padStart(2, '0')}</span>
+                  <span class="ranklist__b">
+                    <a href={`/brands/${plan.brand.slug}/`}>{plan.brand.name}</a>
+                    <span class="ranklist__p">{plan.name}</span>
+                  </span>
+                  <span class="ranklist__v mono">
+                    {plan.unitCost !== null ? `¥${plan.unitCost.toFixed(3)}` : '—'}
+                    <span class="ranklist__u">{fmtGB(plan.dataGB)} 总量</span>
+                  </span>
+                </li>
+              ))
+            }
+          </ol>
+          <a class="rankcol__more" href="/pricing/onetime/">一次性榜单全文 →</a>
+        </div>
+      </div>
+      <p class="micro ranks__note">
+        榜单仅纳入「价格与流量均有明确资料原文」的套餐。资料只给出折算价、未提供应付总额的品牌（如大佬云、闪电鼠等）
+        单独列在 <a href="/pricing/yearly/">年付榜</a>的「资料折算价」表中，不与已确认总额混排。
+      </p>
+    </div>
+  </section>
+
+  <!-- 06 机场品牌推荐 -->
+  <section class="section section--line">
+    <div class="wrap wrap--wide">
+      <SectionHead
+        index="Section 06 / Brands"
+        title="机场品牌推荐（商业展示顺序）"
+        desc="从左到右按本站商业展示顺序排列，第 1 位为第一主推。商业主推不等于独立实测第一；每个品牌均标注数据状态与待核实项。"
+        actionLabel="全部 32 个品牌档案"
+        actionHref="/brands/library/"
+      />
+      <div class="grid g3 brandgrid">
+        {FEATURED.map((brand, i) => <BrandCard brand={brand} rank={i + 1} variant="compact" />)}
+      </div>
+      <p class="micro" style="margin-top:0.9rem">
+        Firefly 与云界线的推广入口存在两个候选版本，确认前本站不提供跳转按钮，仅保留档案与资料。
+      </p>
+    </div>
+  </section>
+
+  <!-- 07 订阅兼容性实验室 -->
+  <section class="section section--line">
+    <div class="wrap wrap--wide">
+      <SectionHead
+        index="Section 07 / Compatibility"
+        title="订阅兼容性实验室"
+        desc="把「客户端支持什么格式」和「品牌提供什么」对齐成一张表。这是本站与通用机场推荐站最大的差别：先判断可用性，再谈价格。"
+        actionLabel="兼容性查询工具"
+        actionHref="/tools/compatibility/"
+      />
+      <div class="compat">
+        <div class="compat__matrix">
+          <CompatibilityMatrix
+            brands={FEATURED}
+            caption="主推与重点推荐品牌 × 客户端兼容性矩阵（资料口径）"
+          />
+        </div>
+        <aside class="compat__aside">
+          <h3>四个判断层级</h3>
+          <ol class="spec-list">
+            <li>
+              <div><strong>订阅格式</strong>Clash YAML、通用 Base64 链接、节点链接，客户端支持哪一种。</div>
+            </li>
+            <li>
+              <div><strong>内核能力</strong>Mihomo 系与 sing-box 系对 VLESS、Hysteria 2 的支持范围不同。</div>
+            </li>
+            <li>
+              <div><strong>平台限制</strong>iOS 的规则引擎型客户端依赖系统网络扩展，能与不能不是单纯装个包。</div>
+            </li>
+            <li>
+              <div><strong>机场政策</strong>专属客户端机场不发放订阅地址，这一条直接一票否决。</div>
+            </li>
+          </ol>
+          <a class="link-arrow" href="/guides/check-compatibility-before-buying/">购买前如何确认兼容性</a>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 网络数据实验室 -->
+  <section class="section labsec">
+    <div class="wrap wrap--wide">
+      <SectionHead
+        index="Section 08 / Observatory"
+        title="网络数据实验室"
+        desc="所有数值都带来源与状态。本站没有独立测速实验室，因此不制造实测数据，只把用户提供的记录按统一格式呈现，并明确标出它缺什么。"
+        actionLabel="进入数据实验室"
+        actionHref="/lab/"
+        tone="lab"
+      />
+      <div class="labsec__grid">
+        <div class="labsec__col">
+          {
+            PRIMARY_BRAND.benchmark && (
+              <BenchmarkPanel
+                benchmark={PRIMARY_BRAND.benchmark}
+                brandName={`${PRIMARY_BRAND.name}（示例记录）`}
+                accent={PRIMARY_BRAND.accent}
+              />
+            )
+          }
+          <div class="labsec__links">
+            <a class="labcard" href="/lab/benchmarks/">
+              <span class="labcard__n mono">{BRAND_STATS.withBenchmark} 个品牌</span>
+              <span class="labcard__t">机场测速报告</span>
+              <span class="labcard__d">按资料日期、地区与状态呈现，附缺失条件</span>
+            </a>
+            <a class="labcard" href="/pricing/history/">
+              <span class="labcard__n mono">价格档案</span>
+              <span class="labcard__t">价格历史与新旧资料差异</span>
+              <span class="labcard__d">同一品牌不同版本资料的冲突记录</span>
+            </a>
+          </div>
+        </div>
+        <div class="labsec__col">
+          {
+            PRIMARY_BRAND.services.length > 0 && (
+              <AvailabilityMatrix
+                rows={PRIMARY_BRAND.services}
+                brandName={PRIMARY_BRAND.name}
+                accent={PRIMARY_BRAND.accent}
+              />
+            )
+          }
+          <div class="labsec__links">
+            <a class="labcard" href="/lab/routes/">
+              <span class="labcard__n mono">原理示意</span>
+              <span class="labcard__t">线路拓扑与专线资料</span>
+              <span class="labcard__d">区分资料记载与原理示意图</span>
+            </a>
+            <a class="labcard" href="/lab/sources/">
+              <span class="labcard__n mono">证据</span>
+              <span class="labcard__t">数据来源与证据状态</span>
+              <span class="labcard__d">每条数据的出处、日期与强度</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 09 教程与故障诊断 -->
+  <section class="section section--line">
+    <div class="wrap wrap--wide">
+      <SectionHead
+        index="Section 09 / Guides"
+        title="热门教程与故障诊断"
+        desc="教程解决「怎么用」，诊断解决「为什么不能用」。两类内容都从实际问题出发，不写通用百科。"
+        actionLabel="教程知识库"
+        actionHref="/guides/"
+      />
+      <div class="grid g4 guidecols">
+        <div class="guidecol">
+          <h3 class="guidecol__t">新手入门</h3>
+          <ul class="dir-list">
+            {
+              knowledge.slice(0, 4).map((k) => (
+                <li>
+                  <a href={`/knowledge/${k.id}/`}>
+                    {k.data.title}
+                    <span class="meta">{k.data.priority}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <a class="link-arrow" href="/knowledge/">概念百科</a>
+        </div>
+        <div class="guidecol">
+          <h3 class="guidecol__t">客户端</h3>
+          <ul class="dir-list">
+            {
+              clientGuides.map((g) => (
+                <li>
+                  <a href={`/guides/${g.id}/`}>
+                    {g.data.title}
+                    <span class="meta">{g.data.platform ?? '通用'}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <a class="link-arrow" href="/clients/">客户端中心</a>
+        </div>
+        <div class="guidecol">
+          <h3 class="guidecol__t">订阅管理</h3>
+          <ul class="dir-list">
+            {
+              subGuides.map((g) => (
+                <li>
+                  <a href={`/guides/${g.id}/`}>
+                    {g.data.title}
+                    <span class="meta">{g.data.priority}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <a class="link-arrow" href="/subscription/">订阅知识</a>
+        </div>
+        <div class="guidecol">
+          <h3 class="guidecol__t">网络与故障</h3>
+          <ul class="dir-list">
+            {
+              diagList.map((d) => (
+                <li>
+                  <a href={`/diagnostics/${d.id}/`}>
+                    {d.data.title}
+                    <span class="meta">{d.data.layer}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <a class="link-arrow" href="/diagnostics/">诊断与风险</a>
+        </div>
+      </div>
+      {
+        starterGuides.length > 0 && (
+          <div class="featured-guides">
+            <span class="eyebrow">最新更新</span>
+            <ul>
+              {starterGuides.map((g) => (
+                <li>
+                  <a href={`/guides/${g.id}/`}>{g.data.title}</a>
+                  <span class="micro">{g.data.keyword}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- 10 消费决策工具 -->
+  <section class="section section--line">
+    <div class="wrap wrap--wide">
+      <SectionHead
+        index="Section 10 / Tools"
+        title="消费决策工具"
+        desc="八个工具全部在浏览器本地运行，不上传订阅凭据，不需要登录。筛选结果会同时给出匹配理由与资料限制。"
+        actionLabel="工具中心"
+        actionHref="/tools/"
+      />
+      <div class="grid g4 tools">
+        {
+          [
+            { t: '机场套餐选择器', d: '输入预算、设备、月用量，筛出匹配套餐', h: '/tools/plan-finder/' },
+            { t: '预算计算器', d: '按预算上限列出可选折合月均方案', h: '/tools/budget/' },
+            { t: '流量计算器', d: '按场景估算月流量区间', h: '/tools/traffic/' },
+            { t: '品牌对比工具', d: '并排比较两个品牌的套餐与兼容性', h: '/tools/brand-compare/' },
+            { t: '客户端兼容性查询', d: '选客户端，看哪些品牌能导入', h: '/tools/compatibility/' },
+            { t: '订阅格式识别', d: '本地判断链接属于哪种订阅形态', h: '/tools/format-check/' },
+            { t: '年付与月付比较', d: '折算月均、总额与锁定风险', h: '/tools/billing-compare/' },
+            { t: '不限时套餐决策', d: '比较一次性流量包的真实单价', h: '/tools/onetime-decision/' },
+          ].map((item) => (
+            <a class="tool" href={item.h}>
+              <span class="tool__t">{item.t}</span>
+              <span class="tool__d">{item.d}</span>
+              <span class="tool__go">打开工具 →</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 问答 -->
+  <section class="section section--line">
+    <div class="wrap wrap--narrow">
+      <SectionHead
+        index="Section 11 / Answers"
+        title="实体知识与热门问答"
+        desc="每个答案都与品牌数据库、套餐表和客户端资料保持一致。答不上来的问题会写「待核实」，不编。"
+      />
+      <div class="faqlist">
+        {
+          faqs.map((item, i) => (
+            <details class="faqitem" open={i === 0}>
+              <summary>
+                <span class="faqitem__i mono">{String(i + 1).padStart(2, '0')}</span>
+                <span>{item.q}</span>
+              </summary>
+              <p>{item.a}</p>
+            </details>
+          ))
+        }
+      </div>
+      <p class="micro" style="margin-top:1rem">
+        更多自然语言问答见 <a href="/lab/sources/">数据来源</a> 与各品牌档案的 FAQ 区块。
+      </p>
+    </div>
+  </section>
+
+  <!-- 12 编辑政策 -->
+  <section class="section section--line">
+    <div class="wrap wrap--wide">
+      <SectionHead index="Section 12 / Policy" title="编辑政策与网站说明" />
+      <div class="grid g3 policy">
+        <div class="policy__col">
+          <h3>资料来源</h3>
+          <p>
+            品牌、套餐、测速与可用性资料来自用户提供的推广机场资料文件，收录日期 {SITE.dataDate}；
+            客户端资料来自同时提供的第三方代理客户端清单，官方地址另行核验。图表样式文件仅作视觉参考，
+            其中的示例数据未录入数据库。
+          </p>
+          <a class="link-arrow" href="/lab/sources/">来源清单</a>
+        </div>
+        <div class="policy__col">
+          <h3>核实方式</h3>
+          <p>
+            每个字段都带状态：已核实、资料记载、品牌自述、用户提供的记录、待核实、资料冲突。
+            缺失字段写待核实，不补写。历史冲突单独归档为 resolved，不当作当前风险。
+          </p>
+          <a class="link-arrow" href="/editorial/">完整编辑政策</a>
+        </div>
+        <div class="policy__col">
+          <h3>商业关系</h3>
+          <p>
+            光速云为本站第一商业主推品牌，相关入口为推广链接，通过链接注册可能为本站带来佣金。
+            商业主推不影响资料口径：该品牌的待核实项与限制同样公开列出。本站不是任何品牌官方。
+          </p>
+          <a class="link-arrow" href="/disclosure/">商业推广披露</a>
+        </div>
+      </div>
+      <div class="policy__foot">
+        <p class="micro">
+          联系方式：<a href={SITE.tgUrl} target="_blank" rel="noopener noreferrer nofollow">Telegram @{SITE.tg}</a>
+          · 更新记录见 <a href="/brands/operations/">品牌运营档案</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* Hero */
+  .hero {
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding-block: clamp(2rem, 4.4vw, 3.6rem);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 96px 96px;
+    background-position: center top;
+    /* 网格只作为背景暗示：从顶边淡入、向右上聚集，避免看起来像表格分栏线 */
+    -webkit-mask-image: radial-gradient(ellipse 62% 78% at 84% 8%, #000 0%, rgba(0, 0, 0, 0.55) 46%, transparent 78%),
+      linear-gradient(180deg, transparent 0, #000 16%, #000 100%);
+    mask-image: radial-gradient(ellipse 62% 78% at 84% 8%, #000 0%, rgba(0, 0, 0, 0.55) 46%, transparent 78%),
+      linear-gradient(180deg, transparent 0, #000 16%, #000 100%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+    pointer-events: none;
+    opacity: 0.5;
+  }
+
+  .hero__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: clamp(1.6rem, 4vw, 3.4rem);
+    align-items: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  @media (max-width: 940px) {
+    .hero__inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .hero__art {
+      order: -1;
+    }
+  }
+
+  .hero__title {
+    margin-top: 0.8rem;
+    font-size: clamp(1.95rem, 3.5vw, 3.05rem);
+    max-width: 22ch;
+  }
+
+  .hero__lede {
+    margin-top: 1rem;
+    max-width: 54ch;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-top: 1.4rem;
+  }
+
+  .hero__stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.9rem;
+    margin-top: 1.8rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--line);
+    max-width: 560px;
+  }
+
+  @media (max-width: 560px) {
+    .hero__stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.7rem 1rem;
+    }
+  }
+
+  .hero__stats dt {
+    font-size: 0.62rem;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+
+  .hero__stats dd {
+    margin: 0.15rem 0 0;
+    font-size: 1.35rem;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+
+  .hero__art {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    align-items: flex-end;
+  }
+
+  .hero__caveat {
+    font-size: 0.66rem;
+    color: var(--muted-soft);
+    text-align: right;
+    max-width: 460px;
+    line-height: 1.6;
+  }
+
+  /* 单列布局时插画与说明居中，避免右侧留白 */
+  @media (max-width: 940px) {
+    .hero__art {
+      align-items: center;
+    }
+
+    .hero__caveat {
+      text-align: center;
+      max-width: 44ch;
+    }
+  }
+
+  /* 平板：4 个入口按钮改为 2×2 排列，避免最后一个落单 */
+  @media (max-width: 1100px) {
+    .hero__actions {
+      display: grid;
+      grid-template-columns: repeat(2, auto);
+      justify-content: start;
+      gap: 0.5rem;
+    }
+  }
+
+  /* 手机：标题不再用 ch 限制与 balance，避免把词语切成两段 */
+  @media (max-width: 560px) {
+    .hero__title {
+      font-size: clamp(1.72rem, 7.6vw, 2.1rem);
+      max-width: none;
+      text-wrap: wrap;
+    }
+  }
+
+  /* Devices */
+  .device {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 2px solid var(--line-strong);
+    border-radius: var(--r-sm);
+    padding: 0.7rem 0.75rem;
+    color: inherit;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  }
+
+  .device:hover {
+    text-decoration: none;
+    border-color: var(--accent);
+    border-top-color: var(--accent);
+    box-shadow: var(--shadow-2);
+    transform: translateY(-1px);
+  }
+
+  .device__name {
+    font-size: 0.92rem;
+    font-weight: 700;
+  }
+
+  .device__count {
+    font-size: 0.64rem;
+    color: var(--accent-deep);
+  }
+
+  .device__hint {
+    font-size: 0.66rem;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-top: 0.15rem;
+  }
+
+  /* Primary brand */
+  .primary {
+    background: #fbfcfe;
+    border-block: 1px solid var(--line);
+  }
+
+  .primary__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(1.4rem, 3.4vw, 2.8rem);
+    align-items: start;
+  }
+
+  @media (max-width: 940px) {
+    .primary__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .primary__head {
+    display: flex;
+    gap: 0.85rem;
+    align-items: flex-start;
+  }
+
+  .primary__name {
+    font-size: 1.6rem;
+    margin-top: 0.25rem;
+  }
+
+  .primary__tagline {
+    font-size: 0.84rem;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-top: 0.25rem;
+    max-width: 46ch;
+  }
+
+  .primary__facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem 1.2rem;
+    margin-top: 1.2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .primary__facts dt {
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    color: var(--muted-soft);
+    text-transform: uppercase;
+  }
+
+  .primary__facts dd {
+    margin: 0.15rem 0 0;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .primary__plans {
+    margin-top: 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .primary__plans li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 0.8rem;
+    align-items: baseline;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--line-faint);
+    font-size: 0.78rem;
+  }
+
+  .primary__plans li:last-child {
+    border-bottom: 0;
+  }
+
+  .primary__pname {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .primary__pprice {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .primary__pcycle {
+    color: var(--muted);
+    font-weight: 400;
+    font-size: 0.66rem;
+  }
+
+  .primary__pflow {
+    font-size: 0.68rem;
+    color: var(--muted);
+    text-align: right;
+    min-width: 5.5rem;
+  }
+
+  .primary__actions {
+    margin-top: 1.1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.9rem;
+  }
+
+  .primary__datafoot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+    margin-top: 0.7rem;
+  }
+
+  /* Needs */
+  .need {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.8rem 0.85rem;
+    border: 1px solid var(--line);
+    border-left: 2px solid var(--accent);
+    border-radius: 0 var(--r-sm) var(--r-sm) 0;
+    background: var(--surface);
+    color: inherit;
+  }
+
+  .need:hover {
+    text-decoration: none;
+    border-color: var(--accent);
+    background: #fbfdff;
+  }
+
+  .need__n {
+    font-size: 0.6rem;
+    color: var(--accent-deep);
+    letter-spacing: 0.04em;
+  }
+
+  .need__t {
+    font-size: 0.86rem;
+    font-weight: 650;
+  }
+
+  .need__d {
+    font-size: 0.7rem;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  /* Rankings */
+  .rankcol {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    padding: 0.9rem 1rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .rankcol__head {
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 0.6rem;
+  }
+
+  .rankcol__tag {
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    color: var(--muted-soft);
+  }
+
+  .rankcol__head h3 {
+    font-size: 1.05rem;
+    margin-top: 0.15rem;
+  }
+
+  .rankcol__head p {
+    font-size: 0.68rem;
+    color: var(--muted);
+    margin-top: 0.15rem;
+  }
+
+  .ranklist {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    flex: 1 1 auto;
+  }
+
+  .ranklist li {
+    display: grid;
+    grid-template-columns: 1.6rem minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    align-items: baseline;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--line-faint);
+  }
+
+  .ranklist li:last-child {
+    border-bottom: 0;
+  }
+
+  .ranklist__i {
+    font-size: 0.62rem;
+    color: var(--muted-soft);
+  }
+
+  .ranklist__b {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .ranklist__b a {
+    font-size: 0.82rem;
+    font-weight: 650;
+    color: var(--ink);
+  }
+
+  .ranklist__b a:hover {
+    color: var(--accent-deep);
+    text-decoration: none;
+  }
+
+  .ranklist__p {
+    font-size: 0.66rem;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ranklist__v {
+    text-align: right;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .ranklist__u {
+    display: block;
+    font-size: 0.6rem;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .rankcol__more {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--accent-deep);
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--line-faint);
+  }
+
+  .ranks__note {
+    margin-top: 0.9rem;
+    line-height: 1.7;
+  }
+
+  /* Brand grid */
+  .brandgrid {
+    gap: 0.85rem;
+  }
+
+  /* Compatibility */
+  .compat {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: clamp(1.2rem, 3vw, 2.2rem);
+    align-items: start;
+  }
+
+  @media (max-width: 980px) {
+    .compat {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .compat__aside h3 {
+    font-size: 0.98rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .compat__aside .link-arrow {
+    margin-top: 0.9rem;
+  }
+
+  /* Lab section */
+  .labsec {
+    background: var(--bg-sunken);
+    border-block: 1px solid var(--line);
+  }
+
+  .labsec__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    align-items: start;
+  }
+
+  @media (max-width: 980px) {
+    .labsec__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .labsec__col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .labsec__links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+
+  .labcard {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    padding: 0.65rem 0.75rem;
+    color: inherit;
+  }
+
+  .labcard:hover {
+    text-decoration: none;
+    border-color: var(--accent);
+  }
+
+  .labcard__n {
+    font-size: 0.6rem;
+    color: var(--accent-deep);
+  }
+
+  .labcard__t {
+    font-size: 0.8rem;
+    font-weight: 650;
+  }
+
+  .labcard__d {
+    font-size: 0.66rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* Guides */
+  .guidecol__t {
+    font-size: 0.9rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 2px solid var(--ink);
+    margin-bottom: 0.3rem;
+  }
+
+  .guidecol .link-arrow {
+    margin-top: 0.6rem;
+    font-size: 0.74rem;
+  }
+
+  .featured-guides {
+    margin-top: 1.6rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .featured-guides ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.4rem 1.4rem;
+    margin-top: 0.6rem;
+  }
+
+  .featured-guides li {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .featured-guides a {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  /* Tools */
+  .tool {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    padding: 0.75rem 0.85rem;
+    color: inherit;
+    position: relative;
+  }
+
+  .tool:hover {
+    text-decoration: none;
+    border-color: var(--accent);
+    box-shadow: var(--shadow-2);
+  }
+
+  .tool__t {
+    font-size: 0.86rem;
+    font-weight: 650;
+  }
+
+  .tool__d {
+    font-size: 0.7rem;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  .tool__go {
+    font-size: 0.66rem;
+    color: var(--accent-deep);
+    font-weight: 600;
+    margin-top: auto;
+    padding-top: 0.35rem;
+  }
+
+  /* FAQ */
+  .faqlist {
+    border-top: 1px solid var(--line);
+  }
+
+  .faqitem {
+    border-bottom: 1px solid var(--line-faint);
+  }
+
+  .faqitem summary {
+    display: flex;
+    gap: 0.7rem;
+    align-items: baseline;
+    padding: 0.8rem 0.2rem;
+    font-size: 0.94rem;
+    font-weight: 650;
+    color: var(--ink);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faqitem summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faqitem summary::after {
+    content: "＋";
+    margin-left: auto;
+    font-family: var(--font-mono);
+    color: var(--muted-soft);
+    font-weight: 400;
+  }
+
+  .faqitem[open] summary::after {
+    content: "－";
+  }
+
+  .faqitem__i {
+    font-size: 0.62rem;
+    color: var(--accent);
+  }
+
+  .faqitem p {
+    padding: 0 0.2rem 0.9rem 2.4rem;
+    font-size: 0.88rem;
+    line-height: 1.85;
+    color: var(--ink-soft);
+  }
+
+  /* Policy */
+  .policy__col h3 {
+    font-size: 0.95rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 0.5rem;
+  }
+
+  .policy__col p {
+    font-size: 0.78rem;
+    line-height: 1.8;
+    color: var(--muted);
+  }
+
+  .policy__col .link-arrow {
+    margin-top: 0.5rem;
+    font-size: 0.74rem;
+  }
+
+  .policy__foot {
+    margin-top: 1.2rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--line-faint);
+  }
+</style>

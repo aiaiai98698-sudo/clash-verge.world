@@ -1,0 +1,178 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHead from '@components/layout/PageHead.astro';
+import type { Crumb } from '@lib/seo';
+
+interface TopicItem {
+  slug: string;
+  title: string;
+  description: string;
+  keyword: string;
+  priority: string;
+  href: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  crumbs: Crumb[];
+  eyebrow: string;
+  h1: string;
+  lede: string;
+  meta?: { label: string; value: string }[];
+  intro: string[];
+  topics: TopicItem[];
+  topicHeading: string;
+  topicDesc?: string;
+  schema: unknown[];
+  /** 补充说明，写在专题列表之前 */
+  note?: string;
+}
+
+const {
+  title,
+  description,
+  path,
+  crumbs,
+  eyebrow,
+  h1,
+  lede,
+  meta = [],
+  intro,
+  topics,
+  topicHeading,
+  topicDesc,
+  schema,
+  note,
+} = Astro.props;
+---
+
+<BaseLayout title={title} description={description} path={path} schema={schema} showDataNote={true}>
+  <PageHead crumbs={crumbs} eyebrow={eyebrow} title={h1} lede={lede} meta={meta}>
+    <slot name="head" />
+  </PageHead>
+
+  <section class="section--tight">
+    <div class="wrap wrap--wide">
+      <div class="hubintro">
+        {intro.map((p) => <p>{p}</p>)}
+      </div>
+      {note && <p class="hubnote">{note}</p>}
+    </div>
+  </section>
+
+  <slot />
+
+  <section class="section section--line">
+    <div class="wrap wrap--wide">
+      <div class="sec-head">
+        <div>
+          <span class="sec-head__index">Index</span>
+          <h2>{topicHeading}</h2>
+          {topicDesc && <p>{topicDesc}</p>}
+        </div>
+      </div>
+      <div class="grid g2 topicgrid">
+        {
+          topics.map((t, i) => (
+            <a class="topic" href={t.href}>
+              <span class="topic__i mono">{String(i + 1).padStart(2, '0')}</span>
+              <span class="topic__body">
+                <span class="topic__t">{t.title}</span>
+                <span class="topic__d">{t.description}</span>
+                <span class="topic__k mono">{t.keyword} · {t.priority} 级</span>
+              </span>
+            </a>
+          ))
+        }
+      </div>
+      {topics.length === 0 && (
+        <div class="empty">
+          <strong>该栏目暂无专题页</strong>
+          内容正在整理中，可以先浏览 <a href="/brands/library/">品牌数据库</a> 或 <a href="/guides/">教程知识库</a>。
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hubintro {
+    max-width: 74ch;
+  }
+
+  .hubintro p {
+    font-size: 0.92rem;
+    line-height: 1.9;
+    color: var(--ink-soft);
+  }
+
+  .hubintro p + p {
+    margin-top: 0.8rem;
+  }
+
+  .hubnote {
+    margin-top: 0.9rem;
+    font-size: 0.76rem;
+    line-height: 1.8;
+    color: var(--muted);
+    border-left: 2px solid var(--line-strong);
+    padding-left: 0.7rem;
+    max-width: 74ch;
+  }
+
+  .topicgrid {
+    gap: 0.7rem;
+  }
+
+  .topic {
+    display: flex;
+    gap: 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    padding: 0.8rem 0.85rem;
+    color: inherit;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .topic:hover {
+    text-decoration: none;
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-2);
+  }
+
+  .topic__i {
+    font-size: 0.62rem;
+    color: var(--accent);
+    padding-top: 0.18rem;
+    flex: none;
+  }
+
+  .topic__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+
+  .topic__t {
+    font-size: 0.9rem;
+    font-weight: 650;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+
+  .topic__d {
+    font-size: 0.74rem;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+
+  .topic__k {
+    font-size: 0.6rem;
+    color: var(--muted-soft);
+    letter-spacing: 0.02em;
+  }
+</style>

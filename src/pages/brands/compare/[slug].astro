@@ -1,0 +1,378 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHead from '@components/layout/PageHead.astro';
+import BrandLogo from '@components/brand/BrandLogo.astro';
+import StatusBadge from '@components/brand/StatusBadge.astro';
+import BenchmarkPanel from '@components/charts/BenchmarkPanel.astro';
+import { brandById, brandHref } from '@data/brands';
+import { buildBrandView } from '@lib/brand-view';
+import { fmtCny, fmtGB, fmtMonthly, fmtDate, CYCLE_LABEL, DATA_PERIOD_LABEL } from '@lib/format';
+import { webpageSchema, breadcrumbSchema, articleSchema, faqSchema } from '@lib/seo';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('comparisons');
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const brands = entry.data.brands.map((slug) => brandById(slug)).filter((b): b is NonNullable<typeof b> => Boolean(b));
+const views = brands.map((b) => ({ brand: b, view: buildBrandView(b) }));
+
+const path = `/brands/compare/${entry.id}/`;
+const crumbs = [
+  { label: '首页', href: '/' },
+  { label: '品牌实验室', href: '/brands/' },
+  { label: '品牌对比', href: '/brands/compare/' },
+  { label: entry.data.title },
+];
+
+const schema = [
+  webpageSchema({
+    path,
+    name: entry.data.title,
+    description: entry.data.description,
+    datePublished: entry.data.pubDate.toISOString(),
+    dateModified: (entry.data.updatedDate ?? entry.data.pubDate).toISOString(),
+  }),
+  breadcrumbSchema(crumbs),
+  articleSchema({
+    path,
+    headline: entry.data.title,
+    description: entry.data.description,
+    datePublished: entry.data.pubDate.toISOString(),
+    dateModified: (entry.data.updatedDate ?? entry.data.pubDate).toISOString(),
+    section: '品牌对比',
+    keywords: [entry.data.keyword, ...brands.map((b) => b.name)],
+  }),
+  ...(entry.data.faq.length ? [faqSchema(entry.data.faq)] : []),
+];
+---
+
+<BaseLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  path={path}
+  schema={schema}
+  article={{ published: entry.data.pubDate.toISOString(), modified: (entry.data.updatedDate ?? entry.data.pubDate).toISOString() }}
+  showDataNote={true}
+>
+  <PageHead
+    crumbs={crumbs}
+    eyebrow={`Comparison / ${entry.data.priority}`}
+    title={entry.data.title}
+    lede={entry.data.description}
+    meta={[
+      { label: '主关键词', value: entry.data.keyword },
+      { label: '发布', value: fmtDate(entry.data.pubDate) },
+      { label: '资料核实', value: fmtDate(entry.data.verifiedDate) },
+    ]}
+  >
+    <div class="caps">
+      {
+        views.map(({ brand }) => (
+          <a class="cap" href={brandHref(brand.slug)}>
+            <BrandLogo name={brand.name} accent={brand.accent} size={26} />
+            <span>{brand.name}</span>
+          </a>
+        ))
+      }
+    </div>
+  </PageHead>
+
+  <div class="wrap wrap--wide doc" style="padding-top:1.4rem">
+    <article class="prose cmpbody">
+      <Content />
+    </article>
+
+    <aside class="doc__aside">
+      <div class="sidefacts">
+        <p class="toc__title">对比对象</p>
+        {
+          views.map(({ brand, view }) => (
+            <div class="sidebrand">
+              <a href={brandHref(brand.slug)}>
+                <BrandLogo name={brand.name} accent={brand.accent} size={24} />
+                <span>{brand.name}</span>
+              </a>
+              <p class="micro">
+                {view.compat.label} · 月均门槛 {view.cheapestMonthly?.monthlyEquivalent != null ? fmtMonthly(view.cheapestMonthly.monthlyEquivalent) : '待核实'}
+              </p>
+            </div>
+          ))
+        }
+        <a class="btn btn--ghost btn--sm btn--block" href="/tools/brand-compare/">用工具自己比</a>
+      </div>
+    </aside>
+  </div>
+
+  <section class="section--tight">
+    <div class="wrap wrap--wide">
+      <h2 class="cmpsec">结构化对比表</h2>
+      <div class="table-scroll">
+        <table class="data">
+          <caption>由品牌数据库自动生成的横向对比，数值与品牌档案页一致</caption>
+          <thead>
+            <tr>
+              <th scope="col">维度</th>
+              {brands.map((b) => <th scope="col">{b.name}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">能否导入 Clash</th>
+              {views.map(({ view }) => <td>{view.compat.label}</td>)}
+            </tr>
+            <tr>
+              <th scope="row">客户端方式</th>
+              {
+                brands.map((b) => (
+                  <td>
+                    {b.clientAccess === 'dual'
+                      ? '自研 + 第三方订阅'
+                      : b.clientAccess === 'third_party_subscription'
+                        ? '第三方订阅'
+                        : b.clientAccess === 'proprietary_client'
+                          ? '专属客户端'
+                          : '待核实'}
+                  </td>
+                ))
+              }
+            </tr>
+            <tr>
+              <th scope="row">资料记载运营</th>
+              {brands.map((b) => <td>{b.foundedYear ? `${b.foundedYear} 年` : '未记载'}</td>)}
+            </tr>
+            <tr>
+              <th scope="row">资料线路</th>
+              {brands.map((b) => <td>{b.lineTypes.length ? b.lineTypes.join('、') : '未提供'}</td>)}
+            </tr>
+            <tr>
+              <th scope="row">协议</th>
+              {brands.map((b) => <td>{b.protocols.join('、')}</td>)}
+            </tr>
+            <tr>
+              <th scope="row">月均最低门槛</th>
+              {
+                views.map(({ view }) => (
+                  <td>
+                    {view.cheapestMonthly?.monthlyEquivalent != null
+                      ? `${fmtMonthly(view.cheapestMonthly.monthlyEquivalent)}（${view.cheapestMonthly.name}）`
+                      : '待核实'}
+                  </td>
+                ))
+              }
+            </tr>
+            <tr>
+              <th scope="row">已记录套餐</th>
+              {brands.map((b) => <td>{b.plans.length} 档</td>)}
+            </tr>
+            <tr>
+              <th scope="row">测速资料</th>
+              {
+                brands.map((b) => (
+                  <td>{b.benchmark ? `${b.benchmark.rows.length} 地区 / ${b.benchmark.dataDate}` : '未提供'}</td>
+                ))
+              }
+            </tr>
+            <tr>
+              <th scope="row">数据状态</th>
+              {brands.map((b) => <td><StatusBadge status={b.dataStatus} /></td>)}
+            </tr>
+            <tr>
+              <th scope="row">待核实项</th>
+              {brands.map((b) => <td>{b.pending.length} 项</td>)}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="cmpsec">套餐逐档对照</h2>
+      <div class="grid g2">
+        {
+          views.map(({ brand, view }) => (
+            <div class="planbox">
+              <div class="planbox__head">
+                <a href={brandHref(brand.slug)}>
+                  <BrandLogo name={brand.name} accent={brand.accent} size={24} />
+                  <span>{brand.name} 套餐</span>
+                </a>
+                <span class="micro">{view.currentPlans.length} 档</span>
+              </div>
+              <table class="data">
+                <thead>
+                  <tr><th scope="col">套餐</th><th scope="col">计费</th><th scope="col" class="num">应付</th><th scope="col">流量</th></tr>
+                </thead>
+                <tbody>
+                  {view.currentPlans.slice(0, 8).map((p) => (
+                    <tr>
+                      <td>{p.name}</td>
+                      <td>{CYCLE_LABEL[p.cycle]}</td>
+                      <td class="num">{p.price !== null ? fmtCny(p.price) : '待核实'}</td>
+                      <td>
+                        {p.dataGB !== null ? fmtGB(p.dataGB) : '待核实'}
+                        <span class="micro"> {DATA_PERIOD_LABEL[p.dataPeriod]}</span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ))
+        }
+      </div>
+
+      {
+        brands.some((b) => b.benchmark) && (
+        <>
+          <h2 class="cmpsec">测速资料对照</h2>
+          <div class="grid g2">
+            {brands.filter((b) => b.benchmark).map((b) => (
+              <BenchmarkPanel benchmark={b.benchmark!} brandName={b.name} accent={b.accent} />
+            ))}
+          </div>
+        </>
+        )
+      }
+
+      {
+        entry.data.faq.length > 0 && (
+          <>
+            <h2 class="cmpsec">常见问题</h2>
+            <div class="faqlist">
+              {entry.data.faq.map((f) => (
+                <details class="faqitem">
+                  <summary>{f.q}</summary>
+                  <p>{f.a}</p>
+                </details>
+              ))}
+            </div>
+          </>
+        )
+      }
+
+      <p class="micro" style="margin-top:1.4rem">
+        对比表由品牌数据库自动生成，若与品牌档案页不一致，以档案页为准。
+        所有品牌事实来自用户提供的推广资料文件（收录 {entry.data.verifiedDate ? fmtDate(entry.data.verifiedDate) : '2026-11-30'}），非本站独立实测。
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .caps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .cap {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    padding: 0.2rem 0.5rem;
+    background: var(--surface-alt);
+  }
+
+  .cap:hover {
+    text-decoration: none;
+    border-color: var(--accent);
+  }
+
+  .cmpsec {
+    font-size: 1.15rem;
+    margin-block: 1.6rem 0.8rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 2px solid var(--ink);
+    display: inline-block;
+  }
+
+  .sidebrand {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--line-faint);
+  }
+
+  .sidebrand a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.82rem;
+    font-weight: 650;
+    color: var(--ink);
+  }
+
+  .sidebrand .micro {
+    margin-top: 0.15rem;
+    font-size: 0.66rem;
+  }
+
+  .planbox {
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    padding: 0.7rem 0.8rem;
+    overflow: hidden;
+  }
+
+  .planbox__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 0.3rem;
+  }
+
+  .planbox__head a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.84rem;
+    font-weight: 650;
+    color: var(--ink);
+  }
+
+  .planbox table {
+    min-width: 0;
+    font-size: 0.72rem;
+  }
+
+  .planbox table th,
+  .planbox table td {
+    padding: 0.3rem 0.35rem;
+  }
+
+  .faqlist {
+    border-top: 1px solid var(--line);
+  }
+
+  .faqitem {
+    border-bottom: 1px solid var(--line-faint);
+  }
+
+  .faqitem summary {
+    padding: 0.65rem 0.15rem;
+    font-size: 0.86rem;
+    font-weight: 650;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faqitem summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faqitem p {
+    padding: 0 0.15rem 0.7rem;
+    font-size: 0.82rem;
+    line-height: 1.8;
+    color: var(--ink-soft);
+  }
+</style>

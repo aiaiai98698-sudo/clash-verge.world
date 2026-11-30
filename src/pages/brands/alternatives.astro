@@ -1,0 +1,353 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHead from '@components/layout/PageHead.astro';
+import SectionHead from '@components/layout/SectionHead.astro';
+import BrandLogo from '@components/brand/BrandLogo.astro';
+import { brandsInDisplayOrder, brandHref, CLASH_READY_BRANDS, PROPRIETARY_ONLY_BRANDS, BRANDS } from '@data/brands';
+import { buildBrandView } from '@lib/brand-view';
+import { fmtCny, fmtGB, fmtMonthly, CYCLE_LABEL } from '@lib/format';
+import { webpageSchema, breadcrumbSchema } from '@lib/seo';
+
+const crumbs = [{ label: '首页', href: '/' }, { label: '品牌实验室', href: '/brands/' }, { label: '机场替代方案' }];
+
+const cloaked = CLASH_READY_BRANDS.filter((b) => b.status === 'current').sort((a, b) => {
+  const av = buildBrandView(a).cheapestMonthly?.monthlyEquivalent ?? 999;
+  const bv = buildBrandView(b).cheapestMonthly?.monthlyEquivalent ?? 999;
+  return av - bv;
+});
+
+const onetimeBrands = BRANDS.filter((b) =>
+  b.status === 'current' && b.plans.some((p) => p.cycle === 'onetime' && p.price !== null)
+);
+
+const lowBudget = cloaked.filter((b) => (buildBrandView(b).cheapestMonthly?.monthlyEquivalent ?? 999) <= 15);
+const bigFlow = cloaked.filter((b) =>
+  b.plans.some((p) => p.dataPeriod === 'monthly_reset' && (p.dataGB ?? 0) >= 700)
+);
+
+const schema = [
+  webpageSchema({
+    path: '/brands/alternatives/',
+    name: '机场替代方案：客户端不兼容时怎么换',
+    description: '按客户端兼容性、预算与流量档位整理机场替代路径，说明迁移步骤与退出成本。',
+    type: 'CollectionPage',
+    dateModified: '2026-11-30',
+  }),
+  breadcrumbSchema(crumbs),
+];
+---
+
+<BaseLayout
+  title="机场替代方案：客户端不兼容时怎么换"
+  description="当看中的机场不能导入 Clash、或者反过来想从专属客户端迁移到第三方客户端时，应该按什么顺序找替代品。含迁移步骤与退出成本。"
+  path="/brands/alternatives/"
+  schema={schema}
+  showDataNote={true}
+>
+  <PageHead
+    crumbs={crumbs}
+    eyebrow="Section / Alternatives"
+    title="机场替代方案"
+    lede="换机场通常不是因为价格，而是因为「用不了」。最常见的两种情况是：看中的品牌只有专属客户端，或者用惯了专属客户端却想转回 Clash。这里的替代路径按兼容性排，不按价格排。"
+    meta={[
+      { label: '可导入 Clash 的品牌', value: `${CLASH_READY_BRANDS.length} 个` },
+      { label: '仅专属客户端', value: `${PROPRIETARY_ONLY_BRANDS.length} 个` },
+      { label: '门槛 ≤ 15 元/月', value: `${lowBudget.length} 个` },
+    ]}
+  />
+
+  <section class="section--tight">
+    <div class="wrap wrap--wide">
+      <div class="grid g2">
+        <div class="scen">
+          <span class="scen__n mono">Scenario 01</span>
+          <h2>看中的品牌只有专属客户端</h2>
+          <p>
+            这是最常见的踩坑方式：先被价格或宣传吸引，付款后才发现没有订阅地址。
+            判断方法很简单，看服务商后台有没有「订阅」或「导入到第三方客户端」的入口。
+            如果没有，Clash 一定用不了，不要相信「可以用转换工具」之类的说法。
+          </p>
+          <p class="scen__fix">
+            <strong>替代方向：</strong>在明确提供第三方订阅的品牌里找同价位。下面这份清单按月均门槛从低到高排列，
+            都已确认资料记载支持第三方订阅。
+          </p>
+          <ul class="brandlist">
+            {
+              cloaked.slice(0, 8).map((b) => {
+                const v = buildBrandView(b);
+                return (
+                  <li>
+                    <a href={brandHref(b.slug)}>
+                      <BrandLogo name={b.name} accent={b.accent} size={22} />
+                      <span class="brandlist__n">{b.name}</span>
+                      <span class="brandlist__v mono">
+                        {v.cheapestMonthly?.monthlyEquivalent != null ? fmtMonthly(v.cheapestMonthly.monthlyEquivalent) : '待核实'}
+                      </span>
+                    </a>
+                  </li>
+                );
+              })
+            }
+          </ul>
+          <a class="link-arrow" href="/recommend/clash/">全部 Clash 兼容机场</a>
+        </div>
+
+        <div class="scen">
+          <span class="scen__n mono">Scenario 02</span>
+          <h2>从专属客户端迁移到 Clash</h2>
+          <p>
+            迁移不是换一个 App，而是换整条链路：专属客户端把节点封在自己的协议里，你拿不到订阅地址，
+            也就无法导出节点。所以要迁移，实际动作是<b>换服务商</b>，不是换客户端。
+          </p>
+          <ol class="steps">
+            <li>先确认原服务商的会员剩余时长与流量，能退则退，不能退就用到到期。</li>
+            <li>选一个明确提供第三方订阅的品牌，优先选「自研 + 第三方订阅」双支持的，方便以后切回去。</li>
+            <li>在 Clash Verge Rev 里导入订阅，确认策略组与规则正常，再决定是否长期续费。</li>
+            <li>保留原客户端一段时间作为备用，两条链路并行两周再停掉一条。</li>
+          </ol>
+          <p class="scen__fix">
+            <strong>优先考虑：</strong>自研客户端与第三方订阅双支持、且已记录完整套餐表的品牌。
+          </p>
+          <ul class="brandlist">
+            {
+              brandsInDisplayOrder()
+                .filter((b) => b.clientAccess === 'dual' && b.status === 'current')
+                .slice(0, 6)
+                .map((b) => (
+                  <li>
+                    <a href={brandHref(b.slug)}>
+                      <BrandLogo name={b.name} accent={b.accent} size={22} />
+                      <span class="brandlist__n">{b.name}</span>
+                      <span class="brandlist__v mono">{b.plans.length} 档套餐</span>
+                    </a>
+                  </li>
+                ))
+            }
+          </ul>
+          <a class="link-arrow" href="/guides/proprietary-vs-third-party/">专属客户端与第三方订阅的区别</a>
+        </div>
+
+        <div class="scen">
+          <span class="scen__n mono">Scenario 03</span>
+          <h2>预算下调：找 15 元/月以内的 Clash 兼容方案</h2>
+          <p>
+            低价档的判断重点不是「谁更便宜」，而是「便宜的是哪种口径」。资料里出现的「约 5.6 元/月」多为年付折算，
+            且没有年付应付总额；「99 元/年」是明确的应付金额。这两种不能直接排在一起。
+          </p>
+          <ul class="brandlist">
+            {
+              lowBudget.slice(0, 8).map((b) => {
+                const v = buildBrandView(b);
+                const p = v.cheapestMonthly;
+                return (
+                  <li>
+                    <a href={brandHref(b.slug)}>
+                      <BrandLogo name={b.name} accent={b.accent} size={22} />
+                      <span class="brandlist__n">{b.name}</span>
+                      <span class="brandlist__v mono">
+                        {p?.price != null
+                          ? `${fmtCny(p.price)} / ${CYCLE_LABEL[p.cycle]}`
+                          : p?.monthlyEquivalent != null
+                            ? `约 ${fmtMonthly(p.monthlyEquivalent)}/月（折算）`
+                            : '待核实'}
+                      </span>
+                    </a>
+                  </li>
+                );
+              })
+            }
+          </ul>
+          <a class="link-arrow" href="/recommend/budget/">低预算机场专题</a>
+        </div>
+
+        <div class="scen">
+          <span class="scen__n mono">Scenario 04</span>
+          <h2>需要大流量或一次性流量包</h2>
+          <p>
+            大流量要区分「每月重置」与「套餐内总量」。每月 900GB 与一次性 1000GB 是两个概念：
+            前者每月都能用 900GB，后者用完就没有了。选哪一种取决于你的用量是否连续。
+          </p>
+          <ul class="brandlist">
+            {
+              bigFlow.slice(0, 5).map((b) => (
+                <li>
+                  <a href={brandHref(b.slug)}>
+                    <BrandLogo name={b.name} accent={b.accent} size={22} />
+                    <span class="brandlist__n">{b.name}</span>
+                    <span class="brandlist__v mono">
+                      最高 {fmtGB(Math.max(...b.plans.filter((p) => p.dataPeriod === 'monthly_reset').map((p) => p.dataGB ?? 0)))}
+                      /月
+                    </span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <p class="scen__fix"><strong>一次性流量包可选品牌：</strong></p>
+          <ul class="tag-row">
+            {
+              onetimeBrands.map((b) => (
+                <li><a class="tag" href={brandHref(b.slug)}>{b.name}</a></li>
+              ))
+            }
+          </ul>
+          <a class="link-arrow" href="/recommend/unlimited/">不限时套餐专题</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--line">
+    <div class="wrap wrap--wide">
+      <SectionHead
+        index="02 / Cost"
+        title="替换的真实成本不在价格上"
+        desc="换机场的隐性成本通常比差价更贵，这些成本值得在决策前算一遍。"
+      />
+      <div class="grid g3">
+        <div class="costcard">
+          <span class="costcard__t">已付未用</span>
+          <p>年付套餐中途换掉，剩余时长通常无法退回。换之前先确认剩余价值。</p>
+        </div>
+        <div class="costcard">
+          <span class="costcard__t">重新配置</span>
+          <p>规则、策略组、分应用代理都要重配。如果你是路由器环境，还要重新处理透明代理与 DNS。</p>
+        </div>
+        <div class="costcard">
+          <span class="costcard__t">数据重置</span>
+          <p>一次性流量包的剩余流量不会转移，换服务商等于重新买。</p>
+        </div>
+      </div>
+      <div class="cluster" style="margin-top:1.2rem">
+        <a class="btn btn--sm" href="/tools/compatibility/">先查兼容性</a>
+        <a class="btn btn--ghost btn--sm" href="/tools/billing-compare/">再算年付月付</a>
+        <a class="btn btn--ghost btn--sm" href="/brands/library/">筛选品牌库</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .scen {
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--ink);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    padding: 1rem 1.1rem 1.2rem;
+  }
+
+  .scen__n {
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    color: var(--muted-soft);
+  }
+
+  .scen h2 {
+    font-size: 1.12rem;
+    margin-block: 0.2rem 0.6rem;
+  }
+
+  .scen p {
+    font-size: 0.82rem;
+    line-height: 1.8;
+    color: var(--ink-soft);
+  }
+
+  .scen__fix {
+    margin-top: 0.6rem;
+    padding: 0.5rem 0.6rem;
+    background: var(--surface-alt);
+    border-left: 2px solid var(--accent);
+    font-size: 0.78rem;
+    line-height: 1.7;
+  }
+
+  .brandlist {
+    margin-top: 0.7rem;
+    border-top: 1px solid var(--line-faint);
+  }
+
+  .brandlist li {
+    border-bottom: 1px solid var(--line-faint);
+  }
+
+  .brandlist a {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.1rem;
+    color: var(--ink-soft);
+  }
+
+  .brandlist a:hover {
+    text-decoration: none;
+    background: var(--surface-alt);
+  }
+
+  .brandlist__n {
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .brandlist__v {
+    margin-left: auto;
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+
+  .scen .link-arrow {
+    margin-top: 0.7rem;
+    font-size: 0.78rem;
+  }
+
+  .tag-row a.tag:hover {
+    border-color: var(--accent);
+    color: var(--accent-deep);
+  }
+
+  .steps {
+    margin-top: 0.6rem;
+    counter-reset: st;
+  }
+
+  .steps li {
+    counter-increment: st;
+    position: relative;
+    padding-left: 1.7rem;
+    font-size: 0.8rem;
+    line-height: 1.75;
+    color: var(--ink-soft);
+    margin-bottom: 0.35rem;
+  }
+
+  .steps li::before {
+    content: counter(st, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    color: var(--accent);
+    top: 0.18rem;
+  }
+
+  .costcard {
+    border: 1px solid var(--line);
+    border-left: 2px solid var(--warn);
+    border-radius: 0 var(--r-sm) var(--r-sm) 0;
+    background: var(--surface);
+    padding: 0.75rem 0.85rem;
+  }
+
+  .costcard__t {
+    font-size: 0.86rem;
+    font-weight: 650;
+    display: block;
+    margin-bottom: 0.2rem;
+  }
+
+  .costcard p {
+    font-size: 0.76rem;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+</style>

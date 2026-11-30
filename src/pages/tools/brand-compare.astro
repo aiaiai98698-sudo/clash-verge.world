@@ -1,0 +1,147 @@
+---
+import ToolLayout from '@layouts/ToolLayout.astro';
+import { webpageSchema, breadcrumbSchema } from '@lib/seo';
+
+const path = '/tools/brand-compare/';
+const schema = [
+  webpageSchema({ path, name: '品牌对比工具', description: '并排比较两个机场品牌的套餐、兼容性、线路、资料完整度与待核实项。', dateModified: '2026-11-30' }),
+  breadcrumbSchema([{ label: '首页', href: '/' }, { label: '实用工具', href: '/tools/' }, { label: '品牌对比' }]),
+];
+---
+
+<ToolLayout
+  title="品牌对比工具：并排看两个品牌"
+  description="选择两个机场品牌，并排比较它们的套餐结构、客户端兼容性、线路资料、数据完整度与待核实事项。不给出「谁更好」的结论。"
+  path={path}
+  h1="品牌对比工具"
+  lede="对比的意义是看清差异，不是选出赢家。这个工具把两个品牌的字段放在同一张表里，包括它们各自缺什么。"
+  keyword="品牌对比"
+  how={[
+    '从两个下拉框各选一个品牌。',
+    '表格会并排列出兼容性、套餐数、月均门槛、线路、测速覆盖与待核实项。',
+    '点击品牌名进入完整档案，查看逐条套餐原文。',
+  ]}
+  basis={[
+    '数据来自本站 32 个品牌档案，字段与品牌页一致。',
+    '「待核实项」数量反映资料缺口，不代表品牌质量。',
+    '测速覆盖指资料中有效的地区数量，不是性能排名。',
+    '工具不比较价格高低，因为口径不同（月付 / 年付 / 一次性）不可直接横比。',
+  ]}
+  schema={schema}
+>
+  <section class="section--tight">
+    <div class="wrap wrap--wide">
+      <div class="tool-grid">
+        <form class="tpanel" id="bc-form" onsubmit="return false">
+          <div class="field">
+            <label class="field__label" for="bc-a">品牌 A</label>
+            <select id="bc-a"></select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="bc-b">品牌 B</label>
+            <select id="bc-b"></select>
+          </div>
+          <button type="button" class="btn btn--ghost btn--block" id="bc-swap">交换 A / B</button>
+          <p class="field__hint">只想看单个品牌？直接进 <a href="/brands/library/">品牌数据库</a>。</p>
+        </form>
+
+        <div class="tresult" id="bc-result" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+</ToolLayout>
+
+<script>
+  import { loadToolsData } from '@lib/tool-client';
+  interface ToolBrand {
+    id: string; slug: string; name: string; tier: string; access: string; clash: string; clashOk: boolean;
+    lineTypes: string[]; protocols: string[]; regions: string[]; founded: number | null;
+    dataStatus: string; tagline: string; planCount: number; pendingCount: number; benchCount: number;
+    minMonthly: number | null; onetimeCount: number;
+  }
+
+  async function boot() {
+  const dataset = await loadToolsData<{ brands: ToolBrand[] }>();
+  const brands = dataset.brands.filter((b) => b.tier !== 'historical');
+  const selA = document.getElementById('bc-a') as HTMLSelectElement | null;
+  const selB = document.getElementById('bc-b') as HTMLSelectElement | null;
+  const result = document.getElementById('bc-result');
+  const swap = document.getElementById('bc-swap');
+
+  const ACCESS: Record<string, string> = {
+    dual: '自研 + 第三方订阅',
+    third_party_subscription: '第三方订阅',
+    proprietary_client: '专属客户端',
+    pending: '待核实',
+    conflict: '资料冲突',
+  };
+  const STATUS: Record<string, string> = {
+    recorded: '资料记载',
+    vendor_stated: '品牌自述',
+    conflict: '资料冲突',
+    pending: '待核实',
+    verified: '已核实',
+    user_reported: '用户记录',
+    editorially_derived: '编辑计算',
+    resolved: '已归档',
+  };
+
+  if (selA && selB) {
+    selA.innerHTML = brands.map((b) => `<option value="${b.id}">${b.name}</option>`).join('');
+    selB.innerHTML = brands.map((b) => `<option value="${b.id}">${b.name}</option>`).join('');
+    selA.value = 'guangsuyun';
+    selB.value = 'xiaoming';
+  }
+
+  function row(label: string, a: string, b: string) {
+    return `<tr><th scope="row">${label}</th><td>${a}</td><td>${b}</td></tr>`;
+  }
+
+  function render() {
+    if (!result || !selA || !selB) return;
+    const a = brands.find((x) => x.id === selA.value);
+    const b = brands.find((x) => x.id === selB.value);
+    if (!a || !b) return;
+
+    result.innerHTML = `
+      <div class="table-scroll">
+        <table class="data">
+          <caption>${a.name} 与 ${b.name} 字段对照（数据与品牌档案页一致）</caption>
+          <thead><tr><th scope="col">维度</th><th scope="col"><a href="/brands/${a.slug}/">${a.name}</a></th><th scope="col"><a href="/brands/${b.slug}/">${b.name}</a></th></tr></thead>
+          <tbody>
+            ${row('能否导入 Clash', a.clashOk ? '资料记载可以' : a.access === 'proprietary_client' ? '专属客户端，不可以' : '待核实', b.clashOk ? '资料记载可以' : b.access === 'proprietary_client' ? '专属客户端，不可以' : '待核实')}
+            ${row('客户端方式', ACCESS[a.access] ?? a.access, ACCESS[b.access] ?? b.access)}
+            ${row('资料记载运营', a.founded ? `${a.founded} 年` : '未记载', b.founded ? `${b.founded} 年` : '未记载')}
+            ${row('资料线路', a.lineTypes.length ? a.lineTypes.join('、') : '未提供', b.lineTypes.length ? b.lineTypes.join('、') : '未提供')}
+            ${row('协议', a.protocols.join('、'), b.protocols.join('、'))}
+            ${row('节点地区（资料）', a.regions.length ? a.regions.join('、') : '未提供', b.regions.length ? b.regions.join('、') : '未提供')}
+            ${row('当前套餐数', `${a.planCount} 档`, `${b.planCount} 档`)}
+            ${row('一次性套餐', a.onetimeCount ? `${a.onetimeCount} 档` : '无记录', b.onetimeCount ? `${b.onetimeCount} 档` : '无记录')}
+            ${row('月均门槛', a.minMonthly !== null ? `¥${a.minMonthly.toFixed(2)}` : '待核实', b.minMonthly !== null ? `¥${b.minMonthly.toFixed(2)}` : '待核实')}
+            ${row('测速覆盖', a.benchCount ? `${a.benchCount} 个地区` : '无可用数值', b.benchCount ? `${b.benchCount} 个地区` : '无可用数值')}
+            ${row('数据状态', STATUS[a.dataStatus] ?? a.dataStatus, STATUS[b.dataStatus] ?? b.dataStatus)}
+            ${row('待核实项', `${a.pendingCount} 项`, `${b.pendingCount} 项`)}
+          </tbody>
+        </table>
+      </div>
+      <p class="tresult__note">
+        月均门槛取各品牌当前套餐中折算月均最低的一档，口径可能不同（月付 vs 年付折算），
+        仅用于了解数量级，不可当作性价比结论。逐档价格见各自品牌档案与 <a href="/pricing/">价格中心</a>。
+      </p>
+    `;
+  }
+
+  selA?.addEventListener('change', render);
+  selB?.addEventListener('change', render);
+  swap?.addEventListener('click', () => {
+    if (!selA || !selB) return;
+    const tmp = selA.value;
+    selA.value = selB.value;
+    selB.value = tmp;
+    render();
+  });
+  render();
+  }
+
+  void boot();
+</script>

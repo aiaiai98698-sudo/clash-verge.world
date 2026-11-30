@@ -1,0 +1,1005 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumbs from '@components/layout/Breadcrumbs.astro';
+import BrandLogo from '@components/brand/BrandLogo.astro';
+import StatusBadge from '@components/brand/StatusBadge.astro';
+import AffiliateCTA from '@components/layout/AffiliateCTA.astro';
+import PlanTable from '@components/pricing/PlanTable.astro';
+import BenchmarkPanel from '@components/charts/BenchmarkPanel.astro';
+import AvailabilityMatrix from '@components/charts/AvailabilityMatrix.astro';
+import RouteDiagram from '@components/charts/RouteDiagram.astro';
+import BreadcrumbsNav from '@components/layout/Breadcrumbs.astro';
+
+import { BRANDS, brandHref } from '@data/brands';
+import { buildBrandView, brandAnswer, brandFaqs, similarBrands, COMPAT_TEXT } from '@lib/brand-view';
+import { fmtCny, fmtGB, fmtDate, fmtMonthly, CYCLE_LABEL, DATA_PERIOD_LABEL } from '@lib/format';
+import { sourceLabel } from '@data/evidence/sources';
+import { SITE } from '@lib/site';
+import { breadcrumbSchema, brandPageSchema, faqSchema, canonical } from '@lib/seo';
+
+export async function getStaticPaths() {
+  return BRANDS.map((brand) => ({ params: { slug: brand.slug }, props: { brand } }));
+}
+
+const { brand } = Astro.props;
+const view = buildBrandView(brand);
+const answers = brandAnswer(brand, view);
+const faqs = brandFaqs(brand, view);
+const similar = similarBrands(brand, BRANDS, 3);
+
+const path = `/brands/${brand.slug}/`;
+const pageTitle = `${brand.name}品牌档案：套餐、客户端兼容性与资料状态`;
+const description = `整理${brand.name}的套餐价格、客户端兼容性、线路资料、测速记录与数据状态。${view.compat.label === '可以导入' ? '资料记载支持第三方订阅导入。' : view.compat.label === '不能导入' ? '使用专属客户端，不提供订阅地址。' : 'Clash 兼容性待核实。'}价格为资料记载价，非本站实测。`;
+
+const crumbs = [
+  { label: '首页', href: '/' },
+  { label: '品牌实验室', href: '/brands/' },
+  { label: brand.name },
+];
+
+const tiers: Record<string, string> = {
+  primary: '本站第一商业主推',
+  featured: '商业重点推荐',
+  library: '品牌库',
+  historical: '历史扩展档案',
+};
+
+const tocItems = [
+  { id: 'overview', label: '概览与结论' },
+  { id: 'plans', label: '套餐与价格' },
+  { id: 'lines', label: '线路与技术资料' },
+  { id: 'compat', label: '客户端兼容性' },
+  { id: 'availability', label: 'AI 与流媒体资料' },
+  { id: 'benchmark', label: '历史测速资料' },
+  { id: 'pros-cons', label: '优点与限制' },
+  { id: 'who', label: '适合与不适合' },
+  { id: 'data', label: '数据状态与待核实' },
+  { id: 'faq', label: '常见问题' },
+  { id: 'sources', label: '资料来源' },
+];
+
+const schema = [
+  brandPageSchema({ path, name: `${brand.name}品牌档案`, description }),
+  breadcrumbSchema(crumbs),
+  faqSchema(faqs),
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={description}
+  path={path}
+  schema={schema}
+  showDataNote={true}
+>
+  <header class="bhero">
+    <div class="wrap wrap--wide">
+      <Breadcrumbs items={crumbs} />
+      <div class="bhero__grid">
+        <div class="bhero__main">
+          <div class="bhero__id">
+            <BrandLogo name={brand.name} accent={brand.accent} size={58} tier={brand.tier} />
+            <div>
+              <div class="bhero__flags">
+                <span class:list={['bhero__tier', brand.tier === 'primary' && 'is-primary']}>{tiers[brand.tier]}</span>
+                {brand.displayOrder !== null && (
+                  <span class="bhero__order mono">商业展示顺序 #{String(brand.displayOrder).padStart(2, '0')}</span>
+                )}
+                {brand.status === 'historical' && <span class="badge badge--neutral">历史档案</span>}
+              </div>
+              <h1 class="bhero__name">{brand.name}</h1>
+              <p class="bhero__en mono">{brand.nameEn}</p>
+            </div>
+          </div>
+          <p class="bhero__tagline">{brand.tagline}</p>
+          <div class="tag-row bhero__tags">
+            {brand.positioning.filter((p) => p !== '本站第一主推' && p !== '第一主推').map((p) => <span class="tag">{p}</span>)}
+          </div>
+          <dl class="bhero__meta">
+            <div><dt>数据状态</dt><dd><StatusBadge status={brand.dataStatus} /></dd></div>
+            <div><dt>资料收录</dt><dd class="mono">{brand.recordedAt}</dd></div>
+            <div><dt>最近更新</dt><dd class="mono">{brand.updatedAt}</dd></div>
+            <div>
+              <dt>核实状态</dt>
+              <dd class="mono">{brand.verifiedAt ?? '未完成独立核实'}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <aside class="bhero__aside">
+          <div class="bhero__quick">
+            <p class="bhero__qlabel">快速判断</p>
+            <p class:list={['bhero__verdict', `is-${view.compat.tone}`]}>
+              <span class="bhero__vdot" />
+              能否导入 Clash：{view.compat.label}
+            </p>
+            {
+              view.cheapestMonthly && view.cheapestMonthly.monthlyEquivalent !== null && (
+                <p class="bhero__price">
+                  月均门槛
+                  <strong class="mono">{fmtMonthly(view.cheapestMonthly.monthlyEquivalent)}</strong>
+                  <span class="bhero__psrc">
+                    {view.cheapestMonthly.price !== null ? '按应付金额折算' : '资料折算价（总额待核实）'}
+                  </span>
+                </p>
+              )
+            }
+            <a class="btn btn--ghost btn--sm btn--block" href="#faq">先看常见问题</a>
+          </div>
+          <AffiliateCTA brand={brand} variant="panel" />
+        </aside>
+      </div>
+    </div>
+  </header>
+
+  {
+    brand.tier === 'primary' && (
+      <div class="notice notice--accent">
+        <div class="wrap wrap--wide">
+          <p>
+            <strong>商业关系披露：</strong>{brand.name} 是本站第一商业主推品牌，页面内推广入口为联盟链接，
+            通过链接注册可能为本站带来佣金。商业主推不等于独立实测排名第一，本页同时公开该品牌的待核实项与限制。
+            <a href="/disclosure/">完整披露</a>
+          </p>
+        </div>
+      </div>
+    )
+  }
+  {
+    brand.status === 'historical' && (
+      <div class="notice notice--warn">
+        <div class="wrap wrap--wide">
+          <p>
+            <strong>历史档案：</strong>该品牌在资料中标注为历史扩展档案。页面保留全部历史套餐与来源记录，
+            但历史价格、推广入口与服务状态不得默认当前有效，本站不提供跳转按钮。
+          </p>
+        </div>
+      </div>
+    )
+  }
+
+  <div class="wrap wrap--wide doc">
+    <article class="brand-body">
+      <section id="overview" class="bsection">
+        <h2>概览与结论</h2>
+        <div class="answer">
+          {answers.map((a) => <p>{a}</p>)}
+        </div>
+        <dl class="ledger" style="margin-top:1rem">
+          <div class="ledger__row">
+            <dt>品牌定位</dt>
+            <dd>{brand.positioning.join('、')}</dd>
+          </div>
+          <div class="ledger__row">
+            <dt>资料记载运营</dt>
+            <dd>{brand.foundedYear ? `${brand.foundedYear} 年` : '未记载'}（{brand.foundedStatus === 'recorded' ? '资料记载' : '待核实'}）</dd>
+          </div>
+          <div class="ledger__row">
+            <dt>客户端获取方式</dt>
+            <dd>
+              {
+                brand.clientAccess === 'dual'
+                  ? '自研客户端 + 第三方订阅双支持'
+                  : brand.clientAccess === 'third_party_subscription'
+                    ? '提供第三方订阅'
+                    : brand.clientAccess === 'proprietary_client'
+                      ? '专属客户端，仅账号登录'
+                      : brand.clientAccess === 'conflict'
+                        ? '资料存在冲突'
+                        : '待核实'
+              }
+            </dd>
+          </div>
+          <div class="ledger__row">
+            <dt>已记录套餐</dt>
+            <dd>
+              {view.currentPlans.length} 档当前套餐
+              {view.historicalPlans.length > 0 ? `，另有 ${view.historicalPlans.length} 档历史记录` : ''}
+            </dd>
+          </div>
+          <div class="ledger__row">
+            <dt>测速资料</dt>
+            <dd>{brand.benchmark ? `${brand.benchmark.rows.length} 个地区（${brand.benchmark.dataDate}，非本站实测）` : '未提供'}</dd>
+          </div>
+          <div class="ledger__row">
+            <dt>待核实事项</dt>
+            <dd>{brand.pending.length} 项</dd>
+          </div>
+        </dl>
+        <p class="bsection__note">{brand.intro}</p>
+      </section>
+
+      <section id="plans" class="bsection">
+        <h2>套餐与价格</h2>
+        {
+          view.currentPlans.length > 0 ? (
+            <>
+              <PlanTable plans={brand.plans.filter((p) => p.status !== 'historical')} brandName={brand.name} />
+              <p class="bsection__note">
+                流量口径：月付与年付套餐的 GB 数为每月重置量，一次性套餐为套餐内总量。单位成本 = 应付金额 ÷ 该周期流量。
+                「月均折算」只做同一计费周期内的比较，不能与一次性套餐的 ¥/GB 直接对比。
+              </p>
+            </>
+          ) : (
+            <p class="empty">
+              <strong>没有可用的当前套餐表</strong>
+              现有资料未提供该品牌完整套餐数据，本站没有补写。
+            </p>
+          )
+        }
+
+        {
+          brand.discounts.length > 0 && (
+            <div class="subblock">
+              <h3>折扣与优惠条款</h3>
+              <div class="table-scroll">
+                <table class="data">
+                  <thead>
+                    <tr><th scope="col">适用范围</th><th scope="col">条款原文</th><th scope="col">状态</th></tr>
+                  </thead>
+                  <tbody>
+                    {brand.discounts.map((d) => (
+                      <tr>
+                        <td>{d.scope}</td>
+                        <td>{d.rule}</td>
+                        <td><StatusBadge status={d.status} /></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p class="bsection__note">
+                折扣条款只适用于上表列出的范围。资料未明确写出的套餐，本站不推定它同样适用。
+              </p>
+            </div>
+          )
+        }
+
+        {
+          brand.coupon && (
+            <div class="subblock">
+              <h3>优惠码</h3>
+              <p class="couponline">
+                <span class="couponline__code mono">{brand.coupon.code ?? '未核实'}</span>
+                <span class="couponline__note">{brand.coupon.note}</span>
+              </p>
+              <p class="bsection__note">
+                本站不对优惠码的当前有效性、折扣幅度与叠加规则作保证，实际扣款金额以服务商结算页为准。
+              </p>
+            </div>
+          )
+        }
+
+        {
+          view.historicalPlans.length > 0 && (
+            <div class="subblock">
+              <h3>历史套餐记录（{view.historicalPlans.length} 档）</h3>
+              <p class="bsection__note">
+                以下为历史资料中记录的套餐，保留来源用于对照，不视为当前在售，也不进入当前价格排行榜。
+              </p>
+              <PlanTable plans={brand.plans.filter((p) => p.status === 'historical')} brandName={brand.name} showRaw={false} />
+            </div>
+          )
+        }
+      </section>
+
+      <section id="lines" class="bsection">
+        <h2>线路与技术资料</h2>
+        <div class="two-col">
+          <dl class="ledger">
+            <div class="ledger__row">
+              <dt>线路类型</dt>
+              <dd>{brand.lineTypes.length ? brand.lineTypes.join('、') : '资料未提供'}</dd>
+            </div>
+            <div class="ledger__row">
+              <dt>协议</dt>
+              <dd>{brand.protocols.join('、')}（{brand.protocolStatus === 'vendor_stated' ? '品牌自述' : brand.protocolStatus === 'recorded' ? '资料记载' : '待核实'}）</dd>
+            </div>
+            {
+              brand.nodeCoverage.length > 0 && (
+                <div class="ledger__row">
+                  <dt>节点覆盖</dt>
+                  <dd>
+                    {brand.nodeCoverage
+                      .map((n) => (n.count ? `${n.region} ×${n.count}` : n.region))
+                      .join('、')}
+                  </dd>
+                </div>
+              )
+            }
+          </dl>
+          <div>
+            <p class="bsection__note">{brand.lineNote ?? '资料未提供线路说明。'}</p>
+            {brand.nodeNote && <p class="bsection__note"><strong>节点说明：</strong>{brand.nodeNote}</p>}
+          </div>
+        </div>
+        <RouteDiagram
+          brandName={brand.name}
+          lineTypes={brand.lineTypes}
+          protocols={brand.protocols}
+          regions={brand.nodeCoverage.map((n) => n.region)}
+          accent={brand.accent}
+        />
+      </section>
+
+      <section id="compat" class="bsection">
+        <h2>客户端兼容性</h2>
+        <div class="table-scroll">
+          <table class="data">
+            <caption>{brand.name} × 客户端类型（资料口径）</caption>
+            <thead>
+              <tr><th scope="col">客户端</th><th scope="col">状态</th><th scope="col">说明</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Clash 订阅</th>
+                <td>{COMPAT_TEXT[brand.compat.clash]}</td>
+                <td>{brand.clientNote}</td>
+              </tr>
+              <tr><th scope="row">Mihomo 内核</th><td>{COMPAT_TEXT[brand.compat.mihomo]}</td><td>Mihomo 系客户端读取 Clash YAML 配置。</td></tr>
+              <tr><th scope="row">Shadowrocket</th><td>{COMPAT_TEXT[brand.compat.shadowrocket]}</td><td>iOS 端订阅导入能力与订阅格式有关。</td></tr>
+              <tr><th scope="row">sing-box</th><td>{COMPAT_TEXT[brand.compat.singbox]}</td><td>sing-box 读取自身的 JSON 配置，Clash YAML 需要转换。</td></tr>
+              <tr><th scope="row">自研客户端</th><td>{COMPAT_TEXT[brand.compat.proprietary]}</td><td>品牌提供的官方客户端。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="bsection__note">
+          兼容状态不是一个 true/false。本站区分「明确兼容」「资料记载支持」「仅专属客户端」「待核实」「资料未提及」五种状态，
+          只有前两种才会被归入 <a href="/recommend/clash/">Clash 兼容机场推荐</a>。
+        </p>
+      </section>
+
+      <section id="availability" class="bsection">
+        <h2>AI 与流媒体资料</h2>
+        <AvailabilityMatrix rows={brand.services} brandName={brand.name} accent={brand.accent} />
+      </section>
+
+      <section id="benchmark" class="bsection">
+        <h2>历史测速资料</h2>
+        {
+          brand.benchmark ? (
+            <>
+              <BenchmarkPanel benchmark={brand.benchmark} brandName={brand.name} accent={brand.accent} />
+              <p class="bsection__note" style="margin-top:0.8rem">
+                完整的方法说明与限制见 <a href="/lab/methodology/">测试方法</a>，
+                全部品牌的可比记录见 <a href="/lab/benchmarks/">机场测速报告</a>。
+              </p>
+            </>
+          ) : (
+            <p class="empty">
+              <strong>没有可用的测速记录</strong>
+              现有资料未提供该品牌逐地区的延迟与下载数据，本站也没有独立测试环境，因此不做性能判断。
+            </p>
+          )
+        }
+      </section>
+
+      <section id="pros-cons" class="bsection">
+        <h2>优点与限制</h2>
+        <div class="two-col proscons">
+          <div>
+            <h3 class="pc__title pc__title--ok">值得关注的地方</h3>
+            <ul class="pc__list">
+              {brand.pros.map((p) => <li>{p}</li>)}
+            </ul>
+          </div>
+          <div>
+            <h3 class="pc__title pc__title--warn">需要接受的限制</h3>
+            <ul class="pc__list pc__list--warn">
+              {brand.cons.map((c) => <li>{c}</li>)}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="who" class="bsection">
+        <h2>适合与不适合</h2>
+        <div class="two-col">
+          <div>
+            <h3 class="pc__title">适合</h3>
+            <ul class="pc__list">
+              {brand.suitableFor.map((s) => <li>{s}</li>)}
+            </ul>
+          </div>
+          <div>
+            <h3 class="pc__title pc__title--warn">不适合</h3>
+            <ul class="pc__list pc__list--warn">
+              {brand.notSuitableFor.map((s) => <li>{s}</li>)}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="data" class="bsection">
+        <h2>数据状态与待核实事项</h2>
+        <p class="bsection__note">
+          整体数据状态：<StatusBadge status={brand.dataStatus} />
+        </p>
+        {
+          brand.pending.length > 0 ? (
+            <div class="table-scroll">
+              <table class="data">
+                <thead>
+                  <tr><th scope="col">待核实字段</th><th scope="col">具体缺口</th><th scope="col">影响</th></tr>
+                </thead>
+                <tbody>
+                  {brand.pending.map((p) => (
+                    <tr>
+                      <th scope="row">{p.field}</th>
+                      <td>{p.detail}</td>
+                      <td>
+                        <span class:list={['badge', p.impact === 'high' ? 'badge--bad' : p.impact === 'medium' ? 'badge--warn' : 'badge--neutral']}>
+                          {p.impact === 'high' ? '高' : p.impact === 'medium' ? '中' : '低'}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p class="bsection__note">当前没有登记的待核实事项。</p>
+          )
+        }
+
+        {
+          brand.riskNotes.length > 0 && (
+            <div class="subblock">
+              <h3>风险提示</h3>
+              <div class="callout callout--warn">
+                <span class="callout__label">请阅读</span>
+                <ul class="pc__list pc__list--warn">
+                  {brand.riskNotes.map((r) => <li>{r}</li>)}
+                </ul>
+              </div>
+            </div>
+          )
+        }
+
+        {
+          brand.resolvedConflicts.length > 0 && (
+            <div class="subblock">
+              <h3>已归档的资料冲突</h3>
+              <div class="callout callout--info">
+                <span class="callout__label">Resolved</span>
+                <ul class="pc__list">
+                  {brand.resolvedConflicts.map((r) => <li>{r}</li>)}
+                </ul>
+              </div>
+              <p class="bsection__note">
+                已归档的冲突不再作为当前品牌风险结论，但保留记录以便追溯。全部冲突记录见
+                <a href="/pricing/history/">价格历史</a> 与 <a href="/lab/sources/">数据来源</a>。
+              </p>
+            </div>
+          )
+        }
+      </section>
+
+      <section id="faq" class="bsection">
+        <h2>常见问题</h2>
+        <div class="faqlist">
+          {
+            faqs.map((item) => (
+              <details class="faqitem">
+                <summary>{item.q}</summary>
+                <p>{item.a}</p>
+              </details>
+            ))
+          }
+        </div>
+      </section>
+
+      <section id="sources" class="bsection">
+        <h2>资料来源与更新</h2>
+        <dl class="ledger">
+          <div class="ledger__row"><dt>资料收录日期</dt><dd class="mono">{brand.recordedAt}</dd></div>
+          <div class="ledger__row"><dt>最近更新时间</dt><dd class="mono">{brand.updatedAt}</dd></div>
+          <div class="ledger__row"><dt>独立核实</dt><dd>{brand.verifiedAt ? `已完成于 ${brand.verifiedAt}` : '未完成独立核实'}</dd></div>
+          <div class="ledger__row">
+            <dt>来源文件</dt>
+            <dd>{brand.sourceIds.map((id) => sourceLabel(id)).join('；')}</dd>
+          </div>
+          <div class="ledger__row">
+            <dt>推广关系</dt>
+            <dd>
+              {
+                brand.affiliate?.status === 'active'
+                  ? '存在推广链接，通过链接注册可能为本站带来佣金'
+                  : brand.affiliate?.status === 'pending_confirmation'
+                    ? '推广入口待确认，当前不启用'
+                    : '无可用推广入口'
+              }
+            </dd>
+          </div>
+        </dl>
+        <p class="bsection__note">
+          本页所有品牌事实来自上述来源文件，除特别标注外均非本站独立实测。价格、链接有效性由资料原样标注为待核实。
+          数据标注规则见 <a href="/lab/methodology/">测试方法</a>，商业关系见 <a href="/disclosure/">商业推广披露</a>。
+        </p>
+
+        <div class="related">
+          <h3>相关内容</h3>
+          <ul>
+            {
+              brand.learnMore.map((l) => (
+                <li><a href={l.href}>{l.label}</a></li>
+              ))
+            }
+            <li><a href="/brands/library/">机场品牌数据库</a></li>
+            <li><a href="/pricing/">套餐价格中心</a></li>
+            <li><a href="/recommend/clash/">Clash 机场推荐</a></li>
+            <li><a href="/guides/check-compatibility-before-buying/">购买前如何确认兼容性</a></li>
+          </ul>
+        </div>
+
+        {
+          similar.length > 0 && (
+            <div class="related">
+              <h3>同价位参考</h3>
+              <div class="grid g3">
+                {similar.map((b) => (
+                  <a class="sim" href={brandHref(b.slug)}>
+                    <BrandLogo name={b.name} accent={b.accent} size={28} />
+                    <span>
+                      <span class="sim__n">{b.name}</span>
+                      <span class="sim__d">{b.tagline}</span>
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )
+        }
+      </section>
+
+      <div class="brand-cta">
+        <AffiliateCTA brand={brand} variant="panel" />
+      </div>
+    </article>
+
+    <aside class="doc__aside">
+      <nav class="toc" aria-label="本页目录">
+        <p class="toc__title">本页目录</p>
+        {tocItems.map((t) => <a href={`#${t.id}`}>{t.label}</a>)}
+      </nav>
+
+      <div class="sidefacts">
+        <p class="toc__title">关键事实</p>
+        <dl class="ledger">
+          <div class="ledger__row"><dt>能否导入 Clash</dt><dd>{view.compat.label}</dd></div>
+          <div class="ledger__row"><dt>客户端形式</dt><dd>{brand.clientAccess === 'dual' ? '双支持' : brand.clientAccess === 'proprietary_client' ? '专属客户端' : brand.clientAccess === 'third_party_subscription' ? '第三方订阅' : '待核实'}</dd></div>
+          <div class="ledger__row"><dt>数据状态</dt><dd>{brand.dataStatus}</dd></div>
+          <div class="ledger__row"><dt>待核实项</dt><dd>{brand.pending.length} 项</dd></div>
+        </dl>
+        <a class="btn btn--ghost btn--sm btn--block" href="/tools/compatibility/">查兼容性</a>
+      </div>
+    </aside>
+  </div>
+</BaseLayout>
+
+<style>
+  .bhero {
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding-block: 1rem clamp(1.4rem, 3vw, 2.2rem);
+  }
+
+  .bhero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: clamp(1.2rem, 3vw, 2.6rem);
+    margin-top: 1rem;
+    align-items: start;
+  }
+
+  @media (max-width: 940px) {
+    .bhero__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .bhero__id {
+    display: flex;
+    gap: 0.9rem;
+    align-items: flex-start;
+  }
+
+  .bhero__flags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+  }
+
+  .bhero__tier {
+    font-size: 0.6rem;
+    font-weight: 600;
+    padding: 0.06rem 0.34rem;
+    border-radius: 2px;
+    background: var(--surface-alt);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .bhero__tier.is-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .bhero__order {
+    font-size: 0.6rem;
+    color: var(--muted-soft);
+    letter-spacing: 0.06em;
+  }
+
+  .bhero__name {
+    font-size: clamp(1.6rem, 3vw, 2.15rem);
+    margin-top: 0.25rem;
+  }
+
+  .bhero__en {
+    font-size: 0.68rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+
+  .bhero__tagline {
+    margin-top: 0.8rem;
+    font-size: 0.94rem;
+    line-height: 1.8;
+    color: var(--ink-soft);
+    max-width: 640px;
+  }
+
+  .bhero__tags {
+    margin-top: 0.7rem;
+  }
+
+  .bhero__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.4rem;
+    margin-top: 1.1rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .bhero__meta dt {
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted-soft);
+  }
+
+  .bhero__meta dd {
+    margin: 0.2rem 0 0;
+    font-size: 0.78rem;
+  }
+
+  .bhero__aside {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .bhero__quick {
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: var(--surface-alt);
+    padding: 0.75rem 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .bhero__qlabel {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted-soft);
+  }
+
+  .bhero__verdict {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.84rem;
+    font-weight: 650;
+    color: var(--ink);
+  }
+
+  .bhero__vdot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
+    flex: none;
+  }
+
+  .bhero__verdict.is-ok .bhero__vdot {
+    background: var(--ok);
+  }
+  .bhero__verdict.is-bad .bhero__vdot {
+    background: var(--bad);
+  }
+  .bhero__verdict.is-warn .bhero__vdot {
+    background: var(--warn);
+  }
+
+  .bhero__price {
+    font-size: 0.74rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .bhero__price strong {
+    font-size: 1.15rem;
+    color: var(--ink);
+    margin-inline: 0.2rem;
+  }
+
+  .bhero__psrc {
+    display: block;
+    font-size: 0.62rem;
+    color: var(--muted-soft);
+  }
+
+  .notice {
+    border-bottom: 1px solid var(--line);
+    font-size: 0.78rem;
+    line-height: 1.75;
+    padding-block: 0.7rem;
+  }
+
+  .notice--accent {
+    background: var(--accent-tint);
+    color: #1e40af;
+  }
+
+  .notice--warn {
+    background: var(--warn-tint);
+    color: #92400e;
+  }
+
+  .notice a {
+    text-decoration: underline;
+  }
+
+  .bsection {
+    padding-block: clamp(1.4rem, 2.6vw, 2rem);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .bsection:last-of-type {
+    border-bottom: 0;
+  }
+
+  .bsection h2 {
+    font-size: var(--fs-h2);
+    margin-bottom: 0.9rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 2px solid var(--ink);
+    display: inline-block;
+  }
+
+  .bsection__note {
+    font-size: 0.8rem;
+    line-height: 1.8;
+    color: var(--muted);
+    margin-top: 0.8rem;
+    max-width: 74ch;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.2rem 1.6rem;
+  }
+
+  @media (max-width: 760px) {
+    .two-col {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .subblock {
+    margin-top: 1.4rem;
+  }
+
+  .subblock h3 {
+    font-size: 0.98rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .couponline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--r-sm);
+    padding: 0.6rem 0.8rem;
+    background: var(--surface-alt);
+  }
+
+  .couponline__code {
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xs);
+    padding: 0.1rem 0.5rem;
+  }
+
+  .couponline__note {
+    font-size: 0.74rem;
+    color: var(--muted);
+    flex: 1 1 220px;
+    line-height: 1.65;
+  }
+
+  .pc__title {
+    font-size: 0.9rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 0.5rem;
+  }
+
+  .pc__title--ok {
+    color: #047857;
+    border-bottom-color: #bfe9d7;
+  }
+
+  .pc__title--warn {
+    color: #a35208;
+    border-bottom-color: #f3ddb8;
+  }
+
+  .pc__list li {
+    position: relative;
+    padding-left: 1rem;
+    font-size: 0.82rem;
+    line-height: 1.75;
+    color: var(--ink-soft);
+    margin-bottom: 0.35rem;
+  }
+
+  .pc__list li::before {
+    content: "＋";
+    position: absolute;
+    left: 0;
+    color: var(--ok);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+  }
+
+  .pc__list--warn li::before {
+    content: "－";
+    color: var(--warn);
+  }
+
+  .faqlist {
+    border-top: 1px solid var(--line);
+  }
+
+  .faqitem {
+    border-bottom: 1px solid var(--line-faint);
+  }
+
+  .faqitem summary {
+    display: flex;
+    gap: 0.6rem;
+    padding: 0.7rem 0.15rem;
+    font-size: 0.88rem;
+    font-weight: 650;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faqitem summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faqitem summary::after {
+    content: "＋";
+    margin-left: auto;
+    font-family: var(--font-mono);
+    color: var(--muted-soft);
+    font-weight: 400;
+  }
+
+  .faqitem[open] summary::after {
+    content: "－";
+  }
+
+  .faqitem p {
+    padding: 0 0.15rem 0.8rem 1.4rem;
+    font-size: 0.82rem;
+    line-height: 1.85;
+    color: var(--ink-soft);
+  }
+
+  .related {
+    margin-top: 1.4rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line-faint);
+  }
+
+  .related h3 {
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .related ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.2rem;
+  }
+
+  .related li a {
+    font-size: 0.78rem;
+  }
+
+  .sim {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+    padding: 0.55rem 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    color: inherit;
+  }
+
+  .sim:hover {
+    text-decoration: none;
+    border-color: var(--accent);
+  }
+
+  .sim__n {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 650;
+  }
+
+  .sim__d {
+    display: block;
+    font-size: 0.66rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .brand-cta {
+    padding-block: 1.6rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .sidefacts {
+    margin-top: 1.4rem;
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    padding: 0.75rem 0.8rem;
+    background: var(--surface);
+  }
+
+  .sidefacts .ledger {
+    border-top: 0;
+    margin-bottom: 0.7rem;
+  }
+
+  .sidefacts .ledger__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    font-size: 0.72rem;
+  }
+
+  @media (max-width: 1000px) {
+    .doc {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

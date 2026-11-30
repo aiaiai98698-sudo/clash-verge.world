@@ -1,0 +1,56 @@
+---
+import { getCollection } from 'astro:content';
+import TopicLayout from '@layouts/TopicLayout.astro';
+import ArticleLayout from '@layouts/ArticleLayout.astro';
+import { resolveTopic, topicParams } from '@lib/topic-route';
+
+/**
+ * /diagnostics/ 下有两类页面，路由层级相同，因此合并在一个动态路由里分发：
+ *  1) 二级专题页（content/topics 中 section=diagnostics）
+ *  2) 故障诊断文章（content/diagnostics）
+ *
+ * 注意：Astro 只会传递路由文件名里声明的参数（这里只有 slug），
+ * 额外的 param 键不会保留，所以类型判断放在页面内做：
+ * 先按专题解析，解析不到再按文章解析。
+ */
+export async function getStaticPaths() {
+  const topics = await topicParams('diagnostics');
+  const topicSlugs = new Set(topics.map((t) => t.params.slug));
+
+  const articles = (await getCollection('diagnostics', ({ data }) => !data.draft))
+    .filter((entry) => !topicSlugs.has(entry.id))
+    .map((entry) => ({ params: { slug: entry.id } }));
+
+  return [...topics, ...articles];
+}
+
+const slug = Astro.params.slug ?? '';
+
+const resolvedTopic = await resolveTopic('diagnostics', slug);
+
+let articleData: any = null;
+if (!resolvedTopic) {
+  const articles = (await getCollection('diagnostics', ({ data }) => !data.draft)).sort(
+    (a, b) => a.data.pubDate.getTime() - b.data.pubDate.getTime()
+  );
+  const index = articles.findIndex((a) => a.id === slug);
+  if (index === -1) throw new Error(`[diagnostics] 未找到页面: ${slug}`);
+  const prev = articles[index - 1];
+  const next = articles[index + 1];
+  articleData = {
+    entry: articles[index],
+    sectionLabel: '诊断与风险',
+    sectionHref: '/diagnostics/',
+    kindLabel: '故障诊断',
+    prev: prev ? { title: prev.data.title, href: `/diagnostics/${prev.id}/` } : undefined,
+    next: next ? { title: next.data.title, href: `/diagnostics/${next.id}/` } : undefined,
+    asideLinks: [
+      { label: '机场风险', href: '/diagnostics/airport-risk/' },
+      { label: '客户端中心', href: '/clients/' },
+      { label: '订阅拉取失败', href: '/diagnostics/subscription-fetch-failed/' },
+    ],
+  };
+}
+---
+
+{resolvedTopic ? <TopicLayout {...resolvedTopic} /> : <ArticleLayout {...articleData!} />}

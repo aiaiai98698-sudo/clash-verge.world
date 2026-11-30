@@ -1,0 +1,330 @@
+---
+import { render, getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHead from '@components/layout/PageHead.astro';
+import { breadcrumbSchema, webpageSchema, articleSchema, faqSchema, howToSchema } from '@lib/seo';
+import { fmtDate } from '@lib/format';
+
+interface Props {
+  entry: any;
+  sectionLabel: string;
+  sectionHref: string;
+  kindLabel: string;
+  prev?: { title: string; href: string };
+  next?: { title: string; href: string };
+  asideLinks?: { label: string; href: string }[];
+}
+
+const { entry, sectionLabel, sectionHref, kindLabel, prev, next, asideLinks = [] } = Astro.props;
+const { Content, headings } = await render(entry);
+
+/**
+ * related 字段里存的是 slug，但不同集合的 slug 前缀不同。
+ * 这里建一张 slug → URL 的映射，避免把知识条目的链接写成 /guides/。
+ */
+const relatedMap = new Map<string, string>();
+for (const [collection, base] of [
+  ['guides', '/guides/'],
+  ['knowledge', '/knowledge/'],
+  ['diagnostics', '/diagnostics/'],
+  ['comparisons', '/brands/compare/'],
+] as const) {
+  try {
+    const list = await getCollection(collection);
+    for (const item of list) relatedMap.set(item.id, `${base}${item.id}/`);
+  } catch {
+    // 集合为空时忽略
+  }
+}
+
+const relatedHref = (slug: string) => relatedMap.get(slug) ?? `/guides/${slug}/`;
+
+const section = entry.data.section ?? entry.collection;
+const basePath = sectionHref;
+const path = `${basePath}${entry.id}/`;
+const crumbs = [
+  { label: '首页', href: '/' },
+  { label: sectionLabel, href: sectionHref },
+  { label: entry.data.title },
+];
+
+const published = entry.data.pubDate.toISOString();
+const modified = (entry.data.updatedDate ?? entry.data.pubDate).toISOString();
+
+const schema = [
+  webpageSchema({ path, name: entry.data.title, description: entry.data.description, datePublished: published, dateModified: modified }),
+  breadcrumbSchema(crumbs),
+  articleSchema({
+    path,
+    headline: entry.data.title,
+    description: entry.data.description,
+    datePublished: published,
+    dateModified: modified,
+    section: sectionLabel,
+    keywords: [entry.data.keyword, ...(entry.data.tags ?? [])],
+  }),
+  ...((entry.data.faq ?? []).length ? [faqSchema(entry.data.faq)] : []),
+  ...((entry.data.steps ?? []).length >= 3
+    ? [
+        howToSchema({
+          path,
+          name: entry.data.title,
+          description: entry.data.description,
+          steps: entry.data.steps,
+        }),
+      ]
+    : []),
+];
+
+const h2s = (headings ?? []).filter((h: { depth: number }) => h.depth === 2);
+---
+
+<BaseLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  path={path}
+  schema={schema}
+  article={{ published, modified }}
+  showDataNote={true}
+>
+  <PageHead
+    crumbs={crumbs}
+    eyebrow={`${kindLabel} / ${entry.data.priority} 级`}
+    title={entry.data.title}
+    lede={entry.data.description}
+    meta={[
+      { label: '主关键词', value: entry.data.keyword },
+      ...(entry.data.platform ? [{ label: '平台', value: entry.data.platform }] : []),
+      ...(entry.data.layer ? [{ label: '问题层级', value: entry.data.layer }] : []),
+      { label: '发布', value: fmtDate(entry.data.pubDate) },
+      { label: '核实', value: fmtDate(entry.data.verifiedDate) },
+    ]}
+  />
+
+  <div class="wrap doc" style="padding-top:1.5rem">
+    <article class="prose artbody">
+      <p class="artmeta">
+        <span class="mono">{sectionLabel}</span>
+        <span class="mono">{entry.data.cluster}</span>
+        <span class="mono">{entry.data.intent}</span>
+        {
+          entry.data.updatedDate && (
+            <span class="mono">更新于 {fmtDate(entry.data.updatedDate)}</span>
+          )
+        }
+      </p>
+
+      <Content />
+
+      {
+        (entry.data.faq ?? []).length > 0 && (
+          <section class="faqsec">
+            <h2>常见问题</h2>
+            <div class="faqlist">
+              {entry.data.faq.map((f: { q: string; a: string }) => (
+                <details class="faqitem">
+                  <summary>{f.q}</summary>
+                  <p>{f.a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        )
+      }
+
+      {
+        (entry.data.related ?? []).length > 0 && (
+          <section class="relsec">
+            <h2>相关内容</h2>
+            <ul class="rellist">
+              {entry.data.related.map((slug: string) => (
+                <li>
+                  <a href={relatedHref(slug)}>{slug}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      <nav class="pager" aria-label="翻页">
+        {prev ? <a href={prev.href}><span>上一篇</span>{prev.title}</a> : <span />}
+        {next ? <a class="pager__next" href={next.href}><span>下一篇</span>{next.title}</a> : <span />}
+      </nav>
+    </article>
+
+    {
+      h2s.length > 0 && (
+        <aside class="doc__aside">
+          <nav class="toc" aria-label="本页目录">
+            <p class="toc__title">本页目录</p>
+            {h2s.map((h: { text: string; slug: string }) => (
+              <a href={`#${h.slug}`}>{h.text}</a>
+            ))}
+          </nav>
+          {asideLinks.length > 0 && (
+            <div class="asidebox">
+              <p class="toc__title">相关入口</p>
+              <ul>
+                {asideLinks.map((l) => (
+                  <li><a href={l.href}>{l.label}</a></li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </aside>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .artmeta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.1rem;
+    font-size: 0.62rem;
+    color: var(--muted-soft);
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 1.4rem;
+    letter-spacing: 0.04em;
+  }
+
+  .artbody :global(h2) {
+    margin-top: 2.1em;
+  }
+
+  .faqsec {
+    margin-top: 2rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .faqsec h2,
+  .relsec h2 {
+    font-size: var(--fs-h2);
+    margin-bottom: 0.7rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 2px solid var(--ink);
+    display: inline-block;
+  }
+
+  .faqlist {
+    border-top: 1px solid var(--line);
+  }
+
+  .faqitem {
+    border-bottom: 1px solid var(--line-faint);
+  }
+
+  .faqitem summary {
+    padding: 0.65rem 0.1rem;
+    font-size: 0.86rem;
+    font-weight: 650;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faqitem summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faqitem summary::after {
+    content: "＋";
+    float: right;
+    font-family: var(--font-mono);
+    color: var(--muted-soft);
+    font-weight: 400;
+  }
+
+  .faqitem[open] summary::after {
+    content: "－";
+  }
+
+  .faqitem p {
+    padding: 0 0.1rem 0.7rem;
+    font-size: 0.82rem;
+    line-height: 1.85;
+    color: var(--ink-soft);
+  }
+
+  .relsec {
+    margin-top: 1.6rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .rellist {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0.2rem 1rem;
+  }
+
+  .rellist a {
+    font-size: 0.8rem;
+  }
+
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .pager a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink);
+    max-width: 45%;
+  }
+
+  .pager a:hover {
+    color: var(--accent-deep);
+    text-decoration: none;
+  }
+
+  .pager__next {
+    text-align: right;
+    margin-left: auto;
+  }
+
+  .pager a span {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    color: var(--muted-soft);
+    font-weight: 400;
+  }
+
+  .asidebox {
+    margin-top: 1.2rem;
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    padding: 0.7rem 0.8rem;
+    background: var(--surface);
+  }
+
+  .asidebox li a {
+    display: block;
+    padding: 0.22rem 0;
+    font-size: 0.74rem;
+    color: var(--muted);
+  }
+
+  .asidebox li a:hover {
+    color: var(--accent-deep);
+    text-decoration: none;
+  }
+
+  @media (max-width: 1000px) {
+    .doc {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

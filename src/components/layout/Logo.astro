@@ -1,0 +1,71 @@
+---
+interface Props {
+  size?: number;
+  class?: string;
+  title?: string;
+}
+
+const { size = 34, class: className = '', title = 'Clash订阅' } = Astro.props;
+---
+
+<span class={`logo ${className}`} role="img" aria-label={`${title} 标识`}>
+  <img
+    src="/logo-96.png"
+    width={size}
+    height={size}
+    alt=""
+    decoding="async"
+    class="logo__mark"
+    style={`--sz:${size}px`}
+  />
+  <span class="logo__text">
+    <span class="logo__cn">{title}</span>
+    <span class="logo__en">Subscription Lab</span>
+  </span>
+</span>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .logo__mark {
+    width: var(--sz);
+    height: var(--sz);
+    flex: none;
+    border-radius: 50%;
+    /* 圆形渐变标识在白底上不需要额外描边，深色语境下靠这层极淡外圈收边 */
+    box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.06);
+  }
+
+  .logo__text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+  }
+
+  .logo__cn {
+    font-size: 1.02rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .logo__en {
+    font-family: var(--font-mono);
+    font-size: 0.5625rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 0.14rem;
+  }
+
+  @media (max-width: 380px) {
+    .logo__en {
+      display: none;
+    }
+  }
+</style>

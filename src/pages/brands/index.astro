@@ -1,0 +1,496 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHead from '@components/layout/PageHead.astro';
+import SectionHead from '@components/layout/SectionHead.astro';
+import BrandCard from '@components/brand/BrandCard.astro';
+import BrandLogo from '@components/brand/BrandLogo.astro';
+import StatusBadge from '@components/brand/StatusBadge.astro';
+import AffiliateCTA from '@components/layout/AffiliateCTA.astro';
+
+import {
+  BRANDS,
+  BRAND_STATS,
+  CONFLICT_BRANDS,
+  FEATURED,
+  HISTORICAL,
+  LIBRARY,
+  PRIMARY_BRAND,
+  RESOLVED_BRANDS,
+  brandHref,
+  BRANDS_WITH_PENDING_AFFILIATE,
+} from '@data/brands';
+import { buildBrandView } from '@lib/brand-view';
+import { webpageSchema, itemListSchema, breadcrumbSchema } from '@lib/seo';
+
+const crumbs = [
+  { label: '首页', href: '/' },
+  { label: '品牌实验室' },
+];
+
+const schema = [
+  webpageSchema({
+    path: '/brands/',
+    name: '机场品牌实验室：32 个品牌的档案、证据与数据状态',
+    description: '按商业展示顺序、品牌库与历史档案三层整理 32 个机场品牌的套餐、兼容性、测速与数据状态。',
+    type: 'CollectionPage',
+    dateModified: '2026-11-30',
+  }),
+  breadcrumbSchema(crumbs),
+  itemListSchema({
+    path: '/brands/',
+    name: '机场品牌档案索引',
+    description: '本站收录的 32 个机场品牌，含商业重点、品牌库与历史扩展档案。',
+    items: BRANDS.map((b) => ({ name: b.name, url: brandHref(b.slug), description: b.tagline })),
+  }),
+];
+---
+
+<BaseLayout
+  title="机场品牌实验室：32 个品牌的档案与数据状态"
+  description="按商业展示顺序、品牌库与历史档案三层整理 32 个机场品牌。每个品牌标注套餐原文、客户端兼容性、测速资料、待核实事项与推广关系，不虚构实测与评价。"
+  path="/brands/"
+  schema={schema}
+  showDataNote={true}
+>
+  <PageHead
+    crumbs={crumbs}
+    eyebrow="Section / Brand Lab"
+    title="机场品牌实验室"
+    lede="这里不是一张排行榜，而是一个带证据状态的资料库。32 个品牌分成四层：第一主推、商业重点推荐、品牌库、历史扩展档案。每个品牌都能追溯到同一批来源文件，缺失的字段写待核实。"
+    meta={[
+      { label: '品牌档案', value: `${BRAND_STATS.total} 个` },
+      { label: '当前品牌', value: `${BRAND_STATS.current} 个` },
+      { label: '历史档案', value: `${BRAND_STATS.historical} 个` },
+      { label: '资料收录', value: '2026-11-30' },
+    ]}
+  >
+    <div class="cluster">
+      <a class="btn btn--primary btn--sm" href="/brands/library/">筛选品牌库</a>
+      <a class="btn btn--ghost btn--sm" href="/brands/compare/">品牌对比</a>
+      <a class="btn btn--ghost btn--sm" href="/brands/operations/">运营档案</a>
+    </div>
+  </PageHead>
+
+  <section class="section">
+    <div class="wrap wrap--wide">
+      <div class="grid g4 overview">
+        <div class="ovcard">
+          <span class="ovcard__n mono">{BRAND_STATS.clashReady}</span>
+          <span class="ovcard__t">可导入 Clash 的品牌</span>
+          <span class="ovcard__d">资料记载提供第三方订阅，不含「待核实」与「专属客户端」品牌</span>
+        </div>
+        <div class="ovcard">
+          <span class="ovcard__n mono">{BRAND_STATS.dualAccess}</span>
+          <span class="ovcard__t">自研 + 第三方订阅双支持</span>
+          <span class="ovcard__d">两种获取方式都能用，迁移成本最低</span>
+        </div>
+        <div class="ovcard">
+          <span class="ovcard__n mono">{BRAND_STATS.withBenchmark}</span>
+          <span class="ovcard__t">有测速资料记录</span>
+          <span class="ovcard__d">均为用户提供的文字记录，非本站实测</span>
+        </div>
+        <div class="ovcard">
+          <span class="ovcard__n mono">{BRAND_STATS.plansRecorded}</span>
+          <span class="ovcard__t">已记录套餐</span>
+          <span class="ovcard__d">含历史记录；价格为资料记载价</span>
+        </div>
+      </div>
+
+      <div class="callout callout--info" style="margin-top:1.2rem">
+        <span class="callout__label">如何读这个库</span>
+        <p>
+          三层品牌不是质量分层，而是<b>资料完整度与商业关系</b>的分层。「第一主推」是本站的推广关系，
+          不代表独立实测第一；「品牌库」里的品牌可能资料完整度更高，只是没有商业合作；
+          「历史档案」的品牌不视为当前在售，价格与入口都不默认有效。
+          判断一个品牌是否适合你，先看 <a href="/tools/compatibility/">客户端兼容性</a>，再看套餐与价格。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--line">
+    <div class="wrap wrap--wide">
+      <SectionHead
+        index="01 / Primary"
+        title="第一主推品牌"
+        desc="本站唯一的商业主推品牌。推广关系在页面内显著披露，同时公开其待核实项与限制。"
+      />
+      <div class="primary-card">
+        <div class="primary-card__main">
+          <div class="primary-card__id">
+            <BrandLogo name={PRIMARY_BRAND.name} accent={PRIMARY_BRAND.accent} size={56} tier="primary" />
+            <div>
+              <span class="eyebrow eyebrow--warn">本站第一商业主推</span>
+              <h3>{PRIMARY_BRAND.name}</h3>
+              <p class="micro">{PRIMARY_BRAND.nameEn} · 商业展示顺序 #01</p>
+            </div>
+          </div>
+          <p class="primary-card__tag">{PRIMARY_BRAND.tagline}</p>
+          <dl class="ledger">
+            <div class="ledger__row"><dt>能否导入 Clash</dt><dd>{buildBrandView(PRIMARY_BRAND).compat.label}</dd></div>
+            <div class="ledger__row"><dt>资料记载运营</dt><dd>2020 年起</dd></div>
+            <div class="ledger__row"><dt>已记录套餐</dt><dd>七档（5 月付 / 1 年付 / 1 一次性）</dd></div>
+            <div class="ledger__row"><dt>待核实事项</dt><dd>{PRIMARY_BRAND.pending.length} 项</dd></div>
+          </dl>
+          <div class="primary-card__links">
+            <a class="link-arrow" href="/brands/guangsuyun/">品牌档案</a>
+            <a class="link-arrow" href="/brands/guangsuyun/review/">深度评测</a>
+            <a class="link-arrow" href="/pricing/guangsuyun-plans/">套餐拆解</a>
+            <a class="link-arrow" href="/brands/guangsuyun/clash/">Clash 兼容性</a>
+          </div>
+        </div>
+        <aside class="primary-card__aside">
+          <AffiliateCTA brand={PRIMARY_BRAND} variant="panel" />
+          <p class="micro">
+            光速云资料中未提供流光版、量子版、无界版的线路、倍率与折扣条款，
+            本站未对其补写。购买前请以服务商页面条款为准。
+          </p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--line">
+    <div class="wrap wrap--wide">
+      <SectionHead
+        index="02 / Featured"
+        title="商业重点推荐（展示顺序 02–11）"
+        desc="按商业展示顺序排列。顺序表达的是推广关系，不是性能或价格排名。每个卡片都标了兼容性判断与最低月均门槛。"
+      />
+      <div class="grid g3">
+        {FEATURED.slice(1).map((brand, i) => <BrandCard brand={brand} rank={i + 2} variant="compact" />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--line">
+    <div class="wrap wrap--wide">
+      <SectionHead
+        index="03 / Library"
+        title={`品牌库（${LIBRARY.length} 个）`}
+        desc="没有商业合作或资料完整度较低的品牌。部分品牌只有入门规格，没有完整套餐表，本站不补写。"
+        actionLabel="筛选与排序"
+        actionHref="/brands/library/"
+      />
+      <div class="table-scroll">
+        <table class="data">
+          <caption>品牌库 · 运营年份、客户端形式与数据状态</caption>
+          <thead>
+            <tr>
+              <th scope="col">品牌</th>
+              <th scope="col">资料记载运营</th>
+              <th scope="col">客户端形式</th>
+              <th scope="col">Clash 兼容</th>
+              <th scope="col" class="num">套餐数</th>
+              <th scope="col">数据状态</th>
+              <th scope="col">详情</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              LIBRARY.map((brand) => {
+                const v = buildBrandView(brand);
+                return (
+                  <tr>
+                    <th scope="row" class="librow__name">
+                      <span class="librow__dot" style={`--acc:${brand.accent}`} />
+                      <a href={brandHref(brand.slug)}>{brand.name}</a>
+                    </th>
+                    <td>{brand.foundedYear ? `${brand.foundedYear} 年` : '未记载'}</td>
+                    <td>
+                      {brand.clientAccess === 'dual'
+                        ? '自研 + 第三方订阅'
+                        : brand.clientAccess === 'third_party_subscription'
+                          ? '第三方订阅'
+                          : brand.clientAccess === 'proprietary_client'
+                            ? '专属客户端'
+                            : '待核实'}
+                    </td>
+                    <td>{v.compat.label}</td>
+                    <td class="num">{brand.plans.length}</td>
+                    <td><StatusBadge status={brand.dataStatus} /></td>
+                    <td><a href={brandHref(brand.slug)}>查看</a></td>
+                  </tr>
+                );
+              })
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--line">
+    <div class="wrap wrap--wide">
+      <SectionHead
+        index="04 / Historical"
+        title={`历史扩展档案（${HISTORICAL.length} 个）`}
+        desc="按资料要求保留历史资料属性，不自动视为当前正常运营、当前在售或当前重点推荐。"
+      />
+      <div class="grid g3">
+        {HISTORICAL.map((brand) => <BrandCard brand={brand} variant="full" showCta={false} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--line">
+    <div class="wrap wrap--wide">
+      <SectionHead
+        index="05 / Data Status"
+        title="数据状态与冲突记录"
+        desc="资料冲突不是风险结论。本站把冲突单独记录、单独编号，解决后归档，避免把历史问题当成现在的评价。"
+      />
+      <div class="grid g2">
+        <div class="statusbox">
+          <h3>当前存在未解决冲突的品牌</h3>
+          {
+            CONFLICT_BRANDS.length > 0 ? (
+              <ul class="statuslist">
+                {CONFLICT_BRANDS.map((b) => (
+                  <li>
+                    <a href={brandHref(b.slug)}>{b.name}</a>
+                    <span class="micro">{b.pending.find((p) => p.impact === 'high')?.detail ?? '见品牌档案待核实事项'}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p class="micro">当前没有未解决的资料冲突。</p>
+            )
+          }
+          <a class="link-arrow" href="/pricing/history/">价格历史与冲突档案</a>
+        </div>
+        <div class="statusbox">
+          <h3>已归档的历史冲突</h3>
+          <ul class="statuslist">
+            {
+              RESOLVED_BRANDS.map((b) => (
+                <li>
+                  <a href={brandHref(b.slug)}>{b.name}</a>
+                  <span class="micro">{b.resolvedConflicts[0]}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <a class="link-arrow" href="/lab/sources/">数据来源与证据状态</a>
+        </div>
+      </div>
+
+      {
+        BRANDS_WITH_PENDING_AFFILIATE.length > 0 && (
+          <div class="callout callout--warn" style="margin-top:1.2rem">
+            <span class="callout__label">推广入口待确认</span>
+            <p>
+              {BRANDS_WITH_PENDING_AFFILIATE.map((b) => b.name).join('、')} 的推广链接存在两个候选版本。
+              在确认前，本站只保留档案与资料，页面不提供跳转按钮，避免把读者带到错误地址。
+            </p>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section section--line">
+    <div class="wrap wrap--wide">
+      <SectionHead index="06 / More" title="其它资料入口" />
+      <div class="grid g4">
+        <a class="entry" href="/brands/compare/">
+          <span class="entry__t">品牌对比</span>
+          <span class="entry__d">按套餐结构、兼容性与价格并排比较</span>
+        </a>
+        <a class="entry" href="/brands/alternatives/">
+          <span class="entry__t">机场替代方案</span>
+          <span class="entry__d">客户端不兼容时怎么换，迁移成本有多大</span>
+        </a>
+        <a class="entry" href="/brands/operations/">
+          <span class="entry__t">品牌运营档案</span>
+          <span class="entry__d">运营年份、资料状态、待核实项一览</span>
+        </a>
+        <a class="entry" href="/brands/deals/">
+          <span class="entry__t">优惠活动资料</span>
+          <span class="entry__d">优惠码原文、适用条件与待核实提示</span>
+        </a>
+      </div>
+      <p class="micro" style="margin-top:1rem">
+        品牌档案的字段定义见 <a href="/editorial/">编辑政策</a>；「能不能导入 Clash」的判断逻辑见
+        <a href="/guides/check-compatibility-before-buying/">购买前如何确认兼容性</a>。
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .overview {
+    gap: 0.8rem;
+  }
+
+  .ovcard {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 2px solid var(--accent);
+    border-radius: var(--r-sm);
+    padding: 0.8rem 0.85rem;
+  }
+
+  .ovcard__n {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--accent-deep);
+    line-height: 1.1;
+  }
+
+  .ovcard__t {
+    font-size: 0.8rem;
+    font-weight: 650;
+  }
+
+  .ovcard__d {
+    font-size: 0.66rem;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  .primary-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: clamp(1.2rem, 3vw, 2.4rem);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--accent);
+    border-radius: var(--r-sm);
+    padding: clamp(1rem, 2vw, 1.5rem);
+  }
+
+  @media (max-width: 900px) {
+    .primary-card {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .primary-card__id {
+    display: flex;
+    gap: 0.9rem;
+    align-items: flex-start;
+  }
+
+  .primary-card__id h3 {
+    font-size: 1.4rem;
+    margin-top: 0.2rem;
+  }
+
+  .primary-card__tag {
+    font-size: 0.86rem;
+    line-height: 1.8;
+    color: var(--ink-soft);
+    margin-top: 0.7rem;
+    max-width: 60ch;
+  }
+
+  .primary-card__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.2rem;
+    margin-top: 0.9rem;
+  }
+
+  .primary-card__aside {
+    border-left: 1px solid var(--line);
+    padding-left: clamp(0.8rem, 2vw, 1.4rem);
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  @media (max-width: 900px) {
+    .primary-card__aside {
+      border-left: 0;
+      border-top: 1px solid var(--line);
+      padding-left: 0;
+      padding-top: 1rem;
+    }
+  }
+
+  .librow__name {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .librow__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 1px;
+    background: var(--acc);
+    flex: none;
+  }
+
+  .statusbox {
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    padding: 0.9rem 1rem;
+  }
+
+  .statusbox h3 {
+    font-size: 0.92rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 0.6rem;
+  }
+
+  .statuslist li {
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--line-faint);
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  .statuslist li:last-child {
+    border-bottom: 0;
+  }
+
+  .statuslist a {
+    font-weight: 650;
+    font-size: 0.82rem;
+    color: var(--ink);
+  }
+
+  .statusbox .link-arrow {
+    margin-top: 0.6rem;
+    font-size: 0.75rem;
+  }
+
+  .entry {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    border: 1px solid var(--line);
+    border-left: 2px solid var(--ink);
+    border-radius: 0 var(--r-sm) var(--r-sm) 0;
+    padding: 0.75rem 0.85rem;
+    background: var(--surface);
+    color: inherit;
+  }
+
+  .entry:hover {
+    text-decoration: none;
+    border-left-color: var(--accent);
+    border-color: var(--line-strong);
+  }
+
+  .entry__t {
+    font-size: 0.86rem;
+    font-weight: 650;
+  }
+
+  .entry__d {
+    font-size: 0.7rem;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+</style>

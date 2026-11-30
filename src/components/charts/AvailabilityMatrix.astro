@@ -1,0 +1,181 @@
+---
+import type { AvailabilityRow, ServiceState } from '@data/brands/types';
+
+interface Props {
+  rows: AvailabilityRow[];
+  brandName: string;
+  accent?: string;
+  compact?: boolean;
+}
+
+const { rows, brandName, accent = '#56a8ff', compact = false } = Astro.props;
+
+const STATE_META: Record<ServiceState, { label: string; tone: string; short: string }> = {
+  vendor_stated: { label: '资料称支持', tone: 'ok', short: 'Vendor stated' },
+  node_dependent: { label: '视节点而定', tone: 'warn', short: 'Node dependent' },
+  not_stated: { label: '资料未提及', tone: 'idle', short: 'Not stated' },
+  pending: { label: '待核实', tone: 'warn', short: 'Pending' },
+  not_tested: { label: '未测试', tone: 'idle', short: 'Not tested' },
+};
+
+const counts = rows.reduce<Record<string, number>>((acc, row) => {
+  acc[row.state] = (acc[row.state] ?? 0) + 1;
+  return acc;
+}, {});
+---
+
+<section class:list={['lab', compact && 'avail--compact']} aria-label={`${brandName} AI 与流媒体可用性资料矩阵`}>
+  <div class="lab__head">
+    <span>Service Availability Matrix</span>
+    <span class="avail__brand" style={`--acc:${accent}`}>{brandName}</span>
+  </div>
+  <div class="lab__body">
+    <ul class="avail__grid">
+      {
+        rows.map((row) => {
+          const meta = STATE_META[row.state];
+          return (
+            <li class:list={['avail__cell', `is-${meta.tone}`]}>
+              <span class="avail__svc">{row.service}</span>
+              <span class="avail__state">
+                <span class:list={['dot', `dot--${meta.tone}`]} />
+                {meta.label}
+              </span>
+            </li>
+          );
+        })
+      }
+    </ul>
+
+    <hr class="lab-hr" />
+
+    <div class="avail__legend">
+      {
+        (Object.keys(STATE_META) as ServiceState[])
+          .filter((k) => counts[k])
+          .map((k) => (
+            <span class="avail__lg">
+              <span class:list={['dot', `dot--${STATE_META[k].tone}`]} />
+              {STATE_META[k].label} × {counts[k]}
+            </span>
+          ))
+      }
+    </div>
+
+    <table class="lab-table avail__table">
+      <caption class="sr-only">{brandName} AI 与流媒体状态（品牌资料口径，非本站实测）</caption>
+      <thead>
+        <tr><th scope="col">服务</th><th scope="col">状态</th><th scope="col">说明</th></tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((row) => (
+            <tr>
+              <td>{row.service}</td>
+              <td>{STATE_META[row.state].label}</td>
+              <td class="avail__note">{row.note}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+
+    <p class="avail__disclaimer">
+      以上为品牌资料口径，不是本站独立实测。AI 与流媒体可用性受节点 IP、地区与平台规则影响，
+      同一订阅在不同时间、不同节点的结果可能不同，不构成稳定可用承诺。
+    </p>
+  </div>
+</section>
+
+<style>
+  .avail__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .avail__brand::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 1px;
+    background: var(--acc);
+  }
+
+  .avail__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--lab-line-soft);
+    border: 1px solid var(--lab-line-soft);
+  }
+
+  @media (max-width: 640px) {
+    .avail__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .avail__cell {
+    background: rgba(20, 35, 56, 0.92);
+    padding: 0.55rem 0.7rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-height: 58px;
+    justify-content: center;
+  }
+
+  .avail__svc {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: #dbe7f7;
+    letter-spacing: 0.01em;
+  }
+
+  .avail__state {
+    font-size: 0.66rem;
+    color: var(--lab-muted);
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .is-ok .avail__state {
+    color: #7fe6bb;
+  }
+
+  .is-warn .avail__state {
+    color: #e8bd75;
+  }
+
+  .avail__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.1rem;
+    font-size: 0.68rem;
+    color: var(--lab-muted);
+    margin-bottom: 0.9rem;
+  }
+
+  .avail__table {
+    font-size: 0.7rem;
+  }
+
+  .avail__note {
+    color: var(--lab-muted);
+    font-family: var(--font-sans);
+    font-size: 0.66rem;
+    line-height: 1.6;
+  }
+
+  .avail__disclaimer {
+    margin-top: 0.8rem;
+    font-size: 0.68rem;
+    line-height: 1.7;
+    color: var(--lab-muted);
+    border-top: 1px solid var(--lab-line-soft);
+    padding-top: 0.7rem;
+  }
+</style>

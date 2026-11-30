@@ -1,0 +1,243 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHead from '@components/layout/PageHead.astro';
+import SectionHead from '@components/layout/SectionHead.astro';
+import StatusBadge from '@components/brand/StatusBadge.astro';
+import { BRANDS, BRAND_STATS, brandHref, brandsInDisplayOrder } from '@data/brands';
+import { buildBrandView } from '@lib/brand-view';
+import { webpageSchema, breadcrumbSchema } from '@lib/seo';
+
+const crumbs = [{ label: '首页', href: '/' }, { label: '品牌实验室', href: '/brands/' }, { label: '品牌运营档案' }];
+
+const ordered = brandsInDisplayOrder();
+const withBenchmark = BRANDS.filter((b) => b.benchmark && b.benchmark.rows.some((r) => r.downloadMbps !== null));
+const noBenchmark = BRANDS.filter((b) => !b.benchmark || b.benchmark.rows.every((r) => r.downloadMbps === null));
+
+const schema = [
+  webpageSchema({
+    path: '/brands/operations/',
+    name: '品牌运营档案：运营年份、资料状态与待核实项',
+    description: '32 个机场品牌的运营年份、资料状态、套餐记录数、测速资料与推广入口状态一览。',
+    type: 'CollectionPage',
+    dateModified: '2026-11-30',
+  }),
+  breadcrumbSchema(crumbs),
+];
+---
+
+<BaseLayout
+  title="品牌运营档案：运营年份与资料状态一览"
+  description="32 个机场品牌的运营起始年、当前状态、资料完整度、套餐记录数、测速资料与推广入口状态。资料来自同一批来源文件，缺字段写待核实。"
+  path="/brands/operations/"
+  schema={schema}
+  showDataNote={true}
+>
+  <PageHead
+    crumbs={crumbs}
+    eyebrow="Section / Operations"
+    title="品牌运营档案"
+    lede="这张表回答的是「这个品牌的资料有多完整」，而不是「它有多好」。运营年份来自品牌资料自述，不是工商注册信息；资料完整度用套餐数、测速记录与待核实项数量表达。"
+    meta={[
+      { label: '品牌总数', value: `${BRAND_STATS.total}` },
+      { label: '有可用测速记录', value: `${withBenchmark.length}` },
+      { label: '无可用测速记录', value: `${noBenchmark.length}` },
+      { label: '资料冲突', value: `${BRAND_STATS.conflicts}` },
+    ]}
+  />
+
+  <section class="section--tight">
+    <div class="wrap wrap--wide">
+      <div class="callout callout--warn">
+        <span class="callout__label">重要区分</span>
+        <p>
+          「运营年份」在这里指<b>品牌资料中自述的开始运营年份</b>，不是可核实的注册信息，也不是连续运营的证明。
+          资料未写明的品牌，本站标记为「未记载」，而不是推算或引用第三方转述。
+        </p>
+      </div>
+
+      <div class="table-scroll" style="margin-top:1.2rem">
+        <table class="data">
+          <caption>全部 {ordered.length} 个品牌 · 运营年份、资料状态与数据完整度（收录 2026-11-30）</caption>
+          <thead>
+            <tr>
+              <th scope="col">品牌</th>
+              <th scope="col">层级</th>
+              <th scope="col">运营年份</th>
+              <th scope="col">状态</th>
+              <th scope="col" class="num">套餐</th>
+              <th scope="col">测速资料</th>
+              <th scope="col">Clash</th>
+              <th scope="col" class="num">待核实</th>
+              <th scope="col">推广入口</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              ordered.map((b) => {
+                const view = buildBrandView(b);
+                const bench = b.benchmark?.rows.filter((r) => r.downloadMbps !== null).length ?? 0;
+                return (
+                  <tr>
+                    <th scope="row" class="op__name">
+                      <a href={brandHref(b.slug)}>{b.name}</a>
+                    </th>
+                    <td>{b.tier === 'primary' ? '第一主推' : b.tier === 'featured' ? '重点推荐' : b.tier === 'library' ? '品牌库' : '历史档案'}</td>
+                    <td>{b.foundedYear ? `${b.foundedYear}` : '未记载'}</td>
+                    <td><StatusBadge status={b.dataStatus} /></td>
+                    <td class="num">{b.plans.length}</td>
+                    <td>{bench > 0 ? `${bench} 地区` : '无可用数值'}</td>
+                    <td>{view.compat.label}</td>
+                    <td class="num">{b.pending.length}</td>
+                    <td>
+                      {b.affiliate?.status === 'active'
+                        ? '可用'
+                        : b.affiliate?.status === 'pending_confirmation'
+                          ? '待确认'
+                          : '未启用'}
+                    </td>
+                  </tr>
+                );
+              })
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--line">
+    <div class="wrap wrap--wide">
+      <SectionHead
+        index="02 / Benchmarks"
+        title="测速资料覆盖情况"
+        desc="只有部分品牌提供了逐地区的延迟与下载数值。没有数值的品牌，本站不填、不推算、不用行业平均值代替。"
+      />
+      <div class="grid g2">
+        <div class="covbox">
+          <h3>有可用数值（{withBenchmark.length} 个）</h3>
+          <ul class="covlist">
+            {
+              withBenchmark.map((b) => (
+                <li>
+                  <a href={`/lab/reports/${b.slug}/`}>{b.name}</a>
+                  <span class="covlist__v mono">{b.benchmark?.dataDate}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <a class="link-arrow" href="/lab/benchmarks/">全部测速报告</a>
+        </div>
+        <div class="covbox">
+          <h3>没有可用数值（{noBenchmark.length} 个）</h3>
+          <ul class="covlist covlist--muted">
+            {
+              noBenchmark.map((b) => (
+                <li>
+                  <a href={brandHref(b.slug)}>{b.name}</a>
+                  <span class="covlist__v mono">
+                    {b.benchmark ? '表格为空' : '未提供'}
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+          <p class="micro">部分品牌的测速表格存在但数值为「—」，这属于资料缺口，不构成负面结论。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--line">
+    <div class="wrap wrap--wide">
+      <SectionHead index="03 / Notes" title="字段口径说明" />
+      <dl class="ledger">
+        <div class="ledger__row">
+          <dt>运营年份</dt>
+          <dd>品牌资料自述的开始运营年份。未记载的写「未记载」，不做推算。</dd>
+        </div>
+        <div class="ledger__row">
+          <dt>状态</dt>
+          <dd>
+            current 表示资料未标注为历史档案；historical 表示资料明确标注为历史扩展档案，
+            不代表已停运，也不代表在售。
+          </dd>
+        </div>
+        <div class="ledger__row">
+          <dt>套餐</dt>
+          <dd>已记录的套餐条目数，含历史记录。数量多不代表套餐更好，只代表资料更完整。</dd>
+        </div>
+        <div class="ledger__row">
+          <dt>推广入口</dt>
+          <dd>可用 = 资料提供单一入口；待确认 = 存在多个候选版本，本站不启用跳转；未启用 = 历史入口或无入口。</dd>
+        </div>
+      </dl>
+      <div class="cluster" style="margin-top:1.2rem">
+        <a class="btn btn--sm" href="/brands/library/">按条件筛选品牌</a>
+        <a class="btn btn--ghost btn--sm" href="/lab/sources/">数据来源清单</a>
+        <a class="btn btn--ghost btn--sm" href="/editorial/">编辑政策</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .op__name {
+    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  .op__name a {
+    color: var(--ink);
+  }
+
+  .op__name a:hover {
+    color: var(--accent-deep);
+  }
+
+  .covbox {
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    padding: 0.9rem 1rem;
+  }
+
+  .covbox h3 {
+    font-size: 0.92rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 0.5rem;
+  }
+
+  .covlist {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 0 0.8rem;
+  }
+
+  .covlist li {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.4rem;
+    padding: 0.22rem 0;
+    border-bottom: 1px solid var(--line-faint);
+    font-size: 0.76rem;
+  }
+
+  .covlist a {
+    color: var(--ink-soft);
+  }
+
+  .covlist__v {
+    font-size: 0.62rem;
+    color: var(--muted-soft);
+  }
+
+  .covlist--muted a {
+    color: var(--muted);
+  }
+
+  .covbox .link-arrow {
+    margin-top: 0.6rem;
+    font-size: 0.75rem;
+  }
+</style>

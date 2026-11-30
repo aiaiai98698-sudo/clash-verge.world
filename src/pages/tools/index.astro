@@ -1,0 +1,163 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHead from '@components/layout/PageHead.astro';
+import SectionHead from '@components/layout/SectionHead.astro';
+import { BRAND_STATS } from '@data/brands';
+import { webpageSchema, breadcrumbSchema, itemListSchema } from '@lib/seo';
+
+const tools = [
+  { slug: 'plan-finder', t: '机场套餐选择器', d: '输入预算、月用量、设备与客户端要求，筛出匹配的套餐并说明匹配理由。', tag: '筛选' },
+  { slug: 'budget', t: '预算计算器', d: '给定月均预算上限，列出所有可负担的套餐与它们的真实计费周期。', tag: '筛选' },
+  { slug: 'traffic', t: '流量计算器', d: '按使用场景与时长估算月流量区间，帮你判断该买哪一档。', tag: '估算' },
+  { slug: 'brand-compare', t: '品牌对比工具', d: '并排比较两个品牌的套餐、兼容性、线路与资料完整度。', tag: '比较' },
+  { slug: 'compatibility', t: '客户端兼容性查询', d: '选择你的客户端，看哪些品牌的订阅可以直接导入。', tag: '查询' },
+  { slug: 'format-check', t: '订阅格式识别', d: '粘贴订阅地址或配置片段，本地判断它属于哪种订阅形态。', tag: '识别' },
+  { slug: 'billing-compare', t: '年付与月付比较', d: '把年付总额折算成月均价，并给出锁定风险提示。', tag: '比较' },
+  { slug: 'onetime-decision', t: '不限时套餐决策', d: '判断一次性流量包是否比月付更划算，给出盈亏平衡点。', tag: '决策' },
+];
+
+const crumbs = [{ label: '首页', href: '/' }, { label: '实用工具' }];
+
+const schema = [
+  webpageSchema({
+    path: '/tools/',
+    name: '实用工具：套餐选择器、预算与流量计算、兼容性查询',
+    description: '八个在浏览器本地运行的决策工具：套餐选择、预算计算、流量估算、品牌对比、订阅兼容性查询、订阅格式识别、年付月付比较与不限时套餐决策。',
+    type: 'CollectionPage',
+    dateModified: '2026-11-30',
+  }),
+  breadcrumbSchema(crumbs),
+  itemListSchema({
+    path: '/tools/',
+    name: '工具索引',
+    description: '全部本地运算工具。',
+    items: tools.map((t) => ({ name: t.t, url: `/tools/${t.slug}/`, description: t.d })),
+  }),
+];
+---
+
+<BaseLayout
+  title="实用工具：套餐选择与兼容性查询"
+  description="八个在浏览器本地运行的决策工具，帮你按预算、用量与客户端兼容性筛选套餐。不上传订阅凭据，不记录输入。"
+  path="/tools/"
+  schema={schema}
+  showDataNote={true}
+>
+  <PageHead
+    crumbs={crumbs}
+    eyebrow="Section / Tools"
+    title="实用工具"
+    lede="八个工具解决八个具体问题：买哪档、预算够不够、流量算得对不对、两个品牌差在哪、我的客户端能不能用、这个链接是什么格式、年付划不划算、一次性值不值。"
+    meta={[
+      { label: '工具数', value: `${tools.length} 个` },
+      { label: '数据来源', value: `${BRAND_STATS.plansRecorded} 条套餐记录` },
+      { label: '运行方式', value: '浏览器本地' },
+    ]}
+  >
+    <div class="cluster">
+      <a class="btn btn--primary btn--sm" href="/tools/plan-finder/">从选择器开始</a>
+      <a class="btn btn--ghost btn--sm" href="/pricing/">先看价格中心</a>
+    </div>
+  </PageHead>
+
+  <section class="section--tight">
+    <div class="wrap wrap--wide">
+      <div class="callout callout--info">
+        <span class="callout__label">关于这些工具</span>
+        <p>
+          所有工具都在浏览器里运行，套餐数据以静态 JSON 内联在页面中，筛选在本地完成。
+          工具不会替你决定「哪个品牌好」——它只按你给的条件做匹配，并把匹配理由和资料限制一起显示出来。
+          价格为资料记载价，购买前仍需在服务商页面复核。
+        </p>
+      </div>
+
+      <div class="grid g3" style="margin-top:1.2rem">
+        {
+          tools.map((tool) => (
+            <a class="tool" href={`/tools/${tool.slug}/`}>
+              <span class="tool__tag mono">{tool.tag}</span>
+              <span class="tool__t">{tool.t}</span>
+              <span class="tool__d">{tool.d}</span>
+              <span class="tool__go">打开工具 →</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--line">
+    <div class="wrap wrap--wide">
+      <SectionHead index="02 / Limits" title="工具不能替你做判断的部分" />
+      <dl class="ledger">
+        <div class="ledger__row">
+          <dt>服务质量</dt>
+          <dd>工具只能筛选套餐参数，无法评估线路稳定性、客服响应或长期可靠性。这些没有可核实的数据。</dd>
+        </div>
+        <div class="ledger__row">
+          <dt>实时价格</dt>
+          <dd>价格来自 2026-11-30 收录的资料，资料本身标注待核实。服务商可能已调价。</dd>
+        </div>
+        <div class="ledger__row">
+          <dt>AI 可用性</dt>
+          <dd>无法根据套餐参数推断 ChatGPT 或 Claude 是否可用，因为它取决于节点 IP 与平台风控。</dd>
+        </div>
+        <div class="ledger__row">
+          <dt>测速结果</dt>
+          <dd>工具不读测速数值做推荐，因为那些数值缺少测试条件，不能用于跨品牌比较。</dd>
+        </div>
+      </dl>
+      <div class="cluster" style="margin-top:1.2rem">
+        <a class="btn btn--ghost btn--sm" href="/lab/methodology/">数据标注方法</a>
+        <a class="btn btn--ghost btn--sm" href="/recommend/">按场景看推荐</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .tool {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    border: 1px solid var(--line);
+    border-top: 2px solid var(--accent);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    padding: 0.85rem 0.9rem;
+    color: inherit;
+    height: 100%;
+  }
+
+  .tool:hover {
+    text-decoration: none;
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-2);
+  }
+
+  .tool__tag {
+    font-size: 0.58rem;
+    letter-spacing: 0.12em;
+    color: var(--accent-deep);
+  }
+
+  .tool__t {
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .tool__d {
+    font-size: 0.74rem;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  .tool__go {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--accent-deep);
+    margin-top: auto;
+    padding-top: 0.4rem;
+  }
+</style>

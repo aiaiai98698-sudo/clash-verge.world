@@ -1,0 +1,34 @@
+---
+import ArticleLayout from '@layouts/ArticleLayout.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const entries = (await getCollection('knowledge', ({ data }) => !data.draft)).sort(
+    (a, b) => a.data.pubDate.getTime() - b.data.pubDate.getTime()
+  );
+  return entries.map((entry, i) => {
+    const prev = entries[i - 1];
+    const next = entries[i + 1];
+    return {
+      params: { slug: entry.id },
+      props: {
+        entry,
+        sectionLabel: '概念百科',
+        sectionHref: '/knowledge/',
+        kindLabel: '知识',
+        prev: prev ? { title: prev.data.title, href: `/knowledge/${prev.id}/` } : undefined,
+        next: next ? { title: next.data.title, href: `/knowledge/${next.id}/` } : undefined,
+        asideLinks: [
+          { label: '订阅格式知识', href: '/subscription/formats/' },
+          { label: '线路与协议百科', href: '/lab/routes/' },
+          { label: '全部教程', href: '/guides/' },
+        ],
+      },
+    };
+  });
+}
+
+const props = Astro.props;
+---
+
+<ArticleLayout {...props} />

@@ -1,0 +1,401 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHead from '@components/layout/PageHead.astro';
+import AffiliateCTA from '@components/layout/AffiliateCTA.astro';
+import StatusBadge from '@components/brand/StatusBadge.astro';
+import CompatibilityMatrix from '@components/charts/CompatibilityMatrix.astro';
+import { PRIMARY_BRAND } from '@data/brands';
+import { fmtCny, fmtGB, fmtMonthly } from '@lib/format';
+import { buildBrandView } from '@lib/brand-view';
+import { webpageSchema, breadcrumbSchema, faqSchema } from '@lib/seo';
+
+const brand = PRIMARY_BRAND;
+const view = buildBrandView(brand);
+const path = '/brands/guangsuyun/clash/';
+const title = '光速云 Clash 兼容性：能不能导入、怎么导入、哪里会失败';
+const description =
+  '光速云资料记载支持 Clash、Shadowrocket 第三方订阅导入，同时提供自研客户端。本文说明可用的订阅形态、在 Clash Verge Rev 中的导入步骤、常见失败原因，以及哪些结论仍待核实。';
+
+const crumbs = [
+  { label: '首页', href: '/' },
+  { label: '品牌实验室', href: '/brands/' },
+  { label: brand.name, href: '/brands/guangsuyun/' },
+  { label: 'Clash 兼容性' },
+];
+
+const faqs = [
+  {
+    q: '光速云支持导入 Clash 吗？',
+    a: '按品牌资料记载，支持。资料明确写有"Clash、Shadowrocket 等第三方客户端订阅支持"，同时提供自研客户端。注意这是资料口径，未在客户端层面逐版本验证；实际可用的订阅形态以下发地址为准。',
+  },
+  {
+    q: '导入后需要手动改规则吗？',
+    a: '多数情况不需要。Clash YAML 订阅通常自带策略组与规则，客户端会按配置执行。如果服务商下发的配置规则较简单，你可能需要自己在本地覆写规则或叠加规则集，这属于客户端侧配置，与订阅本身无关。',
+  },
+  {
+    q: '为什么订阅拉取成功但节点全部超时？',
+    a: '三种常见原因：订阅已过期或流量耗尽、节点地域当前不可用、客户端内核版本不支持配置里的协议字段。先确认账户状态，再换一个节点测延迟，最后检查客户端内核版本。排查顺序见订阅故障诊断专题。',
+  },
+  {
+    q: '自研客户端和 Clash 导入是同一套节点吗？',
+    a: '资料没有明确说明两者是否共用同一批节点。合理预期是同一账号下的节点资源一致，但客户端侧的功能（例如专属协议、特定优化）可能不同。这一点属于待核实事项，本站不做推断。',
+  },
+];
+
+const schema = [
+  webpageSchema({ path, name: title, description, dateModified: '2026-11-30' }),
+  breadcrumbSchema(crumbs),
+  faqSchema(faqs),
+];
+---
+
+<BaseLayout title={title} description={description} path={path} schema={schema} showDataNote={true}>
+  <PageHead
+    crumbs={crumbs}
+    eyebrow="Compatibility / 光速云"
+    title={title}
+    lede="这个页面只解决一件事：你的 Clash 客户端能不能用光速云的订阅。结论来自品牌资料，不是本站实测，因此文末单独列出了仍然待核实的部分。"
+    meta={[
+      { label: 'Clash 兼容', value: view.compat.label },
+      { label: '客户端方式', value: '自研 + 第三方订阅' },
+      { label: '月均门槛', value: fmtMonthly(view.cheapestMonthly?.monthlyEquivalent ?? null) },
+    ]}
+  >
+    <AffiliateCTA brand={brand} variant="compact" />
+  </PageHead>
+
+  <div class="wrap wrap--narrow" style="padding-top:1.4rem">
+    <section class="csection">
+      <div class="answer">
+        <p>
+          按品牌资料记载，<b>光速云支持第三方订阅导入</b>，Clash、Mihomo 与 Shadowrocket 等客户端可以使用。
+          同时它也提供自研客户端，两条路都通。这属于资料口径的支持说明，本站没有在客户端层面逐版本验证。
+        </p>
+        <p>
+          关键区别在于：这是「双支持」而不是「仅第三方订阅」。双支持意味着你可以在零配置的自研客户端和可自由配置的
+          Clash 之间切换，迁移成本比纯专属客户端机场低得多。
+        </p>
+      </div>
+    </section>
+
+    <section class="csection">
+      <h2>一、支持的订阅形态</h2>
+      <div class="table-scroll">
+        <table class="data">
+          <caption>光速云订阅形态与客户端对应关系（资料口径）</caption>
+          <thead>
+            <tr><th scope="col">订阅形态</th><th scope="col">能否直接用于 Clash</th><th scope="col">说明</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Clash YAML 配置</th>
+              <td><StatusBadge status="recorded" label="资料记载支持" /></td>
+              <td>标准形态，导入后策略组与规则随配置生效。</td>
+            </tr>
+            <tr>
+              <th scope="row">通用订阅链接（Base64 节点列表）</th>
+              <td><StatusBadge status="pending" label="待核实" /></td>
+              <td>资料未说明是否提供通用形态；多数客户端可自动转换为 Clash 配置。</td>
+            </tr>
+            <tr>
+              <th scope="row">节点链接（vless:// 等）</th>
+              <td><StatusBadge status="pending" label="待核实" /></td>
+              <td>资料未说明是否提供逐节点链接。</td>
+            </tr>
+            <tr>
+              <th scope="row">自研客户端账号登录</th>
+              <td><StatusBadge status="bad" label="不适用" /></td>
+              <td>自研客户端不向第三方客户端暴露配置，但账号本身仍可在第三方订阅下使用。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="cnote">
+        协议层面：资料记载光速云使用 <b>VLESS</b>。VLESS 被 Mihomo 与 sing-box 内核支持，
+        但「内核支持该协议」和「服务商愿意下发订阅」是两个独立条件，前者成立不代表后者成立。
+      </p>
+    </section>
+
+    <section class="csection">
+      <h2>二、在 Clash Verge Rev 里导入</h2>
+      <ol class="steps">
+        <li>
+          <strong>拿到订阅地址</strong>
+          在光速云账号后台找到「订阅」或「一键导入」入口，复制订阅链接。如果后台同时提供 Clash 与通用两种格式，优先选 Clash 格式。
+        </li>
+        <li>
+          <strong>粘贴到订阅页</strong>
+          打开 Clash Verge Rev，进入「订阅」页面，把地址粘贴到输入框，点导入。不要手动编辑生成的配置文件。
+        </li>
+        <li>
+          <strong>确认配置生效</strong>
+          导入后查看配置列表是否出现新的策略组。出现策略组说明配置解析成功；只有节点没有分组，通常意味着订阅不是 Clash 格式。
+        </li>
+        <li>
+          <strong>测试与切换</strong>
+          在「代理」页面对节点测延迟，然后选一个可用的策略。TUN 模式只在部分场景需要开启，普通浏览器访问用系统代理即可。
+        </li>
+      </ol>
+      <p class="cnote">
+        具体按钮名称会随客户端版本变化，以你安装的版本界面为准。客户端下载与版本选择见
+        <a href="/guides/clash-verge-rev-install/">Clash Verge Rev 安装教程</a>。
+      </p>
+    </section>
+
+    <section class="csection">
+      <h2>三、最容易失败的四个位置</h2>
+      <div class="grid g2">
+        <div class="fail">
+          <span class="fail__n mono">01</span>
+          <span class="fail__t">订阅地址被当成注册链接</span>
+          <p>注册链接是给人点的，订阅地址是给客户端读的。两者不能互换，粘贴错误的地址会得到 404 或一段 HTML。</p>
+        </div>
+        <div class="fail">
+          <span class="fail__n mono">02</span>
+          <span class="fail__t">复制时丢失了查询参数</span>
+          <p>订阅地址常带 token 参数，手动截断或换行会失效。用「复制」按钮而不是选中文本复制。</p>
+        </div>
+        <div class="fail">
+          <span class="fail__n mono">03</span>
+          <span class="fail__t">客户端内核版本过低</span>
+          <p>配置里出现新协议字段时，旧内核会直接解析失败。这类报错在客户端的日志里能看到字段名。</p>
+        </div>
+        <div class="fail">
+          <span class="fail__n mono">04</span>
+          <span class="fail__t">把节点超时当成机场故障</span>
+          <p>单个节点超时是常态。先换地区、再换策略组、最后才怀疑账户状态。</p>
+        </div>
+      </div>
+      <p class="cnote">
+        完整排查路径见 <a href="/diagnostics/subscription-fetch-failed/">订阅拉取失败排查</a> 与
+        <a href="/diagnostics/node-timeout/">节点超时定位</a>。
+      </p>
+    </section>
+
+    <section class="csection">
+      <h2>四、兼容性矩阵</h2>
+      <CompatibilityMatrix brands={[brand]} caption="光速云 × 客户端兼容性（资料口径）" showProprietary={true} />
+      <p class="cnote">
+        「资料记载支持」与「明确兼容」不同：前者只说明资料写了支持，后者需要客户端层面的验证。本站目前的结论都在前者。
+      </p>
+    </section>
+
+    <section class="csection">
+      <h2>五、和纯专属客户端机场的差别</h2>
+      <div class="table-scroll">
+        <table class="data">
+          <thead>
+            <tr><th scope="col">对比项</th><th scope="col">光速云（双支持）</th><th scope="col">纯专属客户端机场</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">能否导入 Clash</th><td>资料记载可以</td><td>不可以</td></tr>
+            <tr><th scope="row">能否自由改规则</th><td>可以（第三方客户端侧）</td><td>通常只能改客户端内置选项</td></tr>
+            <tr><th scope="row">配置门槛</th><td>需要自己导入订阅</td><td>下载登录即用</td></tr>
+            <tr><th scope="row">迁移成本</th><td>低，订阅可随时换客户端</td><td>高，节点无法导出</td></tr>
+            <tr><th scope="row">设备覆盖</th><td>取决于你选的客户端</td><td>取决于服务商提供的客户端</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="csection">
+      <h2>六、仍然待核实的部分</h2>
+      <ul class="todo">
+        <li>订阅是否同时提供 Clash YAML 与通用两种格式，资料未说明。</li>
+        <li>自研客户端与第三方订阅是否共用完全相同的节点与倍率，资料未说明。</li>
+        <li>流光版、量子版、无界版的倍率与限速条款资料未提供，可能影响实际可用流量。</li>
+        <li>推广链接有效性由资料原样标注为待核实。</li>
+      </ul>
+      <p class="cnote">
+        这些是资料缺口，不是负面结论。购买前可在服务商页面或客服处确认，确认后以实际条款为准。
+      </p>
+    </section>
+
+    <section class="csection">
+      <h2>常见问题</h2>
+      <div class="faqlist">
+        {
+          faqs.map((f) => (
+            <details class="faqitem">
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="csection">
+      <h2>相关资料</h2>
+      <ul class="rel">
+        <li><a href="/brands/guangsuyun/">光速云品牌档案</a></li>
+        <li><a href="/brands/guangsuyun/review/">光速云深度评测</a></li>
+        <li><a href="/pricing/guangsuyun-plans/">七档套餐拆解</a></li>
+        <li><a href="/guides/clash-verge-rev-subscription/">Clash Verge Rev 订阅导入教程</a></li>
+        <li><a href="/knowledge/subscription-formats-compare/">Clash YAML 与 Base64 的区别</a></li>
+        <li><a href="/recommend/clash/">Clash 兼容机场推荐</a></li>
+      </ul>
+      <AffiliateCTA brand={brand} variant="panel" />
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .csection {
+    padding-block: 1.4rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .csection:last-child {
+    border-bottom: 0;
+  }
+
+  .csection h2 {
+    font-size: var(--fs-h2);
+    margin-bottom: 0.8rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 2px solid var(--ink);
+    display: inline-block;
+  }
+
+  .cnote {
+    font-size: 0.78rem;
+    line-height: 1.8;
+    color: var(--muted);
+    margin-top: 0.8rem;
+  }
+
+  .steps {
+    counter-reset: s;
+    border-top: 1px solid var(--line);
+  }
+
+  .steps li {
+    counter-increment: s;
+    position: relative;
+    padding: 0.7rem 0 0.7rem 2.2rem;
+    border-bottom: 1px solid var(--line-faint);
+    font-size: 0.84rem;
+    line-height: 1.8;
+    color: var(--ink-soft);
+  }
+
+  .steps li strong {
+    display: block;
+    color: var(--ink);
+    font-size: 0.88rem;
+    margin-bottom: 0.1rem;
+  }
+
+  .steps li::before {
+    content: counter(s, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 0.78rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .fail {
+    border: 1px solid var(--line);
+    border-left: 2px solid var(--warn);
+    border-radius: 0 var(--r-sm) var(--r-sm) 0;
+    background: var(--surface);
+    padding: 0.65rem 0.8rem;
+  }
+
+  .fail__n {
+    font-size: 0.6rem;
+    color: var(--muted-soft);
+    letter-spacing: 0.1em;
+  }
+
+  .fail__t {
+    display: block;
+    font-size: 0.84rem;
+    font-weight: 650;
+    margin-bottom: 0.15rem;
+  }
+
+  .fail p {
+    font-size: 0.74rem;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+
+  .todo {
+    border-left: 2px solid var(--warn);
+    padding-left: 0.9rem;
+  }
+
+  .todo li {
+    position: relative;
+    padding-left: 0.9rem;
+    font-size: 0.8rem;
+    line-height: 1.8;
+    color: var(--ink-soft);
+    margin-bottom: 0.3rem;
+  }
+
+  .todo li::before {
+    content: "?";
+    position: absolute;
+    left: 0;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--warn);
+    font-weight: 600;
+  }
+
+  .faqlist {
+    border-top: 1px solid var(--line);
+  }
+
+  .faqitem {
+    border-bottom: 1px solid var(--line-faint);
+  }
+
+  .faqitem summary {
+    padding: 0.65rem 0.1rem;
+    font-size: 0.86rem;
+    font-weight: 650;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faqitem summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faqitem summary::after {
+    content: "＋";
+    float: right;
+    font-family: var(--font-mono);
+    color: var(--muted-soft);
+    font-weight: 400;
+  }
+
+  .faqitem[open] summary::after {
+    content: "－";
+  }
+
+  .faqitem p {
+    padding: 0 0.1rem 0.7rem;
+    font-size: 0.8rem;
+    line-height: 1.85;
+    color: var(--ink-soft);
+  }
+
+  .rel {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 0.2rem 1rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .rel li a {
+    font-size: 0.8rem;
+  }
+</style>

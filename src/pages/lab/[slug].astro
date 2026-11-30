@@ -1,0 +1,8 @@
+---
+import TopicRoute from '@components/topics/TopicRoute.astro';
+import { topicParams } from '@lib/topic-route';
+
+export const getStaticPaths = () => topicParams('lab');
+---
+
+<TopicRoute section="lab" />

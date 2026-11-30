@@ -1,0 +1,14 @@
+---
+import TopicLayout from '@layouts/TopicLayout.astro';
+import { resolveTopic } from '@lib/topic-route';
+
+interface Props {
+  section: 'subscription' | 'recommend' | 'pricing' | 'lab' | 'diagnostics';
+}
+
+const { section } = Astro.props;
+const slug = Astro.params.slug ?? '';
+const resolved = await resolveTopic(section, slug);
+---
+
+{resolved ? <TopicLayout {...resolved} /> : <Fragment />}

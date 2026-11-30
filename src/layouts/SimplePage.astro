@@ -1,0 +1,73 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHead from '@components/layout/PageHead.astro';
+import type { Crumb } from '@lib/seo';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  eyebrow: string;
+  h1: string;
+  lede: string;
+  crumbs: Crumb[];
+  schema?: unknown[];
+  updated?: string;
+}
+
+const { title, description, path, eyebrow, h1, lede, crumbs, schema = [], updated } = Astro.props;
+---
+
+<BaseLayout title={title} description={description} path={path} schema={schema} showDataNote={true}>
+  <PageHead crumbs={crumbs} eyebrow={eyebrow} title={h1} lede={lede}>
+    {updated && <p class="micro mono">最近更新：{updated}</p>}
+  </PageHead>
+
+  <div class="wrap doc" style="padding-top:1.5rem">
+    <article class="prose">
+      <slot />
+    </article>
+    <aside class="doc__aside">
+      <div class="sidefacts">
+        <p class="toc__title">相关页面</p>
+        <ul class="legalnav">
+          <li><a href="/about/">关于本站</a></li>
+          <li><a href="/editorial/">编辑政策</a></li>
+          <li><a href="/disclosure/">商业推广披露</a></li>
+          <li><a href="/privacy/">隐私政策</a></li>
+          <li><a href="/terms/">服务条款</a></li>
+          <li><a href="/contact/">联系方式</a></li>
+          <li><a href="/sitemap/">网站地图</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</BaseLayout>
+
+<style>
+  .sidefacts {
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    padding: 0.75rem 0.8rem;
+  }
+
+  .legalnav li a {
+    display: block;
+    padding: 0.25rem 0;
+    font-size: 0.76rem;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line-faint);
+  }
+
+  .legalnav li a:hover {
+    color: var(--accent-deep);
+    text-decoration: none;
+  }
+
+  @media (max-width: 1000px) {
+    .doc {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

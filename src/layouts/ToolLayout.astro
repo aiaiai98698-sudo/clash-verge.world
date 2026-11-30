@@ -1,0 +1,129 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHead from '@components/layout/PageHead.astro';
+import { SITE } from '@lib/site';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  h1: string;
+  lede: string;
+  eyebrow?: string;
+  keyword: string;
+  /** 使用方法，2-4 条 */
+  how: string[];
+  /** 资料依据 */
+  basis: string[];
+  schema?: unknown[];
+}
+
+const { title, description, path, h1, lede, eyebrow = 'Tools', keyword, how, basis, schema = [] } = Astro.props;
+
+const crumbs = [
+  { label: '首页', href: '/' },
+  { label: '实用工具', href: '/tools/' },
+  { label: h1 },
+];
+---
+
+<BaseLayout title={title} description={description} path={path} schema={schema} showDataNote={true}>
+  <PageHead
+    crumbs={crumbs}
+    eyebrow={`${eyebrow} / ${keyword}`}
+    title={h1}
+    lede={lede}
+  >
+    <p class="toolmeta mono">
+      本地运算 · 不上传 · 数据收录 {SITE.dataDate}
+    </p>
+  </PageHead>
+
+  <section class="section--tight">
+    <div class="wrap wrap--wide">
+      <div class="toolintro">
+        <div>
+          <h2 class="toolintro__h">怎么用</h2>
+          <ol class="toolintro__list">
+            {how.map((h) => <li>{h}</li>)}
+          </ol>
+        </div>
+        <div>
+          <h2 class="toolintro__h">数据依据与限制</h2>
+          <ul class="toolintro__list toolintro__list--warn">
+            {basis.map((b) => <li>{b}</li>)}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <slot />
+
+  <section class="section--tight">
+    <div class="wrap wrap--wide">
+      <div class="callout callout--info">
+        <span class="callout__label">隐私说明</span>
+        <p>
+          本工具完全在你的浏览器里运行：数据以静态 JSON 内联在页面中，输入只参与本地计算，
+          不发送到任何服务器，也不写入 Cookie 或本地存储。刷新页面即清空。
+          请勿在公开场合粘贴自己的订阅地址或账号凭据。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  {/* 工具数据不内联在首屏：由 /assets/tools-data.json 按需加载（见 @lib/tool-client） */}
+</BaseLayout>
+
+<style>
+  .toolmeta {
+    font-size: 0.62rem;
+    color: var(--muted);
+    margin-top: 0.7rem;
+    letter-spacing: 0.04em;
+  }
+
+  .toolintro {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.4rem 2rem;
+  }
+
+  @media (max-width: 760px) {
+    .toolintro {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .toolintro__h {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 0.5rem;
+  }
+
+  .toolintro__list li {
+    position: relative;
+    padding-left: 1rem;
+    font-size: 0.78rem;
+    line-height: 1.75;
+    color: var(--ink-soft);
+    margin-top: 0.25rem;
+  }
+
+  .toolintro__list li::before {
+    content: "·";
+    position: absolute;
+    left: 0.2rem;
+    color: var(--accent);
+  }
+
+  .toolintro__list--warn li::before {
+    color: var(--warn);
+  }
+</style>

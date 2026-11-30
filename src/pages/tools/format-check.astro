@@ -1,0 +1,280 @@
+---
+import ToolLayout from '@layouts/ToolLayout.astro';
+import { webpageSchema, breadcrumbSchema } from '@lib/seo';
+
+const path = '/tools/format-check/';
+const schema = [
+  webpageSchema({ path, name: '订阅格式识别', description: '在浏览器本地判断一段订阅地址或配置片段属于哪种格式：Clash YAML、通用 Base64、节点链接、sing-box JSON 或普通网页。', dateModified: '2026-11-30' }),
+  breadcrumbSchema([{ label: '首页', href: '/' }, { label: '实用工具', href: '/tools/' }, { label: '订阅格式识别' }]),
+];
+---
+
+<ToolLayout
+  title="订阅格式识别：判断你的链接是什么"
+  description="粘贴订阅地址或配置片段，本地判断它属于 Clash YAML、通用 Base64、节点链接、sing-box JSON 还是普通网页。不联网、不上传内容。"
+  path={path}
+  h1="订阅格式识别"
+  lede="格式对不上是「订阅导入失败」最常见的原因。这个工具只看你粘贴的文本本身，不访问那个地址，也不会把内容发出去。"
+  keyword="订阅格式"
+  how={[
+    '把订阅地址或配置片段粘贴到输入框。',
+    '工具按文本特征判断格式，给出对应的客户端类型与下一步动作。',
+    '如果只粘贴了域名或普通网址，工具无法判断，需要打开地址查看返回内容。',
+  ]}
+  basis={[
+    '识别依据是文本特征：YAML 关键字、Base64 字符集、节点链接的 scheme、JSON 结构。',
+    '工具不会访问你粘贴的 URL，因此无法判断该地址当前是否可用或是否过期。',
+    '如果返回内容是一段网页，说明粘贴的是注册链接而不是订阅地址。',
+  ]}
+  schema={schema}
+>
+  <section class="section--tight">
+    <div class="wrap wrap--wide">
+      <div class="tool-grid">
+        <form class="tpanel" id="fc-form" onsubmit="return false">
+          <div class="field">
+            <label class="field__label" for="fc-input">粘贴订阅地址或配置片段</label>
+            <textarea id="fc-input" rows="7" placeholder="例如 https://example.com/api/v1/client/subscribe?token=..." spellcheck="false"></textarea>
+            <span class="field__hint">内容只在本地参与判断，不会发送到任何服务器。</span>
+          </div>
+          <button type="button" class="btn btn--primary btn--block" id="fc-run">识别格式</button>
+          <button type="button" class="btn btn--ghost btn--block" id="fc-clear">清空</button>
+        </form>
+
+        <div class="tresult" id="fc-result" aria-live="polite">
+          <p class="tresult__hint">粘贴内容后点「识别格式」。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</ToolLayout>
+
+<script>
+  const input = document.getElementById('fc-input') as HTMLTextAreaElement | null;
+  const result = document.getElementById('fc-result');
+
+  interface Verdict {
+    title: string;
+    tone: 'ok' | 'warn' | 'bad';
+    what: string;
+    clients: string;
+    next: string[];
+  }
+
+  function detect(text: string): Verdict {
+    const t = text.trim();
+
+    if (!t) {
+      return {
+        title: '没有内容',
+        tone: 'warn',
+        what: '输入为空，无法判断。',
+        clients: '—',
+        next: ['把订阅地址或配置片段粘贴进来再试。'],
+      };
+    }
+
+    if (/^clash:\/\//i.test(t)) {
+      return {
+        title: 'Clash 深链接（clash://）',
+        tone: 'ok',
+        what: '这是给客户端直接打开的一键导入链接，不是给浏览器访问的配置地址。',
+        clients: 'Clash Verge Rev、Clash Mi、Stash 等 Mihomo/Clash 系客户端可识别',
+        next: [
+          '点击链接会唤起已安装的客户端，由客户端去下载真正的配置。',
+          '如果点击没反应，说明没有客户端注册该 scheme，手动复制其中的 url 参数到客户端订阅页。',
+        ],
+      };
+    }
+
+    if (/^(ss|ssr|vmess|vless|trojan|hysteria2?|tuic):\/\//i.test(t)) {
+      const scheme = (t.match(/^([a-z0-9]+):\/\//i)?.[1] ?? '').toLowerCase();
+      return {
+        title: `节点链接（${scheme}://）`,
+        tone: 'warn',
+        what: '这是一条单独的节点配置，不是订阅。节点链接不含分流规则与策略组。',
+        clients: '几乎所有代理客户端都能导入单节点',
+        next: [
+          '单节点只能整体代理，没有规则分流。需要分流就要用订阅形式。',
+          '如果机场只给你节点链接，说明它不提供完整订阅配置。',
+          '多个节点需要逐条导入，分批管理会很麻烦。',
+        ],
+      };
+    }
+
+    // YAML 配置
+    if (/^\s*(proxies|proxy-groups|rules|mixed-port|port)\s*:/m.test(t) || /^---\s*$/m.test(t) && /proxies\s*:/.test(t)) {
+      return {
+        title: 'Clash YAML 配置',
+        tone: 'ok',
+        what: '这是 Mihomo / Clash 系的完整配置，含 proxies、proxy-groups 与 rules 结构。',
+        clients: 'Clash Verge Rev、FlClash、Clash Mi、Clash Meta for Android、Stash 等',
+        next: [
+          '直接导入即可，策略组与规则会随配置生效。',
+          '如果客户端提示字段不认识，通常是内核版本过低，升级客户端后再试。',
+          '在 Clash Verge Rev 的「订阅」页面粘贴地址或导入本地文件。',
+        ],
+      };
+    }
+
+    // sing-box JSON
+    if (/^\s*[[{]/.test(t) && /"(outbounds|inbounds)"\s*:/.test(t)) {
+      return {
+        title: 'sing-box JSON 配置',
+        tone: 'warn',
+        what: '这是 sing-box 的结构化配置，与 Clash YAML 不通用。',
+        clients: 'sing-box 系客户端：sing-box、Karing、Hiddify、NekoBox、HomeProxy',
+        next: [
+          'Clash 系客户端不能直接读这份配置，需要转换或改用 sing-box 系客户端。',
+          'JSON 中的凭据是明文，分享截图前注意遮挡。',
+        ],
+      };
+    }
+
+    // Base64 节点串
+    const b64 = t.replace(/\s+/g, '');
+    if (/^[A-Za-z0-9+/=_-]{40,}$/.test(b64) && !b64.startsWith('http')) {
+      return {
+        title: '通用订阅内容（Base64 编码的节点列表）',
+        tone: 'ok',
+        what: '这是一串编码后的节点列表，通常是通用订阅链接返回的内容。',
+        clients: '多数客户端可解析并自动转换为自己的格式',
+        next: [
+          '把它交给客户端时应该用原始订阅地址，而不是这段编码文本。',
+          '客户端转换后会生成节点，但分流规则可能缺失或很简陋。',
+          '需要完整规则时，优先向机场要 Clash YAML 格式的订阅。',
+        ],
+      };
+    }
+
+    if (/^https?:\/\//i.test(t)) {
+      const hints = /(clash|mihomo|meta|yaml)/i.test(t);
+      return {
+        title: 'HTTP(S) 订阅地址（返回内容未知）',
+        tone: 'warn',
+        what:
+          '这是一个网址。它返回什么内容，取决于服务端的 User-Agent 与路径参数，工具不访问该地址所以无法确定。',
+        clients: hints ? '地址中带有 Clash 相关参数，大概率返回 Clash YAML' : '需要看返回内容才能判断',
+        next: [
+          '把这个地址直接粘贴到客户端的订阅栏，由客户端去请求。',
+          '如果客户端报错，先用浏览器打开地址看看返回的是配置、编码串还是网页。',
+          '返回网页通常意味着这是注册链接，不是订阅地址。',
+          '注意：同一个订阅地址对不同 User-Agent 可能返回不同格式，这也是格式「突然不对」的常见原因。',
+        ],
+      };
+    }
+
+    if (/^<!doctype|^<html/i.test(t)) {
+      return {
+        title: '网页 HTML',
+        tone: 'bad',
+        what: '这是一段网页源码。你复制的很可能是注册页或错误页，不是订阅。',
+        clients: '任何客户端都无法导入 HTML',
+        next: [
+          '回到服务商后台，找「订阅」「一键导入」或「Clash 订阅」入口。',
+          '注册链接与订阅地址是两个不同的东西。',
+        ],
+      };
+    }
+
+    return {
+      title: '无法确定',
+      tone: 'warn',
+      what: '这段文本不符合任何已知的订阅特征。',
+      clients: '—',
+      next: [
+        '确认是否复制完整，订阅地址通常较长且带 token 参数。',
+        '如果是配置文件，检查是否包含 proxies / outbounds 等关键字段。',
+        '仍然不确定时，把地址直接粘贴到客户端试一次，看客户端报什么错。',
+      ],
+    };
+  }
+
+  function render() {
+    if (!result || !input) return;
+    const v = detect(input.value);
+    result.innerHTML = `
+      <div class="fcverdict fcverdict--${v.tone}">
+        <p class="fcverdict__label">识别结果</p>
+        <p class="fcverdict__title">${v.title}</p>
+        <p class="fcverdict__what">${v.what}</p>
+      </div>
+      <dl class="ledger" style="margin-top:0.9rem">
+        <div class="ledger__row"><dt>可用客户端</dt><dd>${v.clients}</dd></div>
+        <div class="ledger__row"><dt>下一步</dt><dd>${v.next.map((n) => `<span class="fcstep">${n}</span>`).join('')}</dd></div>
+      </dl>
+      <p class="tresult__note">
+        本判断只基于文本特征，没有访问你粘贴的地址。要确认地址是否有效，需要在客户端里实际拉取一次，
+        或查看服务商后台的订阅状态。
+      </p>
+    `;
+  }
+
+  document.getElementById('fc-run')?.addEventListener('click', render);
+  document.getElementById('fc-clear')?.addEventListener('click', () => {
+    if (input) input.value = '';
+    if (result) result.innerHTML = '<p class="tresult__hint">粘贴内容后点「识别格式」。</p>';
+  });
+  input?.addEventListener('input', render);
+  render();
+</script>
+
+<style>
+  :global(.fcverdict) {
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--r-sm) var(--r-sm) 0;
+    padding: 0.8rem 0.9rem;
+    background: var(--surface-alt);
+  }
+
+  :global(.fcverdict--bad) {
+    border-left-color: var(--bad);
+  }
+
+  :global(.fcverdict--warn) {
+    border-left-color: var(--warn);
+  }
+
+  :global(.fcverdict--ok) {
+    border-left-color: var(--ok);
+  }
+
+  :global(.fcverdict__label) {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted-soft);
+  }
+
+  :global(.fcverdict__title) {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-top: 0.2rem;
+  }
+
+  :global(.fcverdict__what) {
+    font-size: 0.8rem;
+    line-height: 1.75;
+    color: var(--ink-soft);
+    margin-top: 0.3rem;
+  }
+
+  :global(.fcstep) {
+    display: block;
+    position: relative;
+    padding-left: 0.9rem;
+    font-size: 0.78rem;
+    line-height: 1.7;
+  }
+
+  :global(.fcstep::before) {
+    content: "→";
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+  }
+</style>
